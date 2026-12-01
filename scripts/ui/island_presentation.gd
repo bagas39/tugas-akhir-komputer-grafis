@@ -56,7 +56,7 @@ const ARTIFACT_ORDER: Array[StringName] = [&"forest_artifact", &"energy_artifact
 const ARTIFACT_ICONS := {&"forest_artifact": &"artifact_forest", &"energy_artifact": &"artifact_energy", &"summit_artifact": &"artifact_summit"}
 
 const INTRO_TEXT := "Badai merobek kapalmu di tengah malam. Saat fajar kau terbangun di pasir pulau yang tidak ada di peta mana pun, dikelilingi puing kayu dan layar yang robek.\n\nCatatan awak kapal menyebut sebuah gerbang kuno di sisi lain pulau. Ia hanya terbuka bagi pemegang tiga artefak, dan penjaganya tidak pernah tidur.\n\nTemukan ketiga artefak, bangunkan sang penjaga, lalu pulanglah."
-const OUTRO_TEXT := "Penjaga Gerbang runtuh dan cahaya di intinya padam. Gerbang kuno terbuka perlahan, menampakkan jalan menuju lautan lepas.\n\nKau melangkah melewatinya. Di belakangmu, pulau kembali sunyi."
+const OUTRO_TEXT := "Penjaga Gerbang runtuh. Di ujung dermaga, cahaya dari seberang menembus kabut. Pulau pertama telah kau lewati; perjalanan belum berakhir."
 
 # ---- run options (menu) -----------------------------------------------------------------------------------------
 var run_seed := 12345
@@ -83,6 +83,7 @@ var _end_stat_values: Array[Label] = []
 var _intro_done := false
 var _overlay_open := false
 var _completed := false
+var _completion_unsaved := false
 var _pause_hooked := false
 var _volume := 0.8
 var _volume_sliders: Array[HSlider] = []
@@ -337,7 +338,7 @@ func show_menu() -> void:
 	_ensure_built()
 	_close_overlays()
 	_armed_key = ""
-	_menu_start.text = "Kembali ke Permainan" if _intro_done else "Mulai Petualangan"
+	_menu_start.text = "Mulai Petualangan Baru" if _completed else ("Kembali ke Permainan" if _intro_done else "Mulai Petualangan")
 	_refresh_menu_state()
 	_set_block(_menu_block, run_seed, run_procedural)
 	_menu_panel.show()
@@ -360,7 +361,7 @@ func begin_play(show_intro := true) -> void:
 
 
 ## Outro screen with run stats and New Run; pauses the tree and releases the mouse.
-func show_completion() -> void:
+func show_completion(play_fanfare := true) -> void:
 	_ensure_built()
 	if _completed and _end_panel.visible:
 		return
@@ -373,13 +374,24 @@ func show_completion() -> void:
 	_enter_overlay()
 	_hide_boss_panel(true)
 	_music_to(MUSIC_EXPLORE)
-	play_event(&"fanfare")
+	if play_fanfare:
+		play_event(&"fanfare")
+
+
+func show_completion_save_error() -> void:
+	_completion_unsaved = true
+	_say(_end_block, "Gagal menyimpan tamat. Keluar akan mencoba menyimpan ulang.")
 
 
 ## Sets the seed/procedural values shown in the menu (the parent calls this with the active run's values).
-func set_run_options(seed_value: int, procedural: bool) -> void:
+func set_run_options(seed_value: int, procedural: bool, elapsed_seconds := 0.0) -> void:
 	run_seed = clampi(seed_value, SEED_MIN, SEED_MAX)
 	run_procedural = procedural
+	_run_time = elapsed_seconds
+
+
+func get_run_time() -> float:
+	return _run_time
 
 
 ## Queued toast; milestones add a muted second line and larger icon without replacing each other.
@@ -1037,7 +1049,7 @@ func _stat_cell(icon_id: StringName, caption: String) -> Control:
 func _build_completion() -> void:
 	_end_panel = _overlay_root(true)
 	var box := _framed_column(_end_panel, 520.0)
-	box.add_child(_title("LEVEL 1 SELESAI"))
+	box.add_child(_title("PULAU 1 SELESAI"))
 	box.add_child(UiTheme.divider())
 	var text := _label(OUTRO_TEXT, UiTheme.SIZE_BODY, UiTheme.TEXT, HORIZONTAL_ALIGNMENT_CENTER)
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -1052,10 +1064,7 @@ func _build_completion() -> void:
 	_end_block = _seed_block(box)
 	_status_labels.append(_end_block["error"])
 	_button(box, "Run Baru", func() -> void: _emit_new_run(_end_block), &"confirm", true)
-	_button(box, "Menu Utama", func() -> void:
-		_transition(func() -> void:
-			_completed = false
-			show_menu()), &"back")
+	_button(box, "Menu Utama", func() -> void: _transition(show_menu), &"back")
 	_button(box, "Keluar", request_quit, &"back")
 
 
@@ -1226,7 +1235,7 @@ func _on_start_pressed() -> void:
 	var read := _read_block(_menu_block)
 	if not read["ok"]:
 		return
-	if read["seed"] != run_seed or read["procedural"] != run_procedural:
+	if _completed or read["seed"] != run_seed or read["procedural"] != run_procedural:
 		_emit_new_run(_menu_block)
 		return
 	if not _intro_done and _save_exists() and not _confirm_replace(_menu_block, read):
@@ -1286,7 +1295,7 @@ var _quitting := false
 func request_quit(exit_code: int = 0) -> void:
 	if _quitting:
 		return
-	if _run_active and not _completed and _game != null and _game.has_method(&"save_run"):
+	if _run_active and (not _completed or _completion_unsaved) and _game != null and _game.has_method(&"save_run"):
 		if not bool(_game.save_run()) and not _quit_unsaved_armed:
 			_quit_unsaved_armed = true
 			show_menu()
@@ -1529,7 +1538,6 @@ func _connect_boss() -> void:
 		return
 	_connect_once(_boss, &"encounter_started", _on_boss_started)
 	_connect_once(_boss, &"encounter_won", _on_boss_won)
-	_connect_once(_boss, &"completed", _on_boss_completed)
 
 
 func _connect_once(node: Object, signal_name: StringName, callable: Callable) -> void:
@@ -1621,11 +1629,6 @@ func _on_boss_won() -> void:
 	play_event(&"boss_defeated")
 	play_event(&"gate_open")
 	toast("Penjaga runtuh. Gerbang terbuka — lewati untuk keluar.", 5.0, &"dock")
-
-
-func _on_boss_completed() -> void:
-	if not _completed:
-		show_completion()
 
 
 # ======================================================================================================================

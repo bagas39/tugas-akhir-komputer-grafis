@@ -37,6 +37,7 @@ var _qa_mode := false
 var _save_elapsed := 0.0
 var _save_dirty := false
 var _shutting_down := false
+var _saved_elapsed := 0.0
 @onready var player: CharacterBody3D = $Player
 
 func _ready() -> void:
@@ -83,11 +84,9 @@ func _ready() -> void:
 	boss.position = get_world_anchor(&"boss")
 	add_child(boss)
 	boss.setup(player, session)
-	var camp = CHECKPOINT.instantiate()
-	camp.name = "CampCheckpoint"
-	camp.checkpoint_id = &"camp"
-	camp.position = terrain.layout["camp"]
-	terrain.add_child(camp)
+	_add_checkpoint(&"camp", "CampCheckpoint", terrain.layout["camp"])
+	_add_checkpoint(&"symbol_checkpoint", "SymbolCheckpoint", get_world_anchor(&"symbol_checkpoint"))
+	_add_checkpoint(&"energy_checkpoint", "EnergyCheckpoint", get_world_anchor(&"energy_checkpoint"))
 	for config: Dictionary in terrain.layout["potions"]:
 		var potion = POTION.instantiate()
 		potion.pickup_id = config["id"]
@@ -112,16 +111,17 @@ func _ready() -> void:
 	presentation.name = "Presentation"
 	add_child(presentation)
 	presentation.setup(self, player, session, interactor, boss)
-	presentation.set_run_options(island_seed, procedural)
+	presentation.set_run_options(island_seed, procedural, _saved_elapsed)
 	presentation.new_run_requested.connect(_new_run)
 	boss.encounter_started.connect(func(): save_run())
 	boss.encounter_won.connect(func(): save_run())
-	boss.completed.connect(func(): save_run())
-	boss.completed.connect(presentation.show_completion)
+	boss.completed.connect(_on_island_completed)
 	session.status_changed.connect(_mark_save_dirty)
 	player.potion_drunk.connect(func(_healed: int): _mark_save_dirty())
 	if start_in_menu:
 		presentation.show_menu()
+	elif session.puzzle_progress.get(SAVE.KEY_ISLAND_COMPLETED, false):
+		presentation.show_completion(false)
 	else:
 		presentation.begin_play(false)
 	if qa_playthrough:
@@ -129,6 +129,20 @@ func _ready() -> void:
 		runner.name = "QaPlaythrough"
 		add_child(runner)
 		runner.attach.call_deferred(self, OS.get_cmdline_user_args())
+
+func _add_checkpoint(id: StringName, title: String, location: Vector3) -> void:
+	var shrine = CHECKPOINT.instantiate()
+	shrine.name = title
+	shrine.checkpoint_id = id
+	shrine.position = location
+	terrain.add_child(shrine)
+
+func _on_island_completed() -> void:
+	session.puzzle_progress[SAVE.KEY_ISLAND_COMPLETED] = true
+	var saved := save_run()
+	presentation.show_completion()
+	if not saved and not _qa_mode:
+		presentation.show_completion_save_error()
 
 func _add_objective(scene: PackedScene, title: String, location: Vector3) -> void:
 	var module := scene.instantiate() as Node3D
@@ -226,6 +240,7 @@ func save_run() -> bool:
 		return false
 	var data := {
 		"version": 1, "island_seed": island_seed, "procedural": procedural,
+		"elapsed_seconds": presentation.get_run_time(),
 		"session": session.export_state(),
 		"player": {"hp": player.get_node("Health").current_health,
 			"stamina": player.stamina, "potions": player.potion_count},
@@ -235,6 +250,7 @@ func save_run() -> bool:
 	return result == OK
 
 func _restore_saved_player() -> void:
+	_saved_elapsed = float(pending_save.get("elapsed_seconds", 0.0))
 	player.restore_for_respawn()
 	player.global_transform = session.checkpoint_transform
 	var resources: Dictionary = pending_save["player"]

@@ -14,6 +14,7 @@ signal close_requested
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const TERRAIN := preload("res://scripts/world/island_terrain.gd")
 const SESSION := preload("res://scripts/world/session_progress.gd")
+const SAVE := preload("res://scripts/world/island_save.gd")
 
 const IMAGE_SIZE := 250  # 1 px per metre over the 250 m island
 const REFRESH_INTERVAL := 0.1
@@ -38,10 +39,12 @@ const OBJECTIVES := [
 	[&"summit", "Puncak", &"artifact_summit", &"summit_artifact"],
 	[&"boss", "Penjaga Gerbang", &"boss", &"gatekeeper_defeated"],
 	[&"dock_end", "Dermaga", &"dock", &"gatekeeper_defeated"],
+	[&"viewpoint", "Titik Pandang", &"potion", &"viewpoint_cache"],
 ]
 const SHORT_NAMES := {
 	&"spawn": "Awal", &"symbol": "Simbol", &"energy": "Energi", &"summit": "Puncak", &"boss": "Penjaga",
 	&"dock_end": "Dermaga", &"camp": "Kemah",
+	&"viewpoint": "Titik Pandang",
 }
 const FOOTPRINT_KEYS: Array[StringName] = [&"symbol", &"energy", &"summit", &"boss"]
 
@@ -129,7 +132,7 @@ func _collect_layout() -> void:
 		if anchors.has(key):
 			_landmarks.append({"key": key, "pos": _xz(anchors[key]), "icon": entry[2], "objective": true})
 	_extra_checkpoints.clear()
-	for key in [&"foothill_checkpoint", &"boss_checkpoint"]:
+	for key in [&"symbol_checkpoint", &"energy_checkpoint", &"foothill_checkpoint", &"boss_checkpoint"]:
 		if anchors.has(key):
 			_extra_checkpoints.append(_xz(anchors[key]))
 	_camp = _xz(_terrain.get_camp_position())
@@ -335,7 +338,9 @@ func _refresh() -> void:
 		if key == &"boss":
 			detail = "Dikalahkan" if finished else "Artefak %d/3" % got
 		elif key == &"dock_end":
-			detail = "Terbuka" if finished else "Terkunci"
+			detail = "Tamat" if progress.get(SAVE.KEY_ISLAND_COMPLETED, false) else ("Terbuka" if finished else "Terkunci")
+		elif key == &"viewpoint":
+			detail = "Ramuan diambil" if finished else "Suplai opsional"
 		else:
 			detail = "Selesai" if finished else "Belum selesai"
 		_set_row(key, finished, detail, _distance_to(key))
@@ -343,7 +348,14 @@ func _refresh() -> void:
 	_set_row(&"camp", false, "Titik pemulihan", _player_pos.distance_to(_camp) if _player_valid else -1.0)
 	var save_detail := "Belum ada"
 	if _checkpoint_valid:
-		save_detail = String(_session.checkpoint_id) if _session.checkpoint_id != &"" else "Aktif"
+		match _session.checkpoint_id:
+			&"camp": save_detail = "Perkemahan"
+			&"symbol_checkpoint": save_detail = "Pilar Simbol"
+			&"energy_checkpoint": save_detail = "Jalur Energi"
+			&"summit_foot": save_detail = "Kaki Puncak"
+			&"summit_top": save_detail = "Puncak"
+			&"gatekeeper_gate": save_detail = "Gerbang"
+			_: save_detail = "Titik awal"
 	_set_row(&"save", false, save_detail, _player_pos.distance_to(_checkpoint_pos) if _player_valid and _checkpoint_valid else -1.0)
 
 

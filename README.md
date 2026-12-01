@@ -15,9 +15,16 @@ Project gim 3D untuk mata kuliah **Komputer Grafis**. Engine aktif adalah **Godo
 
 Untuk membuka dan menjalankan project, anggota cukup menggunakan Godot Standard. Server MCP dan Python hanya dibutuhkan bila menggunakan workflow AI agent.
 
-## Status saat ini — 25 November 2026
+## Pulau 1 — milestone penutup
 
-Bagian ini adalah acuan **status terkini**. Bagian lab I01–I08, "Arsip review melee awal", tuning encounter lama dan rilis `90d2976` di bawah adalah **riwayat**; jika bertentangan, bagian ini yang berlaku. Cakupan hanya **Pulau 1**; Pulau 2/3 dan save lintas pulau di luar scope dan belum dibuat.
+- **Jelajah:** jalur opsional dari Pilar Simbol menuju Titik Pandang punya satu ramuan yang tidak muncul lagi setelah diambil. Peta **M** menampilkan lokasi dan statusnya. Rambu di simpang mengarah ke puzzle, jalur pulang, dan gerbang.
+- **Checkpoint:** titik simpan baru dekat Pilar Simbol dan Jalur Energi bisa diaktifkan dengan **E** tanpa memulihkan HP atau menambah ramuan. Kematian sebelum boss kembali ke checkpoint aktif; retry boss tetap memakai snapshot altar.
+- **Tamat:** melangkah ke ujung dermaga setelah mengalahkan Penjaga menyimpan kelulusan Pulau 1 dan waktu bermain. **Lanjutkan** pada save tamat membuka kembali layar tamat; **Run Baru** membuat sesi bersih. Pulau 2 dan perpindahan antarpulau belum tersedia.
+- **Build Windows terbaru (lokal, tidak dilacak Git):** `exports/island-one-polish/the-lost-island.exe`. Bukti pengujian rilis lama di bawah bukan bukti build ini.
+
+## Handoff gameplay — 25 November 2026
+
+Bagian ini mendokumentasikan handoff 25 November. Untuk perubahan terbaru, lihat [milestone penutup](#pulau-1--milestone-penutup). Cakupan hanya **Pulau 1**; Pulau 2/3 dan save lintas pulau belum dibuat.
 
 ### Fitur Pulau 1 yang sudah dikirim (kode ada di repo)
 
@@ -102,7 +109,7 @@ godot --headless --path . --quit-after 120
 
 `scenes/world/island_game.tscn` adalah main scene dan game penuh (terrain prosedural berbenih, tiga objektif, boss, HUD/menu, audio); lihat [Memainkan The Lost Island](#memainkan-the-lost-island-level-1). `scenes/main.tscn` hanya fondasi preview lama. Renderer Compatibility dipakai.
 
-**Tuning encounter pulau (historis, layout baseline lama):** 9 penjaga dalam tiga kelompok melee/ranged; pada layout prosedural jumlah pack ditentukan generator. Damage/kecepatan era itu 26/42/22 dan 4,4/3,1/3,6 m/s. Nilai aktif ada di `ARCHETYPES` pada `scripts/enemies/enemy.gd` dan `ATTACKS` pada `scripts/boss/gatekeeper_encounter.gd`; kontrak combo baru ada di [Status saat ini](#status-saat-ini--25-november-2026).
+**Tuning encounter pulau (historis, layout baseline lama):** 9 penjaga dalam tiga kelompok melee/ranged; pada layout prosedural jumlah pack ditentukan generator. Damage/kecepatan era itu 26/42/22 dan 4,4/3,1/3,6 m/s. Nilai aktif ada di `ARCHETYPES` pada `scripts/enemies/enemy.gd` dan `ATTACKS` pada `scripts/boss/gatekeeper_encounter.gd`; kontrak combo handoff ada di [Handoff gameplay](#handoff-gameplay--25-november-2026).
 Build percobaan lokal lama `exports/enemy-tuning/the-lost-island.exe` bersifat historis.
 
 ## Asset yang tersedia

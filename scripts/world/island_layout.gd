@@ -8,6 +8,7 @@ extends RefCounted
 ##   procedural: bool, seed: int
 ##   anchors: Dictionary StringName -> Vector3 (y = 0): spawn symbol energy summit boss dock_start dock_end
 ##            foothill_checkpoint boss_checkpoint viewpoint + one anchor per encounter pad
+##            symbol_checkpoint (symbol + (0,0,16)) and energy_checkpoint (energy + (0,0,12)): derived shrine spots on the puzzle pads
 ##   encounters: Array[{id: StringName, archetype: "standard"|"heavy"|"ranged", position: Vector3, pad: StringName}]
 ##   potions: Array[{id: StringName, position: Vector3}]      camp: Vector3
 ##   pads: StringName -> [center Vector2, radius_x, radius_z, blend, coast_margin, (&"rect")]
@@ -68,6 +69,8 @@ const EXTRA_ANCHORS := {
 	&"dock_start": Vector3(0, 0, -106),
 	&"dock_end": Vector3(0, 0, -122),
 }
+const SYMBOL_CHECKPOINT_OFFSET := Vector3(0, 0, 16)
+const ENERGY_CHECKPOINT_OFFSET := Vector3(0, 0, 12)
 const SUMMIT_FOOT_LOCAL := Vector2(-4.0, 18.0)
 const BOSS_CHECKPOINT_LOCAL := Vector2(-10.0, 12.5)
 const SUMMIT_FOOTPRINT := Rect2(-28.0, -74.0, 56.0, 48.0)
@@ -136,18 +139,28 @@ static func catmull(pts: Array) -> PackedVector2Array:
 
 
 # ---- Fixed layout ---------------------------------------------------------------------------------------------------
+## Optional coastal reward, 2.4 m inland of the viewpoint anchor (the landmark flag, bench and placard sit 3.2-3.4 m around it,
+## so this spot stays clear). Deterministic: no RNG, same geometry rule for the baseline and every procedural seed.
+static func _viewpoint_cache(view: Vector2) -> Dictionary:
+	var inland := -view.normalized() if view.length() > 1.0 else Vector2.LEFT
+	return {"id": &"viewpoint_cache", "position": _v3(view + inland * 2.4)}
+
+
 static func baseline() -> Dictionary:
 	var anchors := {}
 	for name: StringName in OBJECTIVE_ANCHORS:
 		anchors[name] = OBJECTIVE_ANCHORS[name]
 	for name: StringName in EXTRA_ANCHORS:
 		anchors[name] = EXTRA_ANCHORS[name]
+	anchors[&"symbol_checkpoint"] = (anchors[&"symbol"] as Vector3) + SYMBOL_CHECKPOINT_OFFSET
+	anchors[&"energy_checkpoint"] = (anchors[&"energy"] as Vector3) + ENERGY_CHECKPOINT_OFFSET
 	var encounters: Array = []
 	for e in BASELINE_ENCOUNTERS:
 		encounters.append({"id": e[0], "archetype": e[1], "position": e[2], "pad": e[3]})
 	var potions: Array = []
 	for i in BASELINE_POTIONS.size():
 		potions.append({"id": StringName("island_potion_%d" % i), "position": BASELINE_POTIONS[i]})
+	potions.append(_viewpoint_cache(Vector2(EXTRA_ANCHORS[&"viewpoint"].x, EXTRA_ANCHORS[&"viewpoint"].z)))
 	var enc_pads: Array[StringName] = [&"encounter_standard", &"encounter_heavy", &"encounter_ranged"]
 	var enc_dirs := {}
 	for p in enc_pads:
@@ -323,6 +336,8 @@ static func _try_generate(rng: RandomNumberGenerator, swapped: bool) -> Dictiona
 		&"dock_start": _v3(boss + Vector2(0, -6)), &"dock_end": _v3(boss + Vector2(0, -22)),
 		&"foothill_checkpoint": _v3(fore), &"boss_checkpoint": _v3(boss_cp), &"viewpoint": _v3(view),
 	}
+	anchors[&"symbol_checkpoint"] = _v3(symbol) + SYMBOL_CHECKPOINT_OFFSET
+	anchors[&"energy_checkpoint"] = _v3(energy) + ENERGY_CHECKPOINT_OFFSET
 	for i in enc_pads.size():
 		anchors[enc_pads[i]] = _v3(enc_pos[i])
 	var encounters: Array = []
@@ -339,6 +354,7 @@ static func _try_generate(rng: RandomNumberGenerator, swapped: bool) -> Dictiona
 		{"id": &"island_potion_0", "position": _v3(spawn + Vector2(3, -2))},
 		{"id": &"island_potion_1", "position": _v3(symbol + Vector2(-sym_side * 17.0, rng.randf_range(-3.0, 3.0)))},
 		{"id": &"island_potion_2", "position": _v3(energy + Vector2(sym_side * 16.0, rng.randf_range(-3.0, 3.0)))},
+		_viewpoint_cache(view),
 	]
 	var l := {
 		"swapped": swapped, "anchors": anchors, "encounters": encounters, "potions": potions, "camp": _v3(spawn + Vector2(-3, -2)),
@@ -444,6 +460,11 @@ static func validate(l: Dictionary) -> Array[String]:
 		errors.append("foothill_checkpoint %s is not the summit module's authored checkpoint" % fc)
 	if not (is_equal_approx(bc.x, bo.x + BOSS_CHECKPOINT_LOCAL.x) and is_equal_approx(bc.z, bo.z + BOSS_CHECKPOINT_LOCAL.y)):
 		errors.append("boss_checkpoint %s is not the boss arena's authored checkpoint" % bc)
+	for pair: Array in [[&"symbol_checkpoint", &"symbol", SYMBOL_CHECKPOINT_OFFSET], [&"energy_checkpoint", &"energy", ENERGY_CHECKPOINT_OFFSET]]:
+		if not anchors.has(pair[0]):
+			errors.append("missing anchor %s" % pair[0])
+		elif not (anchors[pair[0]] as Vector3).is_equal_approx((anchors[pair[1]] as Vector3) + (pair[2] as Vector3)):
+			errors.append("%s is not its puzzle anchor + %s" % [pair[0], pair[2]])
 	var sy: Vector3 = anchors[&"symbol"]
 	var ep: Vector3 = anchors[&"energy"]
 	var vp: Vector3 = anchors[&"viewpoint"]

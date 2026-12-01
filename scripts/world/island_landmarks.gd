@@ -271,7 +271,9 @@ func _approach(pts: PackedVector3Array, margin := 5.0) -> Dictionary:
 	return {"pos": pts[i], "dir": d.normalized(), "i": i}
 
 
-func _route_dir(pts: PackedVector3Array, from: Vector3, target: StringName, look := 18.0) -> Vector3:
+## Direction from `from` along `pts` (look-ahead `look` m past the nearest route point). When that aim would cross a module
+## footprint (summit plateau, arena, ...), `fwd` (the sign's own route tangent) is used instead; `flip` reverses it.
+func _route_dir(pts: PackedVector3Array, from: Vector3, target: StringName, look := 18.0, fwd := Vector3.ZERO, flip := false) -> Vector3:
 	var best := 0
 	var best_d := INF
 	for i in pts.size():
@@ -287,7 +289,21 @@ func _route_dir(pts: PackedVector3Array, from: Vector3, target: StringName, look
 	var dir := _flat(pts[idx] - from) if pts.size() > 0 else Vector3.ZERO
 	if dir.length() < 2.0 and _anchors.has(target):
 		dir = _flat(_anchors[target] - from)
+	if dir.length() > 0.001 and fwd.length() > 0.001 and _aim_blocked(from, dir.normalized(), minf(dir.length(), 40.0)):
+		return (-fwd if flip else fwd).normalized()
 	return dir.normalized() if dir.length() > 0.001 else Vector3.FORWARD
+
+
+## True when the ray from `from` along `dir` for `length` m enters a module footprint.
+func _aim_blocked(from: Vector3, dir: Vector3, length: float) -> bool:
+	var d := 3.0
+	while d <= length:
+		var q := _flat(from) + dir * d
+		for r in _keep:
+			if r.has_point(Vector2(q.x, q.z)):
+				return true
+		d += 2.0
+	return false
 
 
 func _route_dist(p: Vector3) -> float:
@@ -407,16 +423,17 @@ func _landmark_pass() -> void:
 	_spawn_group()
 	_module_group(&"symbol", &"spawn_symbol", "totem", "Hutan Simbol",
 		"Ukiran di tiang tua\nmengingat urutan batu.",
-		[["Pilar Simbol", &"symbol", &"spawn_symbol"], ["Titik Pandang", &"viewpoint", &"viewpoint_spur"], ["Puncak", &"summit", &"symbol_summit"]])
+		[["Pilar Simbol", &"symbol", &"spawn_symbol"], ["Kemah", &"spawn", &"spawn_symbol"],
+		["Titik Pandang +ramuan", &"viewpoint", &"viewpoint_spur"], ["Puncak", &"summit", &"symbol_summit"]])
 	_module_group(&"energy", &"spawn_energy", "obelisk", "Dataran Reruntuhan",
 		"Cahaya biru masih\nmengalir di batu ini.",
-		[["Jalur Energi", &"energy", &"spawn_energy"], ["Puncak", &"summit", &"energy_summit"]])
+		[["Jalur Energi", &"energy", &"spawn_energy"], ["Kemah", &"spawn", &"spawn_energy"], ["Puncak", &"summit", &"energy_summit"]])
 	_module_group(&"summit", &"spawn_summit", "spire", "Dataran Tinggi",
 		"Udara menipis.\nPuncak membuka jalan.",
-		[["Puncak", &"summit", &"spawn_summit"], ["Gerbang Pulau", &"boss", &"summit_boss"]])
+		[["Puncak", &"summit", &"spawn_summit"], ["Kemah", &"spawn", &"spawn_summit"], ["Gerbang Pulau", &"boss", &"summit_boss"]])
 	_module_group(&"boss", &"energy_boss", "pylons", "Gerbang Pulau",
 		"Penjaga gerbang\nmenunggu di dermaga.",
-		[["Gerbang Pulau", &"boss", &"energy_boss"], ["Dermaga", &"dock_start", &"energy_boss"]])
+		[["Gerbang Pulau", &"boss", &"energy_boss"], ["Jalur Energi", &"energy", &"energy_boss"], ["Dermaga", &"dock_start", &"energy_boss"]])
 	_viewpoint_group()
 
 
@@ -430,7 +447,7 @@ func _spawn_group() -> void:
 	if sign_pos != null:
 		_signpost("Signpost_Spawn", sign_pos, [
 			["Pilar Simbol", &"symbol", &"spawn_symbol"], ["Jalur Energi", &"energy", &"spawn_energy"],
-			["Puncak", &"summit", &"spawn_summit"]])
+			["Titik Pandang +ramuan", &"viewpoint", &"spawn_symbol"]], s["dir"])
 	var gate_base: Dictionary = _sample(pts, 22.0)
 	var gate_pos: Variant = _spot_must("Landmark_Gapura", gate_base["pos"], gate_base["dir"], 4.0, 12.0, 17.0, -1.0)
 	if gate_pos != null:
@@ -439,7 +456,7 @@ func _spawn_group() -> void:
 		placed["gapura"] = gate_pos
 	var lore_pos: Variant = _spot_must("Lore_Spawn", s["pos"], s["dir"], 1.2, 9.0, 14.0, -1.0)
 	if lore_pos != null:
-		_placard("Lore_Spawn", lore_pos, -s["dir"], "Tiga kunci tersebar di pulau.\nIkuti papan penunjuk.")
+		_placard("Lore_Spawn", lore_pos, -s["dir"], "Tiga kunci tersebar.\nJalan tengah tertutup;\nambil jalur samping.")
 
 
 func _module_group(module: StringName, route: StringName, kind: String, title: String, lore: String, entries: Array) -> void:
@@ -490,7 +507,7 @@ func _module_group(module: StringName, route: StringName, kind: String, title: S
 		placed[kind] = lm_pos
 	var sign_pos: Variant = _spot_must("Signpost_" + String(module), pos, dir, 1.5, 8.0, 12.0, -1.0 if lm_pos != null and _side_of(pos, dir, lm_pos) > 0.0 else 1.0)
 	if sign_pos != null:
-		_signpost("Signpost_" + String(module), sign_pos, entries)
+		_signpost("Signpost_" + String(module), sign_pos, entries, dir)
 	var lore_pos: Variant = _spot_must("Lore_" + String(module), pos + dir * 8.0, dir, 1.2, 8.5, 13.0)
 	if lore_pos != null:
 		_placard("Lore_" + String(module), lore_pos, face, lore)
@@ -528,7 +545,17 @@ func _viewpoint_group() -> void:
 	lore_p.y = _t.height_at(lore_p.x, lore_p.z)
 	if _ok(lore_p, 1.0, 0.0):
 		_reserve_free(lore_p, 1.0)
-		_placard("Lore_Viewpoint", lore_p, -out, "Dari tepi ini, seluruh\npulau terlihat.")
+		_placard("Lore_Viewpoint", lore_p, -out, "Dari tepi ini, seluruh\npulau terlihat.\nRamuan tersimpan di sini.")
+	# Return sign on the spur, ~10 m before the anchor (outside the potion/flag/bench cluster).
+	var spur := _oriented(&"viewpoint_spur", &"viewpoint")
+	if spur.size() >= 2:
+		var total := 0.0
+		for i in range(spur.size() - 1):
+			total += _flat(spur[i + 1] - spur[i]).length()
+		var s := _sample(spur, maxf(total - 10.0, 0.0))
+		var sp: Variant = _spot_must("Signpost_viewpoint", s["pos"], s["dir"], 1.5, 8.0, 12.0)
+		if sp != null:
+			_signpost("Signpost_viewpoint", sp, [["Pilar Simbol", &"symbol", &"viewpoint_spur"], ["Titik Pandang", &"viewpoint", &"viewpoint_spur"]], s["dir"])
 
 
 # ---- Landmark silhouettes --------------------------------------------------------------------------------------------
@@ -621,7 +648,7 @@ func _flagpole(root: Node3D, title: String) -> void:
 
 # ---- Signposts and placards ------------------------------------------------------------------------------------------
 ## entries: [label, target anchor, route name]. Board directions come from the named route toward the target.
-func _signpost(node_name: String, pos: Vector3, entries: Array) -> void:
+func _signpost(node_name: String, pos: Vector3, entries: Array, fwd := Vector3.ZERO) -> void:
 	var root := _node(self, node_name, pos)
 	_box(root, Vector3(0, 1.55, 0), Vector3(0.22, 3.3, 0.22), "wood")
 	_box(root, Vector3(0, 0.12, 0), Vector3(0.8, 0.3, 0.8), "stone")
@@ -633,16 +660,17 @@ func _signpost(node_name: String, pos: Vector3, entries: Array) -> void:
 			continue
 		var pts := _oriented(e[2], target)
 		var tp: Vector3 = _anchors[target]
-		var d := _route_dir(pts, pos, target) if pts.size() >= 2 else _flat(tp - pos).normalized()
+		var d := _route_dir(pts, pos, target, 18.0, fwd, target == &"spawn") if pts.size() >= 2 else _flat(tp - pos).normalized()
 		var meters := int(round(_flat(tp - pos).length() / 5.0) * 5.0)
-		var board := _node(root, "Board_" + String(target), Vector3(0, 2.95 - shown * 0.62, 0), atan2(-d.z, d.x))
-		_box(board, Vector3(1.55, 0, 0), Vector3(2.9, 0.5, 0.07), "plank")
-		_box(board, Vector3(3.05, 0, 0), Vector3(0.36, 0.36, 0.07), "plank", Vector3(0, 0, 45))
 		var txt := "%s  %d m" % [e[0], meters]
+		var blen := maxf(2.9, 0.105 * (txt.length() + 2) + 0.5)
+		var board := _node(root, "Board_" + String(target), Vector3(0, 2.95 - shown * 0.62, 0), atan2(-d.z, d.x))
+		_box(board, Vector3(blen * 0.5, 0, 0), Vector3(blen, 0.5, 0.07), "plank")
+		_box(board, Vector3(blen + 0.15, 0, 0), Vector3(0.36, 0.36, 0.07), "plank", Vector3(0, 0, 45))
 		var ink := Color(0.14, 0.08, 0.03)
-		var front := _label(board, txt + " >", Vector3(1.45, 0, 0.045), 36, 0.0055, ink, false, SIGN_RANGE, 0)
+		var front := _label(board, txt + " >", Vector3(blen * 0.5 - 0.1, 0, 0.045), 36, 0.0055, ink, false, SIGN_RANGE, 0)
 		front.double_sided = false
-		var back := _label(board, "< " + txt, Vector3(1.65, 0, -0.045), 36, 0.0055, ink, false, SIGN_RANGE, 0)
+		var back := _label(board, "< " + txt, Vector3(blen * 0.5 + 0.1, 0, -0.045), 36, 0.0055, ink, false, SIGN_RANGE, 0)
 		back.rotation.y = PI
 		shown += 1
 	placed[node_name] = pos

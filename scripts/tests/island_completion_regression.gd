@@ -24,8 +24,7 @@ extends SceneTree
 ## three artifacts in the session and writes HP/stamina/potions so that the snapshot is the exact tuple 70/45/2; the boss and
 ## guard are hurt through their Health node. This is state regression, NOT traversal or a playthrough.
 ##
-## USER SAVE SAFETY: island_save.save_path is redirected to a scratch file for the whole run; the original bytes of the real
-## save (+ .tmp/.bak) are backed up first and restored and verified at the end (also from _finalize()).
+## USER SAVE SAFETY: all writes target a scratch file. The original save and sidecars are read only to verify no changes.
 
 const GAME_SCENE := "res://scenes/world/island_game.tscn"
 const SESSION_SCRIPT := preload("res://scripts/world/session_progress.gd")
@@ -113,7 +112,7 @@ func guard_user_save() -> void:
 		DirAccess.remove_absolute(SCRATCH_SAVE + suffix)
 
 
-## Idempotent. Redirects back, deletes scratch files, restores the real save bytes and verifies them.
+## Idempotent. Restores the path, deletes scratch files, and verifies the real save was untouched.
 func restore_user_save() -> void:
 	if not _save_guarded:
 		return
@@ -124,16 +123,9 @@ func restore_user_save() -> void:
 			DirAccess.remove_absolute(SCRATCH_SAVE + suffix)
 	for suffix in SAVE_SUFFIXES:
 		var file := _save_real_path + suffix
-		if _save_backup.has(file):
-			var out := FileAccess.open(file, FileAccess.WRITE)
-			if out != null:
-				out.store_buffer(_save_backup[file])
-				out.close()
-		elif FileAccess.file_exists(file):
-			DirAccess.remove_absolute(file)
 		var same: bool = (FileAccess.file_exists(file) == _save_backup.has(file)) \
 			and (not _save_backup.has(file) or FileAccess.get_file_as_bytes(file) == _save_backup[file])
-		check(same, "user save file %s restored to its original bytes" % file)
+		check(same, "user save file %s was untouched" % file)
 
 
 # ============================================================================================================ helpers
@@ -352,6 +344,12 @@ func test_anchors() -> void:
 			check(module.global_position.distance_to(anchors[id]) < 0.01, "%s: %s root sits on its anchor %s (is %s)" % [label, named[id], anchors[id], module.global_position])
 		check(g.boss.global_position.distance_to(anchors[&"boss"]) < 0.01, "%s: boss root sits on its anchor" % label)
 		check(layout["camp"] is Vector3 and g.terrain.get_node("CampCheckpoint").global_position.distance_to(layout["camp"]) < 0.01, "%s: camp checkpoint sits on layout camp" % label)
+		for pair in [[&"symbol_checkpoint", "SymbolCheckpoint"], [&"energy_checkpoint", "EnergyCheckpoint"]]:
+			var shrine: Node3D = g.terrain.get_node(pair[1])
+			var spot: Vector3 = shrine.get_node("SpawnPoint").global_position
+			check(shrine.global_position.distance_to(anchors[pair[0]]) < 0.01, "%s: puzzle checkpoint sits on layout anchor" % label)
+			var hit := ground_hit(spot)
+			check(not hit.is_empty() and absf(spot.y - hit["position"].y) < 0.3, "%s: puzzle checkpoint spawn rests on walkable ground" % label)
 		# Pickups and encounters sit where the layout says.
 		var census := pickup_census(g)
 		for config_potion: Dictionary in layout["potions"]:
@@ -431,10 +429,18 @@ func test_persist() -> void:
 	guard.get_node("Health").apply_damage(100000)
 	check(s.killed_enemy_ids.has(guard_id), "guard %s recorded as killed" % guard_id)
 	check(await use(g, g.terrain.get_node("CampCheckpoint"), NEAR), "camp checkpoint activated")
-	var potion_id: StringName = g.terrain.layout["potions"][0]["id"]
+	var potion_id := &"viewpoint_cache"
 	var potion: Node3D = pickup_census(g)[potion_id][0]
 	check(await use(g, potion, NEAR), "potion %s picked up" % potion_id)
 	check(s.is_collected(potion_id), "potion recorded in the session")
+	check(await use(g, g.terrain.get_node("SymbolCheckpoint"), NEAR), "symbol checkpoint can be activated")
+	check(s.checkpoint_id == &"symbol_checkpoint", "symbol shrine is the active checkpoint")
+	check(await use(g, g.terrain.get_node("EnergyCheckpoint"), NEAR), "energy checkpoint can replace it")
+	var potions_at_death: int = p.potion_count
+	await teleport(g, g.get_world_anchor(&"spawn") + Vector3.UP * 0.1)
+	check(await kill_player(g), "field death respawns the player")
+	check(p.global_position.distance_to(s.checkpoint_transform.origin) < 0.4, "field death returns to the last activated puzzle checkpoint")
+	check(p.potion_count == potions_at_death and s.is_collected(potion_id) and not potion.visible, "respawn keeps the optional reward and doesn't refill it")
 	# Setup (documented): exact resources to persist.
 	p.stamina_regen = 0.0
 	health.current_health = 70
@@ -462,7 +468,7 @@ func test_persist() -> void:
 	var hp = h.player
 	check(resources_match(resources(hp), 70, 45.0, potions_before), "player resources restored exactly (%s)" % [resources(hp)])
 	check(hp.global_position.distance_to(expected_checkpoint) < 0.01, "player restored at the checkpoint (%s vs %s)" % [hp.global_position, expected_checkpoint])
-	check(h.session.checkpoint_id == &"camp", "camp checkpoint still active")
+	check(h.session.checkpoint_id == &"energy_checkpoint", "energy checkpoint still active")
 	check(normalized(h.session.export_state()) == exported, "session state identical after recreation")
 	await frames(4)
 	quiet_enemies()
@@ -495,7 +501,7 @@ func test_persist() -> void:
 		check(c.island_seed == 7 and c.procedural == true, "continued scene keeps seed/procedural")
 		check(normalized(c.session.export_state()) == second_state, "continued session identical to the saved one")
 		check(resources_match(resources(c.player), second_res["hp"], 45.0, second_res["potions"]), "continued resources equal the saved ones (%s)" % [resources(c.player)])
-		check(c.session.count_kind(&"artifact") == 3 and c.session.checkpoint_id == &"camp", "continued run keeps all artifacts and the checkpoint")
+		check(c.session.count_kind(&"artifact") == 3 and c.session.checkpoint_id == &"energy_checkpoint", "continued run keeps all artifacts and the checkpoint")
 		check_no_duplicate_pickups(c, "continue")
 		for n in ARTIFACTS:
 			for node: Node3D in pickup_census(c).get(n, []):
@@ -619,6 +625,7 @@ func test_boss_retry() -> void:
 	check(h.save_run(), "save right after the victory")
 	var saved_won := SAVE.read_save()
 	check(not saved_won.is_empty() and not saved_won["session"]["puzzle_progress"].has("gatekeeper_snapshot"), "won save has no snapshot")
+	check(not saved_won.is_empty() and not saved_won["session"]["puzzle_progress"].get("island_completed", false), "boss victory alone is not island completion")
 	await end_game(h)
 	if saved_won.is_empty():
 		return
@@ -648,12 +655,48 @@ func test_boss_retry() -> void:
 	oenc.completed.connect(func(): done[0] += 1)
 	await frames(4)
 	quiet_enemies()
+	o.player.stamina_regen = 0.0
+	var dock_res := resources(o.player)
+	o.begin_run()
 	await teleport(o, oenc.to_global(Vector3(0, 0.3, -21)))
 	check(await until(func(): return done[0] >= 1, 3.0), "crossing the restored gate completes the level")
 	paused = false
 	await frames(30)
 	check(done[0] == 1, "completion emitted exactly once (got %d)" % done[0])
+	var completed_save := SAVE.read_save()
+	var completed_elapsed: float = completed_save.get("elapsed_seconds", 0.0)
+	check(not completed_save.is_empty() and completed_save["session"]["puzzle_progress"].get("island_completed", false), "entering the dock persists island completion")
+	check(completed_elapsed > 0.0, "save carries the accumulated gameplay time")
 	await end_game(o)
+	if completed_save.is_empty():
+		return
+	var finished := load_game(completed_save)
+	check(paused and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE, "reopening a completed save shows an overlay without replaying the dock")
+	check(finished.session.puzzle_progress.get(SAVE.KEY_ISLAND_COMPLETED, false), "completed island flag survives reload")
+	check(is_equal_approx(finished.presentation.get_run_time(), completed_elapsed), "ending retains saved gameplay time")
+	check(resources_match(resources(finished.player), dock_res["hp"], float(dock_res["stamina"]), dock_res["potions"]), "completed save retains the resources at the dock")
+	var end_menu := visible_button(finished.presentation, "Menu Utama")
+	if check(end_menu != null, "completed save offers the main menu"):
+		end_menu.pressed.emit()
+		await create_timer(1.5).timeout
+		var start := visible_button(finished.presentation, "Mulai Petualangan Baru")
+		if check(start != null, "main menu offers a new run rather than resuming a finished run"):
+			var finished_id := finished.get_instance_id()
+			start.pressed.emit()
+			start.pressed.emit() # Confirm replacing the save; leave the seed unchanged.
+			var fresh := await await_replacement(finished_id)
+			if check(fresh != null, "starting again with the same seed creates a new run"):
+				check(fresh.session.count_kind(&"artifact") == 0 and not fresh.session.puzzle_progress.get(SAVE.KEY_ISLAND_COMPLETED, false), "new run has no completion or artifacts from the old run")
+				await end_game(fresh)
+				return
+	await end_game(finished)
+
+
+func visible_button(presentation: CanvasLayer, caption: String) -> Button:
+	for child in presentation.find_children("*", "Button", true, false):
+		if child.text == caption and child.is_visible_in_tree():
+			return child
+	return null
 
 
 func snapshot_is(snap: Variant, hp: int, stamina: float, potions: int) -> bool:

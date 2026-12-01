@@ -1,6 +1,6 @@
 extends RefCounted
 ## Versioned local save for the island. JSON only (never var_to_str / bytes_to_var / objects from disk).
-## Root: {version:int, island_seed:int, procedural:bool, session:Dictionary, player:{hp:int, stamina:float, potions:int}}.
+## Root: {version:int, island_seed:int, procedural:bool, elapsed_seconds:float, session:Dictionary, player:{hp:int, stamina:float, potions:int}}.
 ## session = SessionProgress.export_state(). On disk island_seed is a decimal string (no float precision loss).
 ## Save policy: always the last checkpoint (never mid-swing); the player is placed at session.checkpoint_transform.
 ## Write safety: tmp file -> rename over the save; the previous valid save is never removed before the replacement
@@ -16,8 +16,9 @@ const KEY_STARTED := &"gatekeeper_started"
 const KEY_SNAPSHOT := &"gatekeeper_snapshot"
 const KEY_DEFEATED := &"gatekeeper_defeated"
 const KEY_GATE_OPEN := &"gatekeeper_gate_open"
+const KEY_ISLAND_COMPLETED := &"island_completed"
 ## Boolean puzzle flags written by the objective modules and the gatekeeper.
-const BOOL_KEYS: Array[StringName] = [&"symbol_pillars", &"energy_path", &"summit_shortcut", KEY_STARTED, KEY_DEFEATED, KEY_GATE_OPEN]
+const BOOL_KEYS: Array[StringName] = [&"symbol_pillars", &"energy_path", &"summit_shortcut", KEY_STARTED, KEY_DEFEATED, KEY_GATE_OPEN, KEY_ISLAND_COMPLETED]
 const SOCKET_IDS: Array[StringName] = [&"forest_artifact", &"energy_artifact", &"summit_artifact"]
 const PICKUP_KINDS: Array[StringName] = [&"potion", &"artifact"]
 
@@ -177,6 +178,8 @@ static func decode_progress(raw: Variant) -> Variant:
 		return null
 	if started and not defeated and not out.has(KEY_SNAPSHOT):
 		return null
+	if out.get(KEY_ISLAND_COMPLETED, false) and (not defeated or not out.get(KEY_GATE_OPEN, false)):
+		return null
 	return out
 
 
@@ -282,12 +285,16 @@ static func _validate_root(data: Dictionary) -> Dictionary:
 		return {}
 	if not (data["procedural"] is bool):
 		return {}
+	var elapsed: Variant = data.get("elapsed_seconds", 0.0)
+	if not _is_num(elapsed) or float(elapsed) < 0.0:
+		return {}
 	if decode_session(data["session"]).is_empty() or not _valid_player(data["player"]):
 		return {}
 	return {
 		"version": VERSION,
 		"island_seed": seed_value,
 		"procedural": data["procedural"],
+		"elapsed_seconds": float(elapsed),
 		"session": data["session"],
 		"player": _decode_snapshot(data["player"]),
 	}
