@@ -929,7 +929,25 @@ func test_new_run() -> void:
 	(sum.get_enemies()[0] as Node).get_node("Health").apply_damage(100000)
 	check(s.collected_ids.size() >= 1 and s.killed_enemy_ids.size() >= 1 and s.checkpoint_id != &"", "dirty run has progress to inherit")
 	check(await kill_player(g), "dirty run: died once")
-	g.presentation.new_run_requested.emit(777, true)
+	check(g.start_new_campaign(777, true), "new run first commits a tutorial save")
+	for i in 600:
+		await process_frame
+		if is_instance_valid(current_scene) and current_scene.get("campaign_save") is Dictionary:
+			break
+	var tutorial := current_scene
+	if not check(is_instance_valid(tutorial) and tutorial.get("campaign_save") is Dictionary, "dirty run goes through Pantai Latihan"):
+		return
+	# This suite covers the island reset. The onboarding regression completes the lessons with actual input.
+	const CAMPAIGN := preload("res://scripts/world/campaign_flow.gd")
+	check(CAMPAIGN.complete_tutorial(tutorial, tutorial.campaign_save), "finishing training opens the voyage map")
+	for i in 600:
+		await process_frame
+		if is_instance_valid(current_scene) and current_scene.name == &"VoyageMap":
+			break
+	var chart := current_scene
+	if not check(is_instance_valid(chart) and chart.name == &"VoyageMap", "new campaign opens its starting voyage map"):
+		return
+	(chart.find_child("ActionButton", true, false) as Button).pressed.emit()
 	var fresh: Node = null
 	for i in 600:
 		await physics_frame
@@ -941,6 +959,10 @@ func test_new_run() -> void:
 	check(fresh != null, "new run scene appears")
 	if fresh == null:
 		return
+	for button in fresh.presentation.find_children("*", "Button", true, false):
+		if button.text == "Mulai Menjelajah" and button.is_visible_in_tree():
+			button.pressed.emit()
+			break
 	await frames(6)
 	quiet_enemies()
 	var old_node = instance_from_id(old_id)

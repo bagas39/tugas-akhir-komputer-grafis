@@ -684,15 +684,24 @@ func test_boss_retry() -> void:
 			var finished_id := finished.get_instance_id()
 			start.pressed.emit()
 			start.pressed.emit() # Confirm replacing the save; leave the seed unchanged.
-			var fresh := await await_replacement(finished_id)
-			if check(fresh != null, "starting again with the same seed creates a new run"):
-				check(fresh.session.count_kind(&"artifact") == 0 and not fresh.session.puzzle_progress.get(SAVE.KEY_ISLAND_COMPLETED, false), "new run has no completion or artifacts from the old run")
-				await end_game(fresh)
+			var tutorial: Node = await await_campaign_scene(finished_id)
+			if check(tutorial != null and tutorial.get("campaign_save") is Dictionary, "starting again with the same seed opens Pantai Latihan"):
+				var new_campaign := SAVE.read_save()
+				check(new_campaign.get("active_island") == 0 and new_campaign["session"]["collected"].is_empty(), "new campaign has no completion or artifacts from the old run")
+				await end_game(tutorial)
 				return
 	await end_game(finished)
 
 
-func visible_button(presentation: CanvasLayer, caption: String) -> Button:
+func await_campaign_scene(old_id: int) -> Node:
+	for i in 600:
+		await process_frame
+		if is_instance_valid(current_scene) and current_scene.get_instance_id() != old_id:
+			return current_scene
+	return null
+
+
+func visible_button(presentation: Node, caption: String) -> Button:
 	for child in presentation.find_children("*", "Button", true, false):
 		if child.text == caption and child.is_visible_in_tree():
 			return child

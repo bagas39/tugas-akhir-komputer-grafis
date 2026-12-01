@@ -11,8 +11,8 @@ var _checks := 0
 var _failures := 0
 var _suites_done := 0
 ## A script error aborts a suite function silently (exit stays 0), so every suite must reach its end marker.
-const EXPECTED_SUITES := 4
-const MIN_CHECKS := 80
+const EXPECTED_SUITES := 5
+const MIN_CHECKS := 86
 
 
 func _initialize() -> void:
@@ -22,6 +22,7 @@ func _initialize() -> void:
 	_test_roundtrip()
 	_test_malformed_transaction()
 	_test_prior_save_and_corruption()
+	_test_voyage_migration()
 	_test_killed_enemy_applied()
 	IslandSave.clear_save()
 	IslandSave.save_path = original_path
@@ -167,6 +168,37 @@ func _test_prior_save_and_corruption() -> void:
 	check(IslandSave.clear_save() == OK, "clear ok")
 	check(not IslandSave.has_save() and not FileAccess.file_exists(TEST_PATH + ".bak"), "clear removes everything")
 	session.free()
+	_suites_done += 1
+
+
+func _test_voyage_migration() -> void:
+	var session := _boss_session()
+	var payload := _root(session.export_state())
+	session.free()
+	payload["version"] = 2
+	payload["island_seed"] = "42"
+	payload["active_island"] = 2
+	var cleared := payload["session"].duplicate(true) as Dictionary
+	cleared["puzzle_progress"].erase("gatekeeper_snapshot")
+	cleared["puzzle_progress"]["gatekeeper_defeated"] = true
+	cleared["puzzle_progress"]["gatekeeper_gate_open"] = true
+	cleared["puzzle_progress"]["island_completed"] = true
+	payload["first_island_session"] = cleared
+	_raw_write(TEST_PATH, JSON.stringify(payload))
+	var loaded := IslandSave.read_save()
+	check(loaded.get("active_island") == 2 and not loaded.get("at_voyage_map", true), "v2 resumes the active island and skips tutorial")
+	check(IslandSave.decode_session(loaded.get("first_island_session")) == IslandSave.decode_session(cleared), "v2 retains the completed first island")
+	var tutorial := loaded.duplicate()
+	tutorial["active_island"] = 0
+	tutorial["tutorial_step"] = 2
+	tutorial["first_island_session"] = {}
+	check(IslandSave.write_save(tutorial) == OK and IslandSave.read_save().get("tutorial_step") == 2, "tutorial checkpoint persists")
+	var previous := IslandSave.read_save()
+	tutorial["at_voyage_map"] = true
+	check(IslandSave.write_save(tutorial) != OK and IslandSave.read_save() == previous, "incomplete tutorial cannot park on the map")
+	tutorial["at_voyage_map"] = false
+	tutorial["tutorial_step"] = 3
+	check(IslandSave.write_save(tutorial) != OK and IslandSave.read_save() == previous, "out-of-range tutorial checkpoint preserves the previous save")
 	_suites_done += 1
 
 

@@ -7,7 +7,7 @@ extends "res://scripts/tests/island_playthrough.gd"
 ##   Editor:  C:/Godot/godot.exe --headless --fixed-fps 60 --path . res://scenes/world/island_game.tscn -- --qa-tidal-playthrough
 ##   Export:  the-lost-island.exe --headless --fixed-fps 60 -- --qa-tidal-playthrough
 ## island_game starts Island 2 fresh with saving disabled and calls attach(game, user_args). User args: --shots, --attempts=N.
-## Exit code 0 = ending reached and verified (island_completed flag, Pulau 2 outro title, no travel button), 1 = failure.
+## Exit code 0 = ending reached and verified (island_completed flag, Pulau 2 outro title and map return), 1 = failure.
 ## Log: res://tmp/tidal_playthrough/run.log (editor) or user://tidal_playthrough/run.log (export).
 
 const T_EDITOR_OUT_DIR := "res://tmp/tidal_playthrough/"
@@ -44,9 +44,9 @@ func _check_ending() -> String:
 	var title: Label = presentation.get("_end_title")
 	if title == null or not constants.has("OUTRO_TITLE_2") or title.text != String(constants["OUTRO_TITLE_2"]):
 		return "completion screen title is '%s', expected the Pulau 2 outro title" % [title.text if title != null else "<none>"]
-	var travel: Button = presentation.get("_travel_button")
-	if travel != null and travel.visible:
-		return "Pulau 2 ending must not offer travel to a next island"
+	var voyage: Button = presentation.get("_voyage_button")
+	if voyage == null or not voyage.is_visible_in_tree() or voyage.text != "Kembali ke Peta Pelayaran":
+		return "Pulau 2 ending must let the player return to the voyage map"
 	if get_tree().get_nodes_in_group(&"player").is_empty():
 		return "player left the player group at the ending"
 	return ""

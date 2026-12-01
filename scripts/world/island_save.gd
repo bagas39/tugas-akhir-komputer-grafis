@@ -1,12 +1,12 @@
 extends RefCounted
-## Versioned local save for the island. JSON only (never var_to_str / bytes_to_var / objects from disk).
-## v2 retains a cleared Pulau 1 session when active_island is 2. v1 saves load as Pulau 1.
+## Versioned local campaign save. JSON only (never var_to_str / bytes_to_var / objects from disk).
+## v1/v2 are already past the tutorial. v3 adds tutorial checkpoints (active_island 0) and a parked voyage map.
 ## session = SessionProgress.export_state(). On disk island_seed is a decimal string (no float precision loss).
 ## Save policy: always the last checkpoint (never mid-swing); the player is placed at session.checkpoint_transform.
 ## Write safety: tmp file -> rename over the save; the previous valid save is never removed before the replacement
 ## succeeded (fallback keeps it as .bak and restores it on failure). Reads fall back to .bak if the main file is invalid.
 
-const VERSION := 2
+const VERSION := 3
 const MAX_BYTES := 1048576
 const MAX_DEPTH := 5
 const MAX_ENTRIES := 512
@@ -274,13 +274,19 @@ static func _validate_root(data: Dictionary) -> Dictionary:
 		if not data.has(key):
 			return {}
 	var version: Variant = data["version"]
-	if not _is_num(version) or (version != 1 and version != VERSION):
+	if not _is_num(version) or (version != 1 and version != 2 and version != VERSION):
 		return {}
 	var active: Variant = data.get("active_island", 1)
 	var first: Variant = data.get("first_island_session", {})
-	if not _is_num(active) or (active != 1 and active != 2) or not first is Dictionary:
+	var at_map: Variant = data.get("at_voyage_map", false)
+	var tutorial_step: Variant = data.get("tutorial_step", 0)
+	if not _is_num(active) or (active != 0 and active != 1 and active != 2) or not first is Dictionary or not at_map is bool:
 		return {}
-	if version == 1 and active != 1:
+	if not _is_num(tutorial_step) or (tutorial_step != 0 and tutorial_step != 1 and tutorial_step != 2):
+		return {}
+	if (version == 1 and active != 1) or (version < 3 and (active == 0 or at_map)):
+		return {}
+	if (active == 0 and at_map) or (active != 0 and tutorial_step != 0):
 		return {}
 	if active == 2:
 		var cleared := decode_session(first)
@@ -307,6 +313,8 @@ static func _validate_root(data: Dictionary) -> Dictionary:
 		"version": VERSION,
 		"active_island": int(active),
 		"first_island_session": first,
+		"tutorial_step": int(tutorial_step),
+		"at_voyage_map": at_map,
 		"island_seed": seed_value,
 		"procedural": data["procedural"],
 		"elapsed_seconds": float(elapsed),

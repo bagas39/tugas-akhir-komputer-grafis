@@ -15,21 +15,27 @@ Project gim 3D untuk mata kuliah **Komputer Grafis**. Engine aktif adalah **Godo
 
 Untuk membuka dan menjalankan project, anggota cukup menggunakan Godot Standard. Server MCP dan Python hanya dibutuhkan bila menggunakan workflow AI agent.
 
+## Mulai kampanye
+
+**Mulai Petualangan** membuka Pantai Latihan. Selesaikan praktik kontrol, lalu pilih **Pulau 1** di **Peta Pelayaran**. **Lanjutkan dari Simpanan** kembali ke tahap latihan, peta, atau checkpoint pulau yang terakhir tersimpan. Save kampanye lama langsung melewati tutorial.
+
+Peta Pelayaran menampilkan pulau yang tersedia, terkunci, atau sudah tamat. Dari layar tamat maupun menu jeda (**Esc**), pilih **Kembali ke Peta Pelayaran**. Dari peta, **Lanjutkan** memuat checkpoint pulau yang sedang dimainkan; **Main Ulang** memulai pulau yang sudah tamat dari awal di sesi terpisah, tanpa mengubah simpanan kampanye. **M** tetap membuka peta navigasi pulau aktif.
+
 ## Pulau 2 — Reruntuhan Pasang
 
-Setelah Penjaga Gerbang kalah, capai ujung dermaga Pulau 1 dan pilih **Berlayar ke Pulau 2**. Kapal membawa HP, stamina, dan ramuan yang tersisa. **Lanjutkan** kembali ke pulau aktif dan checkpoint terakhir; progres Pulau 1 tetap tersimpan. **Run Baru** mulai dari Pulau 1 lagi.
+Setelah Penjaga Gerbang kalah, capai ujung dermaga Pulau 1 dan kembali ke Peta Pelayaran. Pilih **Reruntuhan Pasang → Berlayar**. Kapal membawa HP, stamina, dan ramuan yang tersisa; progres Pulau 1 tetap tersimpan.
 
 Di Pulau 2, atur tekanan di **Rumah Pompa** dan tinggi air di **Katup Pasang**. Panjat **Akuaduk** untuk artefak ketiga dan buka jalur turun yang lebih pendek. **Gudang Pasang** menyimpan satu ramuan opsional. Bawa ketiga artefak ke arena **Penjaga Pasang**, lalu capai dermaga utara untuk menamatkan pulau. **M** menampilkan peta pulau aktif.
 
 Denah kanal dan puzzle Pulau 2 dibuat tetap; mode prosedural menggunakan seed untuk variasi penempatan yang tidak mengubah solusi atau jalur wajib. Pulau 3 belum tersedia.
 
-**Build Windows dua pulau (lokal):** `exports/two-islands/the-lost-island.exe`. Hasil QA dan batas pengujian ada di [handoff kampanye](docs/implementation/SESSION_HANDOFF.md#kampanye-pulau-12--reruntuhan-pasang).
+**Build Windows kampanye (lokal):** `exports/voyage-campaign/the-lost-island.exe`.
 
 ## Pulau 1 — milestone penutup
 
 - **Jelajah:** jalur opsional dari Pilar Simbol menuju Titik Pandang punya satu ramuan yang tidak muncul lagi setelah diambil. Peta **M** menampilkan lokasi dan statusnya. Rambu di simpang mengarah ke puzzle, jalur pulang, dan gerbang.
 - **Checkpoint:** titik simpan baru dekat Pilar Simbol dan Jalur Energi bisa diaktifkan dengan **E** tanpa memulihkan HP atau menambah ramuan. Kematian sebelum boss kembali ke checkpoint aktif; retry boss tetap memakai snapshot altar.
-- **Tamat:** melangkah ke ujung dermaga setelah mengalahkan Penjaga menyimpan kelulusan Pulau 1 dan waktu bermain. **Lanjutkan** pada save tamat membuka kembali layar tamat; **Berlayar ke Pulau 2** melanjutkan kampanye dari sana.
+- **Tamat:** melangkah ke ujung dermaga setelah mengalahkan Penjaga menyimpan kelulusan Pulau 1 dan membuka Pulau 2 di Peta Pelayaran.
 - **Build Windows Pulau 1 terdahulu (lokal, tidak dilacak Git):** `exports/island-one-polish/the-lost-island.exe`.
 
 ## Handoff gameplay — 25 November 2026
@@ -264,7 +270,7 @@ Cerita: awak kapal terdampar setelah badai di pulau yang tidak ada di peta. Sebu
 
 Hint kontrol dan prompt `[E]` pada layar dibaca dari input map sehingga mengikuti tombol aktual. Right-stick memutar kamera; mapping gamepad lain belum ada dan belum diuji di perangkat fisik.
 
-**Run baru dan seed.** Menu utama dan layar selesai memiliki kolom **Seed** (bilangan bulat −2.147.483.648 s.d. 2.147.483.647), tombol **Acak**, dan kotak **Pulau prosedural dari seed**. Prosedural mati = layout baseline tetap. Prosedural hidup = terrain dan tata letak dari seed yang sama selalu identik; layout yang gagal validasi diganti hingga empat percobaan lalu kembali ke baseline yang valid. **Run Baru** membuang seluruh run lama dan membuat session baru; bila sudah ada save, menu meminta konfirmasi sebelum menggantinya. Mati hanya mengembalikan ke checkpoint dan **tidak** meregenerasi pulau.
+**Petualangan baru dan seed.** Menu utama memiliki kolom **Seed** (bilangan bulat −2.147.483.648 s.d. 2.147.483.647), tombol **Acak**, dan kotak **Pulau prosedural dari seed**. Prosedural mati = layout baseline tetap. Prosedural hidup = layout deterministik dari seed dengan fallback apabila gagal validasi. Memulai petualangan dari menu utama meminta konfirmasi sebelum mengganti save yang ada. Mati hanya mengembalikan ke checkpoint dan **tidak** meregenerasi pulau.
 
 **Layout prosedural (perilaku saat ini).** Seed menentukan posisi modul, jalan penghubung, encounter, pickup, checkpoint, biome dan dermaga. Pilar Simbol memakai enam bentuk dengan lima ukiran relasional yang menentukan satu urutan; susunan simbol tetap authored. Jalur Energi masih memakai layout panel authored. Keterbacaan/fairness perlu playtest manusia.
 **Polish dunia dan objektif (batch saat ini; inspeksi visual belum dinyatakan).** Environment memakai depth fog dari jarak 75–330 m untuk memudarkan terrain jauh menuju palet langit/laut; fog bukan bukti bahwa clue/landmark telah diuji keterbacaannya. Arena Gatekeeper dirakit dengan asset dungeon (lantai, dinding, pilar, puing, banner dan obor) di atas collision shell yang sudah ada; penyebutan asset-based ini tidak menyatakan hasil visual telah diverifikasi. Pilar Simbol memakai enam bentuk dan lima clue relasional yang membentuk urutan unik. Jalur Energi memakai empat panel putar untuk merutekan aliran dari kristal ke altar, dengan progres valid-prefix; rute puncak memiliki satu lompatan 3 m, courtyard penjaga dengan cover dan jalur samping bypass tanpa syarat kill. Kesulitan/keterbacaan semua bagian tersebut masih memerlukan playtest manusia; pengukuran performa batch ini belum dilakukan.
@@ -272,7 +278,7 @@ Hint kontrol dan prompt `[E]` pada layar dibaca dari input map sehingga mengikut
 
 **Penempatan sisi dan jalur keluar.** Pada layout prosedural, modul Pilar Simbol dan Jalur Energi bertukar sisi barat–timur secara deterministik per seed (agen mengukur 103 bertukar / 97 normal pada 200 seed, tanpa kegagalan generate); rute, viewpoint dan biome mengikuti sisi sebenarnya. Checkpoint memakai offset authored aktual: puncak +(−4, 18), boss +(−10, 12,5). Menutup jendela Godot (tombol X atau Alt+F4) menjalankan jalur simpan-lalu-keluar yang sama dengan menu; pengujian UI-nya masih menunggu.
 
-**Simpan dan Continue.** Progres disimpan sebagai JSON lokal di `user://island_save.json` (bukan di repo, bukan sinkron antar perangkat). Autosave tiap 5 detik dan pada milestone; **Esc → jeda** menyediakan simpan manual. **Lanjutkan** memuat pulau aktif dan checkpoint dengan HP/stamina/ramuan sesuai simpanan. Jika save dibuat saat boss belum terkalahkan, yang dipulihkan adalah snapshot retry saat altar pertama dipakai. **Run Baru** meminta konfirmasi sebelum mengganti simpanan.
+**Simpan dan lanjutkan.** Progres disimpan lokal di `user://island_save.json`. Di pulau, terdapat autosave dan simpan manual di jeda. Lanjutkan memulihkan checkpoint serta HP/stamina/ramuan; jika boss belum terkalahkan, resource memakai snapshot retry saat altar pertama dipakai. Ulangan pulau yang sudah tamat tidak menulis save kampanye.
 
 **Umpan balik dan landmark.** Serangan yang mengenai target memunculkan hitmarker dan SFX hit; tiap biome memiliki landmark dan papan petunjuk (sign) agar arah modul terbaca.
 

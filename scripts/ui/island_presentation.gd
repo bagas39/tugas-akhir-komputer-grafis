@@ -6,7 +6,6 @@ extends CanvasLayer
 ## continue_saved_run() -> void (called deferred), save_run() -> bool, begin_run() -> void, get_world_anchor(id) -> Vector3.
 ## Audio is assembled from licensed repo files only; its mix has not been human-audited.
 
-signal new_run_requested(seed: int, procedural: bool)
 
 const K := "res://assets/third_party/kenney/"
 const R := "res://assets/third_party/audio/rpg_sfx_rubberduck/"
@@ -89,9 +88,11 @@ var _intro_title: Label
 var _intro_body: Label
 var _end_title: Label
 var _end_body: Label
-var _travel_button: Button
-var _new_run_button: Button
-var _travel_pending := false
+var _voyage_button: Button
+var _end_menu_button: Button
+var _end_status: Label
+var _replay := false
+var _navigation_pending := false
 
 var _built := false
 var _hud: Control
@@ -101,7 +102,6 @@ var _intro_panel: Control
 var _end_panel: Control
 var _menu_start: Button
 var _menu_block: Dictionary = {}
-var _end_block: Dictionary = {}
 var _end_stat_values: Array[Label] = []
 var _intro_done := false
 var _overlay_open := false
@@ -334,7 +334,8 @@ func _ready() -> void:
 # ======================================================================================================================
 
 ## Binds game objects. Any argument may be null (the matching feature is skipped). Safe to call once per run.
-func setup(game: Node, player: Node, session: Node, interactor: Node, boss: Node, island_index := 1) -> void:
+func setup(game: Node, player: Node, session: Node, interactor: Node, boss: Node, island_index := 1, replay := false) -> void:
+	_replay = replay
 	_island_index = maxi(island_index, 1)  # before any build step: scene text and map depend on it
 	_ensure_built()
 	_apply_island_text()
@@ -363,7 +364,7 @@ func show_menu() -> void:
 	_ensure_built()
 	_close_overlays()
 	_armed_key = ""
-	_menu_start.text = "Mulai Petualangan Baru" if _completed else ("Kembali ke Permainan" if _intro_done else "Mulai Petualangan")
+	_menu_start.text = "Mulai Petualangan Baru" if _completed else ("Kembali ke Permainan" if _run_active else "Mulai Petualangan")
 	_refresh_menu_state()
 	_set_block(_menu_block, run_seed, run_procedural)
 	_menu_panel.show()
@@ -385,7 +386,7 @@ func begin_play(show_intro := true) -> void:
 	_resume()
 
 
-## Outro screen with run stats and New Run; pauses the tree and releases the mouse.
+## Outro with run stats and the way back to the voyage map.
 func show_completion(play_fanfare := true) -> void:
 	_ensure_built()
 	_apply_island_text()
@@ -394,11 +395,10 @@ func show_completion(play_fanfare := true) -> void:
 	_completed = true
 	_close_overlays()
 	_fill_stats()
-	_set_block(_end_block, run_seed, run_procedural)
-	_travel_pending = false
-	_travel_button.disabled = false
-	_travel_button.visible = _island_index == 1 and _game != null and _game.has_method(&"travel_to_next_island")
-	_new_run_button.theme_type_variation = &"" if _travel_button.visible else &"PrimaryButton"
+	_end_status.text = "Ulangan selesai. Progres kampanye tidak berubah." if _replay else ""
+	_end_status.visible = _replay
+	_voyage_button.visible = _game != null and _game.has_method(&"return_to_voyage_map")
+	_end_menu_button.visible = not _replay
 	_end_panel.show()
 	_reveal(_end_panel, 0.7)
 	_enter_overlay()
@@ -410,31 +410,24 @@ func show_completion(play_fanfare := true) -> void:
 
 func show_completion_save_error() -> void:
 	_completion_unsaved = true
-	_say(_end_block, "Gagal menyimpan tamat. Keluar akan mencoba menyimpan ulang.")
+	_show_map_status(_end_status, "Gagal menyimpan tamat. Kembali ke peta untuk mencoba lagi.", false)
 
 
-## Voyage save failed (called by the parent): re-arms the button on the active completion panel and reports the error.
-func show_travel_error() -> void:
-	_ensure_built()
-	if not _end_panel.visible:
-		show_completion(false)
-	_busy = false
-	_travel_pending = false
-	_travel_button.disabled = false
-	_say(_end_block, "Gagal menyimpan keberangkatan. Pelayaran dibatalkan; coba lagi.")
-	play_event(&"error")
-
-
-func _on_travel_pressed() -> void:
-	if _busy or _quitting or _travel_pending or _game == null or not _game.has_method(&"travel_to_next_island"):
+func _on_voyage_map_pressed(status: Label) -> void:
+	if _busy or _quitting or _game == null:
 		return
-	_travel_pending = true
+	if not _game.return_to_voyage_map():
+		_show_map_status(status, "Belum bisa kembali ke peta. Coba lagi setelah respawn atau cek ruang penyimpanan.", false)
+		play_event(&"error")
+		return
+	_navigation_pending = true
 	_busy = true
-	_travel_button.disabled = true
-	_say(_end_block, "Menyiapkan pelayaran...", true)
-	var result: Variant = _game.travel_to_next_island()
-	if result is bool and not result:
-		show_travel_error()
+
+
+func _show_map_status(status: Label, message: String, good: bool) -> void:
+	status.text = message
+	status.add_theme_color_override("font_color", UiTheme.GOOD if good else UiTheme.DANGER)
+	status.show()
 
 
 ## Island-specific wording; safe to call repeatedly (build always uses island 1 text first).
@@ -446,7 +439,6 @@ func _apply_island_text() -> void:
 	_intro_body.text = INTRO_TEXT_2 if two else INTRO_TEXT
 	_end_title.text = OUTRO_TITLE_2 if two else "PULAU 1 SELESAI"
 	_end_body.text = OUTRO_TEXT_2 if two else OUTRO_TEXT
-	_new_run_button.text = "Run Baru (Pulau 1)" if two else "Run Baru"
 	if not _boss_active:
 		_boss_name.text = BOSS_NAME_2 if two else BOSS_NAME_1
 
@@ -1065,11 +1057,10 @@ func _build_menu() -> void:
 	_menu_save.icon = UiTheme.icon(&"save")
 	_menu_block = _seed_block(box)
 	_menu_start = _button(box, "Mulai Petualangan", _on_start_pressed, &"confirm", true)
-	_button(box, "Run Baru dengan Seed Ini", _on_menu_new_run)
 	var vol := _volume_row(box)
 	vol.alignment = BoxContainer.ALIGNMENT_CENTER
 	_button(box, "Keluar", request_quit, &"back")
-	var note := _label("Seed/prosedural diterapkan saat Mulai (bila diubah) atau Run Baru. Simpanan lama baru tergantikan setelah run baru tersimpan.", UiTheme.SIZE_SMALL, Color(UiTheme.MUTED, 0.85), HORIZONTAL_ALIGNMENT_CENTER)
+	var note := _label("Petualangan baru dimulai di Pantai Latihan. Seed dan mode prosedural berlaku untuk pulau-pulau kampanye.", UiTheme.SIZE_SMALL, Color(UiTheme.MUTED, 0.85), HORIZONTAL_ALIGNMENT_CENTER)
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_menu_panel.add_child(note)
 	note.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
@@ -1131,12 +1122,11 @@ func _build_completion() -> void:
 	stats.add_child(_stat_cell(&"hit", "Musuh kalah"))
 	stats.add_child(_stat_cell(&"potion", "Ramuan tersisa"))
 	box.add_child(stats)
-	_end_block = _seed_block(box)
-	_status_labels.append(_end_block["error"])
-	_travel_button = _button(box, "Berlayar ke Pulau 2", _on_travel_pressed, &"confirm", true)
-	_travel_button.hide()
-	_new_run_button = _button(box, "Run Baru", func() -> void: _emit_new_run(_end_block), &"confirm")
-	_button(box, "Menu Utama", func() -> void: _transition(show_menu), &"back")
+	_end_status = _label("", UiTheme.SIZE_SMALL, UiTheme.MUTED, HORIZONTAL_ALIGNMENT_CENTER)
+	_end_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(_end_status)
+	_voyage_button = _button(box, "Kembali ke Peta Pelayaran", _on_voyage_map_pressed.bind(_end_status), &"confirm", true)
+	_end_menu_button = _button(box, "Menu Utama", func() -> void: _transition(show_menu), &"back")
 	_button(box, "Keluar", request_quit, &"back")
 
 
@@ -1199,6 +1189,7 @@ func _hook_pause_panel() -> void:
 	save.pressed.connect(_on_save_pressed)
 	UiTheme.hover_button(save)
 	box.add_child(save)
+	save.visible = not _replay
 	box.move_child(save, feel.get_index() + 1)
 	_pause_status = _label("", UiTheme.SIZE_SMALL, UiTheme.MUTED, HORIZONTAL_ALIGNMENT_CENTER)
 	_pause_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -1206,23 +1197,25 @@ func _hook_pause_panel() -> void:
 	box.add_child(_pause_status)
 	box.move_child(_pause_status, save.get_index() + 1)
 	_status_labels.append(_pause_status)
-	var menu := Button.new()
-	menu.text = "Menu Utama"
-	menu.custom_minimum_size = Vector2(240.0, 48.0)
-	menu.focus_mode = Control.FOCUS_NONE
-	menu.pressed.connect(func() -> void:
-		play_event(&"click")
-		_transition(show_menu))
-	UiTheme.hover_button(menu)
-	box.add_child(menu)
-	box.move_child(menu, _pause_status.get_index() + 1)
+	if _game != null and _game.has_method(&"return_to_voyage_map"):
+		var map_button := Button.new()
+		map_button.text = "Kembali ke Peta Pelayaran"
+		map_button.custom_minimum_size = Vector2(240.0, 48.0)
+		map_button.focus_mode = Control.FOCUS_NONE
+		map_button.pressed.connect(func() -> void:
+			play_event(&"click")
+			_on_voyage_map_pressed(_pause_status))
+		UiTheme.hover_button(map_button)
+		box.add_child(map_button)
+		box.move_child(map_button, _pause_status.get_index() + 1)
 	resume.pressed.connect(play_event.bind(&"click"))
 	var panel: Control = _camera.get_pause_panel()
 	panel.visibility_changed.connect(func() -> void:
 		if panel.visible and not _overlay_open:
 			var saved := _save_exists()
-			_pause_status.text = "Simpanan ditemukan di disk." if saved else "Belum ada simpanan di disk."
-			_pause_status.add_theme_color_override("font_color", UiTheme.GOOD if saved else UiTheme.DANGER))
+			var text := "Ulangan • progres kampanye tidak berubah." if _replay else (
+				"Simpanan ditemukan di disk." if saved else "Belum ada simpanan di disk.")
+			_show_map_status(_pause_status, text, saved or _replay))
 
 
 # ======================================================================================================================
@@ -1304,34 +1297,25 @@ func _confirm_replace(block: Dictionary, read: Dictionary) -> bool:
 
 
 func _on_start_pressed() -> void:
-	var read := _read_block(_menu_block)
-	if not read["ok"]:
-		return
-	if _completed or read["seed"] != run_seed or read["procedural"] != run_procedural:
+	if _run_active and not _completed:
+		_transition(begin_play.bind(false))
+	else:
 		_emit_new_run(_menu_block)
-		return
-	if not _intro_done and _save_exists() and not _confirm_replace(_menu_block, read):
-		return
-	_transition(begin_play.bind(true))
 
 
-func _on_menu_new_run() -> void:
-	_emit_new_run(_menu_block)
-
-
-## Loads the disk save through the game (deferred: it replaces the running game instance).
+## Resume the tutorial, parked chart or active island from disk.
 func _on_continue_pressed() -> void:
-	if not _save_exists():
+	if _busy or _quitting:
+		return
+	if _game == null or not _game.continue_saved_run():
 		_refresh_menu_state()
 		_set_save_status("Tidak ada simpanan yang valid.", false)
 		play_event(&"error")
 		return
-	if _busy:
-		return
+	_navigation_pending = true
 	_busy = true
 	_menu_continue.disabled = true
 	_set_save_status("Memuat simpanan...", true)
-	_game.call_deferred(&"continue_saved_run")
 
 
 func _refresh_menu_state() -> void:
@@ -1367,7 +1351,7 @@ var _quitting := false
 func request_quit(exit_code: int = 0) -> void:
 	if _quitting:
 		return
-	if _run_active and (not _completed or _completion_unsaved) and _game != null and _game.has_method(&"save_run"):
+	if not _replay and not _navigation_pending and _run_active and (not _completed or _completion_unsaved) and _game != null and _game.has_method(&"save_run"):
 		if not bool(_game.save_run()) and not _quit_unsaved_armed:
 			_quit_unsaved_armed = true
 			show_menu()
@@ -1451,20 +1435,17 @@ func _audio_references_pending(references: Array[WeakRef]) -> bool:
 
 
 func _emit_new_run(block: Dictionary) -> void:
-	if _busy:
+	if _busy or _quitting or _game == null or not _game.has_method(&"start_new_campaign"):
 		return
 	var read := _read_block(block)
-	if not read["ok"]:
+	if not read["ok"] or (_save_exists() and not _confirm_replace(block, read)):
 		return
-	if _save_exists() and not _confirm_replace(block, read):
+	if not _game.start_new_campaign(read["seed"], read["procedural"]):
+		_say(block, "Gagal menyimpan petualangan baru. Simpanan lama tidak diganti.")
+		play_event(&"error")
 		return
-	run_seed = read["seed"]
-	run_procedural = read["procedural"]
-	_intro_done = false
-	_completed = false
-	_run_active = false
+	_navigation_pending = true
 	_busy = true
-	new_run_requested.emit(run_seed, run_procedural)
 
 
 func _notification(what: int) -> void:

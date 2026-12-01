@@ -16,9 +16,9 @@ const RANGED = preload("res://scenes/enemies/ranged_enemy.tscn")
 const QA_RUNNER := "res://scripts/tests/island_playthrough.gd"
 const TIDAL_QA_RUNNER := "res://scripts/tests/tidal_playthrough.gd"
 const SAVE = preload("res://scripts/world/island_save.gd")
+const CAMPAIGN := preload("res://scripts/world/campaign_flow.gd")
 const LANDMARKS = preload("res://scripts/world/island_landmarks.gd")
 const ATMOSPHERE = preload("res://scripts/world/island_atmosphere.gd")
-const UI_THEME = preload("res://scripts/ui/ui_theme.gd")
 const PASSAGE = preload("res://scripts/world/central_passage.gd")
 const TIDAL_WORLD := preload("res://scripts/world/tidal_island.gd")
 const TIDAL_TRIALS := preload("res://scripts/objectives/tidal_trials.gd")
@@ -27,7 +27,8 @@ const TIDAL_TRIALS := preload("res://scripts/objectives/tidal_trials.gd")
 @export var procedural: bool = true
 @export var start_in_menu: bool = true
 var island_index := 1
-var _voyage_arrival := false
+var show_arrival_intro := false
+var replay_campaign: Dictionary = {}
 var _first_island_session: Dictionary = {}
 var session: Node
 var interactor: Node
@@ -38,11 +39,9 @@ var objectives: Node3D
 var passage: Node3D
 var pending_save: Dictionary = {}
 var _run_active := false
-var _replacing := false
 var _qa_mode := false
 var _save_elapsed := 0.0
 var _save_dirty := false
-var _shutting_down := false
 var _saved_elapsed := 0.0
 @onready var player: CharacterBody3D = $Player
 
@@ -130,9 +129,8 @@ func _ready() -> void:
 	presentation = PRESENTATION.new()
 	presentation.name = "Presentation"
 	add_child(presentation)
-	presentation.setup(self, player, session, interactor, boss, island_index)
+	presentation.setup(self, player, session, interactor, boss, island_index, is_replay())
 	presentation.set_run_options(island_seed, procedural, _saved_elapsed)
-	presentation.new_run_requested.connect(_new_run)
 	boss.encounter_started.connect(func(): save_run())
 	boss.encounter_won.connect(func(): save_run())
 	boss.completed.connect(_on_island_completed)
@@ -143,7 +141,7 @@ func _ready() -> void:
 	elif session.puzzle_progress.get(SAVE.KEY_ISLAND_COMPLETED, false):
 		presentation.show_completion(false)
 	else:
-		presentation.begin_play(_voyage_arrival)
+		presentation.begin_play(show_arrival_intro)
 	if (qa_playthrough and island_index == 1) or qa_tidal:
 		var runner: Node = (load(TIDAL_QA_RUNNER if qa_tidal else QA_RUNNER) as GDScript).new()
 		runner.name = "QaPlaythrough"
@@ -159,25 +157,11 @@ func _add_checkpoint(id: StringName, title: String, location: Vector3) -> void:
 
 func _on_island_completed() -> void:
 	session.puzzle_progress[SAVE.KEY_ISLAND_COMPLETED] = true
-	var saved := save_run()
+	var saved := is_replay() or save_run()
 	presentation.show_completion()
 	if not saved and not _qa_mode:
 		presentation.show_completion_save_error()
 
-## The destination is saved before removing the old scene. A failed write leaves the ending and its retry button intact.
-func travel_to_next_island() -> bool:
-	if island_index != 1 or _replacing or _shutting_down or not session.puzzle_progress.get(SAVE.KEY_ISLAND_COMPLETED, false):
-		return false
-	var next_save := _save_payload()
-	next_save["active_island"] = 2
-	next_save["first_island_session"] = next_save["session"]
-	# Identity is resolved to the actual landing transform by SessionProgress.initialize.
-	next_save["session"] = {"checkpoint_id": "", "checkpoint_transform": SAVE.encode_transform(Transform3D.IDENTITY),
-		"collected": {}, "killed": [], "puzzle_progress": {}}
-	if not _qa_mode and SAVE.write_save(next_save) != OK:
-		return false
-	_queued_replacement(island_seed, procedural, next_save, true)
-	return true
 
 func _add_objective(scene: PackedScene, title: String, location: Vector3) -> void:
 	var module := scene.instantiate() as Node3D
@@ -212,36 +196,30 @@ func _build_encounters() -> void:
 		session.register_enemy(enemy)
 
 
-func _new_run(seed_value: int, use_procedural: bool) -> void:
-	_queued_replacement(seed_value, use_procedural)
+func start_new_campaign(seed_value: int, use_procedural: bool) -> bool:
+	return CAMPAIGN.start_tutorial(self, seed_value, use_procedural, {
+		"hp": player.max_hp, "stamina": player.max_stamina, "potions": player.starting_potions})
 
-func _queued_replacement(seed_value: int, use_procedural: bool, saved: Dictionary = {}, voyage_arrival := false) -> void:
-	if _replacing or _shutting_down:
-		return
-	_replacing = true
-	_replace_run.call_deferred(seed_value, use_procedural, saved, voyage_arrival)
 
-func _replace_run(seed_value: int, use_procedural: bool, saved: Dictionary, voyage_arrival: bool) -> void:
-	var tree := get_tree()
-	# Stay paused while fading to black (the fade layer runs in PROCESS_MODE_ALWAYS and eats clicks).
-	await UI_THEME.fade_out(tree)
-	if _shutting_down:
-		return
-	tree.paused = false
-	var next := (load("res://scenes/world/island_game.tscn") as PackedScene).instantiate()
-	next.island_seed = seed_value
-	next.procedural = use_procedural
-	next.start_in_menu = false
-	next.pending_save = saved
-	next._voyage_arrival = voyage_arrival
-	var root := tree.root
-	root.remove_child(self)
-	root.add_child(next)
-	next.get_tree().current_scene = next
-	queue_free()
-	# Not awaited: this node is freed, the static fade helper outlives it. Waits two frames so the new island is
-	# rendered before the black lifts.
-	UI_THEME.fade_in(tree, UI_THEME.FADE_IN_TIME, 2)
+func is_replay() -> bool:
+	return not replay_campaign.is_empty()
+
+
+func return_to_voyage_map() -> bool:
+	if CAMPAIGN.is_transitioning(self):
+		return false
+	if is_replay():
+		CAMPAIGN.open_map(self, replay_campaign)
+		return true
+	if player.is_dead() or session.is_respawn_pending():
+		return false
+	var parked := _save_payload()
+	parked["at_voyage_map"] = true
+	if not _qa_mode and SAVE.write_save(parked) != OK:
+		return false
+	var opened := 2 if island_index == 1 and session.puzzle_progress.get(SAVE.KEY_ISLAND_COMPLETED, false) else 0
+	CAMPAIGN.open_map(self, parked, opened)
+	return true
 
 func get_world_anchor(id: StringName) -> Vector3:
 	return terrain.layout["anchors"][id]
@@ -249,10 +227,14 @@ func get_world_anchor(id: StringName) -> Vector3:
 func has_saved_run() -> bool:
 	return SAVE.has_save()
 
-func continue_saved_run() -> void:
-	var saved: Dictionary = SAVE.read_save()
-	if not saved.is_empty():
-		_queued_replacement(int(saved["island_seed"]), bool(saved["procedural"]), saved)
+func continue_saved_run() -> bool:
+	if CAMPAIGN.is_transitioning(self) or is_replay():
+		return false
+	var saved := SAVE.read_save()
+	if saved.is_empty():
+		return false
+	CAMPAIGN.open_saved(self, saved)
+	return true
 
 func begin_run() -> void:
 	_run_active = true
@@ -262,7 +244,7 @@ func _mark_save_dirty() -> void:
 	_save_dirty = true
 
 func _process(delta: float) -> void:
-	if not _run_active or _qa_mode:
+	if not _run_active or _qa_mode or is_replay():
 		return
 	_save_elapsed += delta
 	if _save_elapsed >= 5.0 or (_save_dirty and _save_elapsed >= 0.5):
@@ -271,7 +253,7 @@ func _process(delta: float) -> void:
 		save_run()
 
 func save_run() -> bool:
-	if not _run_active or _qa_mode or _replacing or session == null:
+	if not _run_active or _qa_mode or is_replay() or CAMPAIGN.is_transitioning(self) or session == null:
 		return false
 	# Death is an in-flight transaction. Persist only after checkpoint/boss respawn resolves.
 	if player.is_dead() or session.is_respawn_pending():
@@ -305,25 +287,16 @@ func _restore_saved_player() -> void:
 	player.potion_count = clampi(int(resources["potions"]), 0, player.max_potions)
 	health.health_changed.emit(health.current_health, health.max_health)
 	player.resources_changed.emit()
-	pending_save.clear()
+	pending_save = {}
 
-## Called only after the presentation's save decision and audio drain. The tree, not the dying game, owns the final timer.
 func quit_run(exit_code: int = 0) -> void:
-	if _shutting_down:
-		return
-	_shutting_down = true
-	var tree := get_tree()
-	tree.paused = true
-	UI_THEME.release_resources()
-	var effects := tree.root.get_node_or_null(^"CombatVfxHub")
-	if effects != null:
-		await effects.release_audio()
-		effects.queue_free()
-	queue_free()
-	# Let queued UI/world/effect destruction finish while renderer/audio servers still exist.
-	tree.create_timer(0.1, true).timeout.connect(tree.quit.bind(exit_code))
+	CAMPAIGN.quit(self, exit_code)
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_CLOSE_REQUEST and is_instance_valid(presentation):
+	if what != NOTIFICATION_WM_CLOSE_REQUEST:
+		return
+	if CAMPAIGN.is_transitioning(self):
+		quit_run()
+	elif is_instance_valid(presentation):
 		presentation.request_quit()

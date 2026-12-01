@@ -1,6 +1,5 @@
 extends "res://scripts/tests/island_completion_regression.gd"
-## Integration fixture: imports a late Pulau 1 state, enters the real dock trigger,
-## takes the actual voyage, and checks resumption of Pulau 2 from scratch disk storage.
+## Imports late island states to exercise real dock triggers and the voyage map, with scratch disk storage.
 
 const TIDAL_SCRATCH := "user://tidal_campaign_regression.json"
 const CACHE := &"tidal_cache"
@@ -15,7 +14,7 @@ func _main() -> void:
 	SAVE.save_path = TIDAL_SCRATCH
 	SAVE.clear_save()
 	SAVE.save_path = old_path
-	check(_checks >= 47, "voyage ran through all checkpoints")
+	check(_checks >= 60, "campaign ran through all checkpoints")
 	print("tidal_campaign_regression: %d checks, %d failed" % [_checks, _failed.size()])
 	quit(0 if _failed.is_empty() else 1)
 
@@ -33,26 +32,51 @@ func _test_voyage() -> void:
 	check(SAVE.write_save(legacy) == OK, "v1 save still loads")
 	var first := load_game(SAVE.read_save())
 	first.player.stamina_regen = 0.0
+	first.get_node(^"Camera3D").pause_game()
+	visible_button(first, "Kembali ke Peta Pelayaran").pressed.emit()
+	var locked_map := await await_scene(&"VoyageMap")
+	if not check(locked_map != null, "pause returns to the voyage map"):
+		return
+	chart_button(locked_map, "IslandButton2").pressed.emit()
+	var locked_action := chart_button(locked_map, "ActionButton")
+	check(locked_action.disabled and locked_action.text == "Terkunci", "boss victory alone does not allow sailing")
+	locked_action.pressed.emit()
+	await frames(2)
+	check(current_scene == locked_map and SAVE.read_save()["active_island"] == 1, "locked island cannot be launched")
+	chart_button(locked_map, "IslandButton1").pressed.emit()
+	check(locked_action.text == "Lanjutkan", "the current island offers checkpoint resume on the map")
+	locked_action.pressed.emit()
+	first = await await_replacement(locked_map.get_instance_id())
+	if not check(first != null, "map resumes Pulau 1"):
+		return
+	first.player.stamina_regen = 0.0
+	first.player.stamina = 52.0
 	check(first.island_index == 1, "legacy save resumes Pulau 1")
-	first.travel_to_next_island()
-	check(SAVE.read_save().get("active_island") == 1, "boss victory alone does not allow sailing")
 	await frames(8)
 	check(await until(func(): return first.boss.get_status().contains("terbuka"), 3.0), "restored Pulau 1 gate is fully open")
 	await teleport(first, first.boss.to_global(Vector3(0, 0.2, -21)))
 	check(await until(func(): return first.session.puzzle_progress.get(SAVE.KEY_ISLAND_COMPLETED, false), 2.0), "real dock entry completes Pulau 1")
 	var before := SAVE.read_save()
 	check(before.get("active_island") == 1 and before["session"]["puzzle_progress"].get("island_completed", false), "dock first saves Pulau 1")
-	var sail := visible_button(first.presentation, "Berlayar ke Pulau 2")
-	if not check(sail != null, "only a cleared Pulau 1 offers the voyage"):
+	var back := visible_button(first.presentation, "Kembali ke Peta Pelayaran")
+	if not check(back != null, "cleared Pulau 1 returns to the voyage map"):
 		return
+	back.pressed.emit()
+	var chart := await await_scene(&"VoyageMap")
+	if not check(chart != null, "dock result opens the voyage map"):
+		return
+	var sail := chart_button(chart, "ActionButton")
+	check(sail.text == "Berlayar" and not sail.disabled, "Pulau 2 is selected and ready after the dock")
+	before = SAVE.read_save()
 	SAVE.save_path = "user://tidal_campaign_regression.json/missing.json"
 	sail.pressed.emit()
 	await frames(8)
 	SAVE.save_path = TIDAL_SCRATCH
-	check(is_instance_valid(first) and paused and SAVE.read_save() == before, "failed destination save never leaves Pulau 1 or replaces valid progress")
-	var first_id := first.get_instance_id()
+	check(current_scene == chart and SAVE.read_save() == before, "failed destination save stays on the map and preserves progress")
+	check(chart.find_child("ErrorLabel", true, false).visible and not sail.disabled, "save error is visible and the player can retry")
+	var chart_id := chart.get_instance_id()
 	sail.pressed.emit()
-	var second := await await_replacement(first_id)
+	var second := await await_replacement(chart_id)
 	if not check(second != null and second.island_index == 2, "successful voyage loads Pulau 2"):
 		return
 	var travel_save := SAVE.read_save()
@@ -125,10 +149,54 @@ func _test_voyage() -> void:
 	await frames(4)
 	await teleport(resumed, boss.to_global(Vector3(0, 0.2, -21.0)))
 	check(await until(func(): return resumed.session.puzzle_progress.get(SAVE.KEY_ISLAND_COMPLETED, false), 3.0), "real tidal dock completes the second island")
-	check(visible_button(resumed.presentation, "Berlayar ke Pulau 2") == null, "tidal ending does not loop back to its own voyage")
+	check(visible_button(resumed.presentation, "Kembali ke Peta Pelayaran") != null, "tidal ending returns to the campaign map")
 	var finished_save := SAVE.read_save()
 	check(finished_save.get("active_island") == 2 and finished_save["session"]["puzzle_progress"].get("island_completed", false), "disk preserves second-island completion")
-	await end_game(resumed)
-	var finished := load_game(finished_save)
-	check(finished.island_index == 2 and paused and visible_button(finished.presentation, "Run Baru (Pulau 1)") != null, "continued campaign shows the second ending with a new-run option")
-	await end_game(finished)
+	visible_button(resumed.presentation, "Kembali ke Peta Pelayaran").pressed.emit()
+	var completed_map := await await_scene(&"VoyageMap")
+	if not check(completed_map != null and completed_map.find_child("TitleLabel", true, false).text == "TAMAT", "completing both islands shows the campaign ending"):
+		return
+	var original := FileAccess.get_file_as_bytes(TIDAL_SCRATCH)
+	chart_button(completed_map, "IslandButton1").pressed.emit()
+	var replay_button := chart_button(completed_map, "ActionButton")
+	check(replay_button.text == "Main Ulang", "a cleared island offers an isolated replay")
+	var completed_map_id := completed_map.get_instance_id()
+	replay_button.pressed.emit()
+	var replay := await await_replacement(completed_map_id)
+	if not check(replay != null and replay.island_index == 1, "replay starts the selected island rather than the active island"):
+		return
+	check(replay.session.collected_ids.is_empty() and replay.session.killed_enemy_ids.is_empty()
+		and not replay.session.puzzle_progress.get(SAVE.KEY_ISLAND_COMPLETED, false), "replay starts without cleared objectives or pickups")
+	check(replay.player.global_position.distance_to(replay.get_world_anchor(&"spawn")) < 0.5, "replay begins at shore")
+	check(resources_match(resources(replay.player), 100, 100.0, 3), "replay uses fresh resources")
+	replay.session.claim(&"forest_artifact", &"artifact")
+	replay.player.potion_count = 0
+	await create_timer(6.0).timeout
+	check(not replay.save_run() and FileAccess.get_file_as_bytes(TIDAL_SCRATCH) == original, "replay manual save and autosave cannot change campaign bytes")
+	replay.get_node(^"Camera3D").pause_game()
+	check(visible_button(replay, "Simpan Progres") == null, "replay pause menu never offers save")
+	visible_button(replay, "Kembali ke Peta Pelayaran").pressed.emit()
+	var restored_map := await await_scene(&"VoyageMap")
+	if not check(restored_map != null and restored_map.find_child("TitleLabel", true, false).text == "TAMAT", "replay returns to the original campaign map"):
+		return
+	check(FileAccess.get_file_as_bytes(TIDAL_SCRATCH) == original, "leaving replay preserves all campaign progress")
+	var restored_id := restored_map.get_instance_id()
+	chart_button(restored_map, "MenuButton").pressed.emit()
+	var title := await await_campaign_scene(restored_id)
+	if not check(title != null and visible_button(title, "Lanjutkan dari Simpanan") != null, "map can return to the main menu"):
+		return
+	visible_button(title.presentation, "Lanjutkan dari Simpanan").pressed.emit()
+	var resumed_map := await await_scene(&"VoyageMap")
+	check(resumed_map != null and resumed_map.find_child("TitleLabel", true, false).text == "TAMAT", "Continue after campaign ending opens the completed map")
+
+
+func await_scene(scene_name: StringName) -> Node:
+	for i in 600:
+		await process_frame
+		if is_instance_valid(current_scene) and current_scene.name == scene_name:
+			return current_scene
+	return null
+
+
+func chart_button(chart: Node, button_name: String) -> Button:
+	return chart.find_child(button_name, true, false) as Button
