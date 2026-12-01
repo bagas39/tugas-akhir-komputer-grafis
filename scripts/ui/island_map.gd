@@ -24,8 +24,8 @@ const ARTIFACTS: Array[StringName] = [&"forest_artifact", &"energy_artifact", &"
 const KEY_DEFEATED := &"gatekeeper_defeated"
 
 const TERRAIN_SHADER := preload("res://shaders/ui_island_map.gdshader")
-const LABEL_SIZE := 12
-const CHIP_HEIGHT := 18.0
+const LABEL_SIZE := 13
+const CHIP_HEIGHT := 20.0
 const ROUTE_GOLD := Color(0.91, 0.77, 0.41, 0.9)
 const ROUTE_SHADOW := Color(0.0, 0.0, 0.0, 0.5)
 const GRID := Color(0.78, 0.72, 0.54, 0.08)
@@ -98,11 +98,12 @@ var _chip := StyleBoxFlat.new()
 var _terrain_rect: TextureRect
 var _pulse: Control
 var _legend: Control
+var _notes: Label
 
 var _title: Label
 var _hint: Label
 var _close_button: Button
-var _panel: PanelContainer
+var _panel: Panel
 var _seed_label: Label
 var _rows: Dictionary = {}  # key -> {icon: TextureRect, name: Label, detail: Label}
 
@@ -232,6 +233,9 @@ func _build_ui() -> void:
 	_title.add_theme_font_override(&"font", UiTheme.title_font())
 	_title.add_theme_font_size_override(&"font_size", UiTheme.SIZE_HEADING)
 	_title.add_theme_color_override(&"font_color", UiTheme.GOLD)
+	_title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_title.clip_text = true
+	_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	add_child(_title)
 
 	_hint = Label.new()
@@ -245,20 +249,27 @@ func _build_ui() -> void:
 	_close_button.text = "Tutup"
 	_close_button.focus_mode = Control.FOCUS_ALL
 	_close_button.pressed.connect(func() -> void: close_requested.emit())
+	_close_button.tooltip_text = "Tutup peta (M / Esc)"
 	add_child(_close_button)
 	UiTheme.hover_button(_close_button)
 
-	_panel = PanelContainer.new()
+	_panel = Panel.new()
+	_panel.name = "MapLegendPanel"
+	_panel.add_theme_stylebox_override(&"panel", UiTheme.theme().get_stylebox(&"panel", &"HudPanel"))
 	add_child(_panel)
 	var margin := MarginContainer.new()
-	for side in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 10)
 	_panel.add_child(margin)
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	margin.offset_left = 18.0
+	margin.offset_right = -18.0
+	margin.offset_top = 14.0
+	margin.offset_bottom = -14.0
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override(&"separation", 5)
+	box.add_theme_constant_override(&"separation", 4)
 	margin.add_child(box)
 
 	_seed_label = _make_label("", UiTheme.SIZE_SMALL, UiTheme.MUTED)
+	_seed_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(_seed_label)
 	box.add_child(UiTheme.divider(12.0))
 	for entry in _objectives:
@@ -272,11 +283,11 @@ func _build_ui() -> void:
 	_legend.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_legend.draw.connect(_draw_legend)
 	box.add_child(_legend)
-	var notes := _make_label("Posisi musuh tidak ditampilkan. Tidak ada perjalanan cepat; garis adalah jalur skematik, bukan rute tercepat.",
-		12, UiTheme.MUTED)
-	notes.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	notes.custom_minimum_size.x = 120.0
-	box.add_child(notes)
+	_notes = _make_label("Jalur hanya skematik. Musuh tidak dilacak; perjalanan cepat tidak tersedia.",
+		LABEL_SIZE, UiTheme.MUTED)
+	_notes.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_notes.custom_minimum_size.x = 120.0
+	box.add_child(_notes)
 	if _island_index >= 2:
 		_seed_label.text = "Reruntuhan Pasang"
 	else:
@@ -311,7 +322,10 @@ func _make_row(key: StringName, title: String, icon_id: StringName) -> HBoxConta
 	texts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(texts)
 	var name_label := _make_label(title, UiTheme.SIZE_SMALL, UiTheme.TEXT)
-	var detail := _make_label("", 12, UiTheme.MUTED)
+	var detail := _make_label("", LABEL_SIZE, UiTheme.MUTED)
+	for label in [name_label, detail]:
+		label.clip_text = true
+		label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	texts.add_child(name_label)
 	texts.add_child(detail)
 	_rows[key] = {"icon": icon, "name": name_label, "detail": detail}
@@ -322,15 +336,20 @@ func _relayout() -> void:
 	if _panel == null:
 		return
 	var s := size
-	_title.position = Vector2(MARGIN + 4.0, 8.0)
 	_close_button.size = Vector2(104.0, 36.0)
 	_close_button.position = Vector2(s.x - MARGIN - 104.0, 8.0)
+	# The hint only shows when the title leaves room for it; otherwise the title is trimmed, never overdrawn.
 	_hint.size = Vector2(220.0, 22.0)
 	_hint.position = Vector2(_close_button.position.x - 230.0, 15.0)
+	_hint.visible = s.x >= 960.0
+	var title_right := (_hint.position.x if _hint.visible else _close_button.position.x) - 8.0
+	_title.position = Vector2(MARGIN + 4.0, 6.0)
+	_title.size = Vector2(maxf(title_right - _title.position.x, 40.0), 40.0)
 	var panel_w := clampf(s.x * 0.27, 250.0, 340.0)
 	_panel.position = Vector2(s.x - panel_w - MARGIN, TOP_BAR)
 	_panel.size = Vector2(panel_w, s.y - TOP_BAR - MARGIN)
 	var avail := Vector2(s.x - panel_w - MARGIN * 3.0, s.y - TOP_BAR - MARGIN)
+	_notes.visible = s.y >= 675.0
 	var side := maxf(minf(avail.x, avail.y), 64.0)
 	_map_rect = Rect2(Vector2(MARGIN + (avail.x - side) * 0.5, TOP_BAR + (avail.y - side) * 0.5), Vector2(side, side))
 	_terrain_rect.position = _map_rect.position
@@ -605,6 +624,10 @@ func _place_labels(items: Array[Dictionary], obstacles: Array[Rect2]) -> Array[D
 					break
 			if best_cost == 0.0:
 				break
+		var fitted := Vector2(
+			clampf(best.position.x, bounds.position.x, maxf(bounds.end.x - best.size.x, bounds.position.x)),
+			clampf(best.position.y, bounds.position.y, maxf(bounds.end.y - best.size.y, bounds.position.y)))
+		best.position = fitted
 		taken.append(best.grow(2.0))
 		placed.append({"rect": best, "anchor": p, "radius": radius, "leader": best_ring > 0, "text": text, "tint": item["tint"]})
 	return placed
@@ -688,14 +711,16 @@ func _draw_legend() -> void:
 
 func _draw_compass_and_scale(ppm: float) -> void:
 	var font := UiTheme.body_font()
-	var c := _map_rect.position + Vector2(22.0, 34.0)
-	draw_line(c + Vector2(0, 14), c + Vector2(0, -12), UiTheme.GOLD, 2.0)
-	draw_colored_polygon(PackedVector2Array([c + Vector2(0, -16), c + Vector2(-5, -8), c + Vector2(5, -8)]), UiTheme.GOLD)
-	draw_string_outline(font, c + Vector2(-10, -20), "U", HORIZONTAL_ALIGNMENT_CENTER, 20.0, 14, 4, Color(0, 0, 0, 0.9))
-	draw_string(font, c + Vector2(-10, -20), "U", HORIZONTAL_ALIGNMENT_CENTER, 20.0, 14, UiTheme.GOLD)
+	var c := _map_rect.position + Vector2(30.0, 44.0)
+	draw_circle(c + Vector2(0.0, -5.0), 24.0, Color(0.03, 0.05, 0.08, 0.7))
+	draw_arc(c + Vector2(0.0, -5.0), 24.0, 0.0, TAU, 28, Color(UiTheme.FRAME, 0.5), 1.0, true)
+	draw_line(c + Vector2(0, 14), c + Vector2(0, -8), UiTheme.GOLD, 2.0)
+	draw_colored_polygon(PackedVector2Array([c + Vector2(0, -12), c + Vector2(-5, -4), c + Vector2(5, -4)]), UiTheme.GOLD)
+	draw_string_outline(font, c + Vector2(-10, -16), "U", HORIZONTAL_ALIGNMENT_CENTER, 20.0, 15, 4, Color(0, 0, 0, 0.9))
+	draw_string(font, c + Vector2(-10, -16), "U", HORIZONTAL_ALIGNMENT_CENTER, 20.0, 15, UiTheme.GOLD)
 	var base := _map_rect.position + Vector2(14.0, _map_rect.size.y - 18.0)
 	var length := 50.0 * ppm
 	draw_line(base, base + Vector2(length, 0), Color(0, 0, 0, 0.9), 5.0)
 	draw_line(base, base + Vector2(length, 0), UiTheme.TEXT, 2.0)
-	draw_string_outline(font, base + Vector2(0, -6), "50 m", HORIZONTAL_ALIGNMENT_LEFT, -1.0, 12, 4, Color(0, 0, 0, 0.9))
-	draw_string(font, base + Vector2(0, -6), "50 m", HORIZONTAL_ALIGNMENT_LEFT, -1.0, 12, UiTheme.TEXT)
+	draw_string_outline(font, base + Vector2(0, -6), "50 m", HORIZONTAL_ALIGNMENT_LEFT, -1.0, LABEL_SIZE, 4, Color(0, 0, 0, 0.9))
+	draw_string(font, base + Vector2(0, -6), "50 m", HORIZONTAL_ALIGNMENT_LEFT, -1.0, LABEL_SIZE, UiTheme.TEXT)

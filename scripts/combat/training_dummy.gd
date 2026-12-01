@@ -3,6 +3,7 @@ extends StaticBody3D
 
 const HIT_COLOR := Color(1.0, 1.0, 1.0)
 const FLASH_TIME := 0.12
+const UI_THEME := preload("res://scripts/ui/ui_theme.gd")
 
 @onready var health: Node = $Health
 @onready var _label: Label3D = $HealthLabel
@@ -14,6 +15,10 @@ var _base_color: Color
 
 
 func _ready() -> void:
+	_label.font = UI_THEME.body_font()
+	_label.pixel_size = 0.007
+	_label.outline_size = 12
+	_label.outline_modulate = Color("131A26")
 	_material = ((_torso.mesh as BoxMesh).material as StandardMaterial3D).duplicate() as StandardMaterial3D
 	_torso.material_override = _material
 	_base_color = _material.albedo_color
@@ -36,4 +41,5 @@ func _on_dead() -> void:
 
 
 func _update_label() -> void:
-	_label.text = "KO" if health.is_dead else "HP %d/%d" % [health.current_health, health.max_health]
+	_label.modulate = UI_THEME.GOOD if health.is_dead else UI_THEME.TEXT
+	_label.text = "Tumbang" if health.is_dead else "HP %d/%d" % [health.current_health, health.max_health]

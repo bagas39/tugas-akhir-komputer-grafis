@@ -34,6 +34,7 @@ const Vfx := preload("res://scripts/vfx/combat_vfx.gd")
 const Arena := preload("res://scripts/boss/gatekeeper_arena.gd")
 const GolemAnimations := preload("res://scripts/boss/golem_animations.gd")
 const GuardAppearance := preload("res://scripts/enemies/guard_appearance.gd")
+const UI_THEME := preload("res://scripts/ui/ui_theme.gd")
 const GOLEM_SCENE := "res://assets/third_party/blendswap/rock_golem/rock_golem.glb"
 
 const KEY_SOCKETS := &"gatekeeper_sockets"
@@ -1347,6 +1348,9 @@ void fragment() {
 	_boss.add_child(_bar_root)
 	_bar_label = Label3D.new()
 	_bar_label.text = _bar_title
+	_bar_label.font = UI_THEME.title_font()
+	_bar_label.modulate = UI_THEME.GOLD
+	_bar_label.outline_modulate = Color("131A26")
 	_bar_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_bar_label.pixel_size = 0.008
 	_bar_label.font_size = 44

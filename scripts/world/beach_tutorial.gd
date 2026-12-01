@@ -145,18 +145,33 @@ var _was_dodging := false
 var _banner_time := 0.0
 var _hud_section_shown := -1
 
+const HUD_MARGIN := 16.0
+const GUIDE_WIDTH := 372.0
+
 var _hp_bar: ProgressBar
 var _stamina_bar: ProgressBar
+var _hp_value: Label
+var _stamina_value: Label
 var _potion_label: Label
+var _section_index: Label
 var _section_title: Label
 var _section_bar: ProgressBar
+var _progress_label: Label
 var _step_list: VBoxContainer
 var _hint_label: Label
 var _controls_label: Label
 var _prompt_label: Label
+var _prompt_panel: PanelContainer
 var _banner_label: Label
+var _banner_panel: PanelContainer
 var _error_label: Label
+var _error_panel: PanelContainer
 var _step_labels: Dictionary = {}
+var _step_glyphs: Dictionary = {}
+var _step_state: Dictionary = {}
+var _shown_prompt := ""
+var _check_on: Texture2D
+var _check_off: Texture2D
 
 
 func _ready() -> void:
@@ -294,7 +309,7 @@ func _try_finish_section() -> void:
 		return
 	if FLOW.checkpoint_tutorial(campaign_save, section + 1):
 		_retry_pending = false
-		_error_label.hide()
+		_clear_error()
 		_open_gate(section, false)
 		section += 1
 		session.checkpoint_transform = _spawn_transform(section)
@@ -303,9 +318,8 @@ func _try_finish_section() -> void:
 		_say("Bagian %d selesai! Progres tersimpan, gerbang terbuka. Lanjut ke utara." % section, 6.0)
 	else:
 		_retry_pending = true
-		_error_label.text = "Gagal menyimpan progres latihan. Progres sebelumnya tetap aman. Tekan E pada %s untuk mencoba lagi." % [
-			"tiang di dekat bendera" if section == 0 else "tuas"]
-		_error_label.show()
+		_show_error("Gagal menyimpan progres latihan. Progres sebelumnya tetap aman. Tekan E pada %s untuk mencoba lagi." % [
+			"tiang di dekat bendera" if section == 0 else "tuas"])
 
 
 func _complete_tutorial() -> void:
@@ -314,12 +328,11 @@ func _complete_tutorial() -> void:
 	if FLOW.complete_tutorial(self, campaign_save):
 		_finished = true
 		_boat_station.available = false
-		_error_label.hide()
+		_clear_error()
 		_say("Perahu berlayar menuju Peta Pelayaran...", 6.0)
 		tutorial_finished.emit()
 	else:
-		_error_label.text = "Gagal menyimpan progres. Tekan E pada perahu untuk mencoba lagi."
-		_error_label.show()
+		_show_error("Gagal menyimpan progres. Tekan E pada perahu untuk mencoba lagi.")
 
 
 func _spawn_guard() -> void:
@@ -377,8 +390,7 @@ func _on_lever_used() -> void:
 func _open_gate(index: int, instant: bool) -> void:
 	_gates_open[index] = true
 	var door := _doors[index]
-	_gate_signs[index].text = "GERBANG TERBUKA"
-	_gate_signs[index].modulate = UI_THEME.GOOD
+	_gate_signs[index].hide()
 	if instant:
 		door.position.y = -1.7
 	else:
@@ -593,7 +605,7 @@ func _build_section1() -> void:
 	world.add_child(log_body)
 	for x in [-6.0, 6.0]:
 		_box(world, "LogStake", Vector3(x, 0.55, LOG_Z + 1.2), Vector3(0.25, 1.1, 0.25), DARK_WOOD, false)
-	_label3d(world, "LOMPAT! (Space)", Vector3(0.0, 2.2, LOG_Z), 52, GOLD)
+	_signpost(Vector3(6.0, 0.0, LOG_Z + 3.0), "LOMPATI BATANG KAYU\nSpace")
 	# Lever pedestal and potion crate station.
 	var lever := Node3D.new()
 	lever.name = "LeverBase"
@@ -802,16 +814,18 @@ func _wall(parent: Node, node_name: String, pos: Vector3, size: Vector3) -> void
 	parent.add_child(body)
 
 
-func _label3d(parent: Node, text: String, pos: Vector3, font_size: int, color: Color) -> Label3D:
+func _label3d(parent: Node, text: String, pos: Vector3, font_size: int, color: Color, pixel_size := 0.008) -> Label3D:
 	var label := Label3D.new()
 	label.text = text
 	label.position = pos
+	label.font = UI_THEME.title_font()
 	label.font_size = font_size
-	label.pixel_size = 0.008
+	label.pixel_size = pixel_size
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.modulate = color
-	label.outline_size = 12
-	label.outline_modulate = Color(0.05, 0.08, 0.12, 0.95)
+	label.outline_size = 18
+	label.outline_modulate = Color(0.03, 0.05, 0.08, 1.0)
+	label.visibility_range_end = 70.0
 	parent.add_child(label)
 	return label
 
@@ -819,7 +833,8 @@ func _label3d(parent: Node, text: String, pos: Vector3, font_size: int, color: C
 func _signpost(pos: Vector3, text: String) -> void:
 	_box(world, "SignPost", pos + Vector3(0.0, 1.0, 0.0), Vector3(0.2, 2.0, 0.2), DARK_WOOD, false)
 	_box(world, "SignBoard", pos + Vector3(0.0, 1.9, 0.0), Vector3(2.8, 1.0, 0.12), WOOD, false, Vector3(0.0, 15.0, 0.0))
-	_label3d(world, text, pos + Vector3(0.0, 3.0, 0.0), 34, Color.WHITE)
+	# Lettering sits on the board face (not floating above it) so it reads against dark wood, not bright sand.
+	_label3d(world, text, pos + Vector3(0.0, 1.9, 0.3), 26, UI_THEME.TEXT, 0.0055)
 
 
 func _prop(path: String, parent: Node3D, pos: Vector3, yaw: float, scale_factor: float) -> void:
@@ -872,6 +887,8 @@ func _palm(parent: Node3D, pos: Vector3, height: float, yaw: float) -> void:
 # --- HUD --------------------------------------------------------------------------------------------------------------
 
 func _build_hud() -> void:
+	_check_on = load(UI_THEME.ADV + "checkbox_beige_checked.png") as Texture2D
+	_check_off = load(UI_THEME.ADV + "checkbox_beige_empty.png") as Texture2D
 	var layer := CanvasLayer.new()
 	layer.name = "TutorialHud"
 	add_child(layer)
@@ -881,66 +898,224 @@ func _build_hud() -> void:
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(root)
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_build_vitals(root)
+	_build_guide(root)
+	_build_bottom_stack(root)
 
+
+## Top-left: labelled, numeric HP and Stamina plus the potion count with its Q key.
+func _build_vitals(root: Control) -> void:
 	var vitals := PanelContainer.new()
 	vitals.name = "Vitals"
 	vitals.theme_type_variation = &"HudPanel"
 	vitals.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	vitals.position = Vector2(16.0, 16.0)
+	vitals.position = Vector2(HUD_MARGIN, HUD_MARGIN)
 	root.add_child(vitals)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 6)
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vitals.add_child(column)
-	_hp_bar = _bar(&"HpBar", 22.0, 280.0)
-	_hp_bar.name = "HpBar"
-	column.add_child(_hp_bar)
-	_stamina_bar = _bar(&"StaminaBar", 14.0, 280.0)
-	_stamina_bar.name = "StaminaBar"
-	column.add_child(_stamina_bar)
-	_potion_label = Label.new()
-	_potion_label.name = "PotionLabel"
-	column.add_child(_potion_label)
+	var hp := _vital_row(column, &"hp", UI_THEME.HP, "Nyawa", &"HpBar", 20.0)
+	_hp_bar = hp["bar"]
+	_hp_value = hp["value"]
+	var stamina := _vital_row(column, &"stamina", UI_THEME.STAMINA, "Stamina", &"StaminaBar", 14.0)
+	_stamina_bar = stamina["bar"]
+	_stamina_value = stamina["value"]
+	var potion := HBoxContainer.new()
+	potion.name = "PotionRow"
+	potion.add_theme_constant_override("separation", 8)
+	potion.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(potion)
+	potion.add_child(_icon_rect(&"potion", UI_THEME.GOOD))
+	potion.add_child(_text("PotionName", "Ramuan", 16, UI_THEME.TEXT, 56.0))
+	_potion_label = _text("PotionLabel", "", 16, UI_THEME.GOLD, 40.0)
+	potion.add_child(_potion_label)
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	potion.add_child(spacer)
+	potion.add_child(_key_cap("Q", 24.0))
+	potion.add_child(_text("PotionKeyHint", "minum", UI_THEME.SIZE_SMALL, UI_THEME.MUTED))
 
+
+func _vital_row(parent: Control, icon_id: StringName, tint: Color, title: String, variation: StringName, bar_height: float) -> Dictionary:
+	var row := HBoxContainer.new()
+	row.name = "%sRow" % title
+	row.add_theme_constant_override("separation", 8)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(row)
+	row.add_child(_icon_rect(icon_id, tint))
+	row.add_child(_text("%sName" % title, title, 16, UI_THEME.TEXT, 56.0))
+	var bar := _bar(variation, bar_height, 130.0)
+	bar.name = String(variation)
+	bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(bar)
+	var value := _text("%sValue" % title, "", 16, UI_THEME.TEXT, 58.0)
+	value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	row.add_child(value)
+	return {"bar": bar, "value": value}
+
+
+## Top-right: self-contained mission panel (section, progress, checklist, hint and controls).
+func _build_guide(root: Control) -> void:
 	var guide := PanelContainer.new()
 	guide.name = "GuidePanel"
 	guide.theme_type_variation = &"HudPanel"
 	guide.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	guide.anchor_left = 1.0
 	guide.anchor_right = 1.0
-	guide.offset_left = -456.0
-	guide.offset_right = -16.0
-	guide.offset_top = 16.0
+	guide.offset_left = -(GUIDE_WIDTH + HUD_MARGIN)
+	guide.offset_right = -HUD_MARGIN
+	guide.offset_top = HUD_MARGIN
+	guide.custom_minimum_size.x = GUIDE_WIDTH
 	root.add_child(guide)
-	var guide_column := VBoxContainer.new()
-	guide_column.add_theme_constant_override("separation", 6)
-	guide.add_child(guide_column)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 6)
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	guide.add_child(column)
+	_section_index = _text("SectionIndex", "", UI_THEME.SIZE_SMALL, UI_THEME.MUTED)
+	column.add_child(_section_index)
 	_section_title = Label.new()
 	_section_title.name = "SectionTitle"
 	_section_title.theme_type_variation = &"HeadingLabel"
+	_section_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_section_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	guide_column.add_child(_section_title)
+	column.add_child(_section_title)
+	var progress := HBoxContainer.new()
+	progress.name = "ProgressRow"
+	progress.add_theme_constant_override("separation", 8)
+	progress.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(progress)
 	_section_bar = ProgressBar.new()
 	_section_bar.name = "SectionBar"
 	_section_bar.max_value = float(SECTIONS.size())
 	_section_bar.show_percentage = false
 	_section_bar.custom_minimum_size = Vector2(0.0, 12.0)
-	guide_column.add_child(_section_bar)
+	_section_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_section_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_section_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	progress.add_child(_section_bar)
+	_progress_label = _text("ProgressText", "", UI_THEME.SIZE_SMALL, UI_THEME.GOLD, 32.0)
+	_progress_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	progress.add_child(_progress_label)
+	column.add_child(UI_THEME.divider(12.0))
 	_step_list = VBoxContainer.new()
 	_step_list.name = "StepList"
-	_step_list.add_theme_constant_override("separation", 3)
-	guide_column.add_child(_step_list)
-	_hint_label = Label.new()
-	_hint_label.name = "Hint"
-	_hint_label.theme_type_variation = &"MutedLabel"
+	_step_list.add_theme_constant_override("separation", 4)
+	_step_list.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(_step_list)
+	_hint_label = _text("Hint", "", 15, UI_THEME.TEXT)
 	_hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_hint_label.custom_minimum_size.x = 400.0
-	guide_column.add_child(_hint_label)
+	column.add_child(_hint_label)
+	column.add_child(UI_THEME.divider(12.0))
+	var controls_title := _text("ControlsTitle", "KONTROL", UI_THEME.SIZE_SMALL, UI_THEME.GOLD)
+	controls_title.add_theme_font_override("font", UI_THEME.title_font())
+	column.add_child(controls_title)
+	_controls_label = _text("Controls", "", UI_THEME.SIZE_SMALL, UI_THEME.MUTED)
+	_controls_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	column.add_child(_controls_label)
 
-	_banner_label = _edge_label(root, "Banner", -218.0, 65.0, UI_THEME.SIZE_BODY, UI_THEME.GOLD, true)
-	_error_label = _edge_label(root, "SaveError", -290.0, 72.0, UI_THEME.SIZE_BODY, UI_THEME.DANGER, true)
-	_error_label.hide()
-	_prompt_label = _edge_label(root, "Prompt", -130.0, 40.0, UI_THEME.SIZE_HEADING, Color.WHITE, false)
-	_controls_label = _edge_label(root, "Controls", -64.0, 30.0, UI_THEME.SIZE_SMALL, UI_THEME.MUTED, false)
+
+## Bottom centre, growing upward: save error, framed interaction prompt, then the transient message. Kept off the
+## screen centre so the character stays in clear air.
+func _build_bottom_stack(root: Control) -> void:
+	var stack := VBoxContainer.new()
+	stack.name = "BottomStack"
+	stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stack.alignment = BoxContainer.ALIGNMENT_END
+	stack.add_theme_constant_override("separation", 8)
+	stack.anchor_left = 0.0
+	stack.anchor_right = 1.0
+	stack.anchor_top = 1.0
+	stack.anchor_bottom = 1.0
+	stack.offset_left = 80.0
+	stack.offset_right = -80.0
+	stack.offset_top = -HUD_MARGIN - 8.0
+	stack.offset_bottom = -HUD_MARGIN - 8.0
+	stack.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	root.add_child(stack)
+
+	_error_panel = _stack_panel(stack, "SaveErrorPanel", &"Pill")
+	var error_box := (UI_THEME.theme().get_stylebox("panel", "Pill").duplicate() as StyleBoxFlat)
+	error_box.bg_color = Color(0.18, 0.05, 0.06, 0.94)
+	error_box.border_color = UI_THEME.DANGER
+	_error_panel.add_theme_stylebox_override("panel", error_box)
+	_error_label = _wrapped_label("SaveError", UI_THEME.SIZE_BODY, UI_THEME.TEXT)
+	_error_panel.add_child(_error_label)
+	_error_panel.hide()
+
+	_prompt_panel = _stack_panel(stack, "PromptPanel", &"HudPanel")
+	var prompt_row := HBoxContainer.new()
+	prompt_row.add_theme_constant_override("separation", 10)
+	prompt_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_prompt_panel.add_child(prompt_row)
+	prompt_row.add_child(_key_cap("E", 32.0))
+	_prompt_label = _text("Prompt", "", UI_THEME.SIZE_HEADING - 4, UI_THEME.TEXT)
+	_prompt_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	prompt_row.add_child(_prompt_label)
+	_prompt_panel.hide()
+
+	_banner_panel = _stack_panel(stack, "BannerPanel", &"Pill")
+	_banner_label = _wrapped_label("Banner", UI_THEME.SIZE_BODY, UI_THEME.GOLD)
+	_banner_panel.add_child(_banner_label)
+	_banner_panel.hide()
+
+
+func _stack_panel(parent: Control, node_name: String, variation: StringName) -> PanelContainer:
+	var panel := PanelContainer.new()
+	panel.name = node_name
+	panel.theme_type_variation = variation
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	parent.add_child(panel)
+	return panel
+
+
+func _wrapped_label(node_name: String, font_size: int, color: Color) -> Label:
+	var label := _text(node_name, "", font_size, color)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	return label
+
+
+func _text(node_name: String, text: String, font_size: int, color: Color, min_width := 0.0) -> Label:
+	var label := Label.new()
+	label.name = node_name
+	label.text = text
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", color)
+	label.custom_minimum_size.x = min_width
+	return label
+
+
+func _icon_rect(icon_id: StringName, tint: Color) -> TextureRect:
+	var rect := TextureRect.new()
+	rect.name = "Icon_%s" % icon_id
+	rect.texture = UI_THEME.icon(icon_id)
+	rect.modulate = tint
+	rect.custom_minimum_size = Vector2(22.0, 22.0)
+	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	rect.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return rect
+
+
+## Keyboard key art for a key name; falls back to a bracketed label when no art exists.
+func _key_cap(key_name: String, px: float) -> Control:
+	var tex := UI_THEME.key_texture(key_name)
+	if tex == null:
+		return _text("Key_%s" % key_name, "[%s]" % key_name, UI_THEME.SIZE_BODY, UI_THEME.GOLD)
+	var rect := TextureRect.new()
+	rect.name = "Key_%s" % key_name
+	rect.texture = tex
+	rect.custom_minimum_size = Vector2(px, px)
+	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	rect.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return rect
 
 
 func _bar(variation: StringName, height: float, width: float) -> ProgressBar:
@@ -952,50 +1127,39 @@ func _bar(variation: StringName, height: float, width: float) -> ProgressBar:
 	return bar
 
 
-## Full-width centered label; `top` >= 0 measures from the top edge, negative from the bottom.
-func _edge_label(parent: Control, node_name: String, top: float, height: float, font_size: int, color: Color, wrap: bool) -> Label:
-	var label := Label.new()
-	label.name = node_name
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	label.add_theme_font_size_override("font_size", font_size)
-	label.add_theme_color_override("font_color", color)
-	label.add_theme_color_override("font_outline_color", Color(0.03, 0.05, 0.08, 0.95))
-	label.add_theme_constant_override("outline_size", 6)
-	if wrap:
-		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.anchor_left = 0.0
-	label.anchor_right = 1.0
-	label.offset_left = 120.0
-	label.offset_right = -120.0
-	if top >= 0.0:
-		label.offset_top = top
-		label.offset_bottom = top + height
-	else:
-		label.anchor_top = 1.0
-		label.anchor_bottom = 1.0
-		label.offset_top = top
-		label.offset_bottom = top + height
-	parent.add_child(label)
-	return label
-
-
 func _refresh_section() -> void:
 	_hud_section_shown = section
-	_section_title.text = "Bagian %d/%d: %s" % [section + 1, SECTIONS.size(), SECTIONS[section]["title"]]
+	_section_index.text = "BAGIAN %d DARI %d" % [section + 1, SECTIONS.size()]
+	_section_title.text = SECTIONS[section]["title"]
 	_controls_label.text = CONTROLS[section]
 	for child in _step_list.get_children():
 		_step_list.remove_child(child)
 		child.free()
 	_step_labels.clear()
+	_step_glyphs.clear()
+	_step_state.clear()
 	for step: Array in SECTIONS[section]["steps"]:
-		var label := Label.new()
-		label.name = "Step_%s" % step[0]
+		var row := HBoxContainer.new()
+		row.name = "Row_%s" % step[0]
+		row.add_theme_constant_override("separation", 8)
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_step_list.add_child(row)
+		var glyph := TextureRect.new()
+		glyph.name = "Glyph"
+		glyph.texture = _check_off
+		glyph.custom_minimum_size = Vector2(22.0, 22.0)
+		glyph.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		glyph.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		glyph.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		glyph.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(glyph)
+		var label := _text("Step_%s" % step[0], "", 16, UI_THEME.TEXT)
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		label.custom_minimum_size.x = 400.0
-		_step_list.add_child(label)
+		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(label)
 		_step_labels[step[0]] = label
+		_step_glyphs[step[0]] = glyph
+		_step_state[step[0]] = -1
 
 
 func _step_name(id: StringName) -> String:
@@ -1025,23 +1189,32 @@ func _step_detail(id: StringName) -> String:
 func _process(delta: float) -> void:
 	var health: Node = player.get_health()
 	if health != null:
-		_hp_bar.max_value = health.max_health
-		_hp_bar.value = health.current_health
-	_stamina_bar.max_value = player.max_stamina
-	_stamina_bar.value = player.stamina
-	_potion_label.text = "Ramuan %d/%d" % [player.potion_count, player.max_potions]
-	_prompt_label.text = interactor.get_prompt()
+		_show_vital(_hp_bar, _hp_value, float(health.current_health), float(health.max_health))
+	_show_vital(_stamina_bar, _stamina_value, player.stamina, player.max_stamina)
+	_set_text(_potion_label, "%d/%d" % [player.potion_count, player.max_potions])
+	var prompt: String = interactor.get_prompt()
+	if prompt != _shown_prompt:
+		_shown_prompt = prompt
+		_prompt_label.text = prompt.trim_prefix("[E] ")
+		_prompt_panel.visible = prompt != ""
 	if _hud_section_shown != section:
 		_refresh_section()
 	var first_hint := ""
 	var completed := 0
 	var required := 0
+	var current_found := false
 	for step: Array in SECTIONS[section]["steps"]:
 		var id: StringName = step[0]
 		var finished := _done.has(id)
+		var is_current: bool = not finished and not step[2] and not current_found
+		if is_current:
+			current_found = true
+		var state := 2 if finished else (1 if is_current else (3 if step[2] else 0))
 		var label: Label = _step_labels[id]
-		label.text = "%s %s%s%s" % ["[x]" if finished else "[  ]", step[1], " (opsional)" if step[2] else "", "" if finished else _step_detail(id)]
-		label.add_theme_color_override("font_color", UI_THEME.GOOD if finished else (UI_THEME.MUTED if step[2] else UI_THEME.TEXT))
+		_set_text(label, "%s%s%s" % [step[1], " (opsional)" if step[2] else "", "" if finished else _step_detail(id)])
+		if _step_state[id] != state:
+			_step_state[id] = state
+			_style_step(id, state)
 		if not step[2]:
 			required += 1
 			if finished:
@@ -1049,6 +1222,7 @@ func _process(delta: float) -> void:
 			elif first_hint == "" and HINTS.has(id):
 				first_hint = HINTS[id]
 	_section_bar.value = float(section) + float(completed) / float(maxi(required, 1))
+	_set_text(_progress_label, "%d/%d" % [completed, required])
 	var hurt: bool = health != null and health.current_health < health.max_health * 0.6
 	if section == 2 and hurt and player.potion_count > 0 and not player.is_dead():
 		first_hint = "Terluka? Tekan Q untuk minum ramuan (1,5 detik, tidak bisa saat diserang)."
@@ -1058,18 +1232,74 @@ func _process(delta: float) -> void:
 		first_hint = "Progres belum tersimpan. Tekan E pada penanda untuk mencoba lagi."
 	elif section == 0 and _done.size() == 3 and not _gates_open[0]:
 		first_hint = "Menyimpan..."
-	_hint_label.text = first_hint
+	_set_text(_hint_label, first_hint)
+	_hint_label.visible = first_hint != ""
 	if _banner_time > 0.0:
 		_banner_time -= delta
-		_banner_label.modulate.a = clampf(_banner_time, 0.0, 1.0)
 		if _banner_time <= 0.0:
 			_banner_label.text = ""
+			_banner_panel.hide()
+		elif _banner_time < 1.0:
+			_banner_panel.modulate.a = _banner_time
+
+
+func _set_text(label: Label, text: String) -> void:
+	if label.text != text:
+		label.text = text
+
+
+func _show_vital(bar: ProgressBar, value_label: Label, value: float, maximum: float) -> void:
+	bar.max_value = maximum
+	bar.value = value
+	_set_text(value_label, "%d/%d" % [ceili(value), ceili(maximum)])
+
+
+func _style_step(id: StringName, state: int) -> void:
+	var glyph: TextureRect = _step_glyphs[id]
+	var label: Label = _step_labels[id]
+	glyph.texture = _check_on if state == 2 else _check_off
+	match state:
+		2:
+			glyph.modulate = UI_THEME.GOOD
+			label.add_theme_color_override("font_color", UI_THEME.GOOD)
+		1:
+			glyph.modulate = UI_THEME.GOLD
+			label.add_theme_color_override("font_color", UI_THEME.GOLD)
+		3:
+			glyph.modulate = Color(UI_THEME.MUTED, 0.75)
+			label.add_theme_color_override("font_color", UI_THEME.MUTED)
+		_:
+			glyph.modulate = Color.WHITE
+			label.add_theme_color_override("font_color", UI_THEME.TEXT)
 
 
 func _say(text: String, seconds: float) -> void:
 	_banner_label.text = text
-	_banner_label.modulate.a = 1.0
+	_fit_width(_banner_label, text)
+	_banner_panel.modulate.a = 1.0
+	_banner_panel.show()
 	_banner_time = seconds
+
+
+func _show_error(text: String) -> void:
+	_error_label.text = text
+	_fit_width(_error_label, text)
+	_error_panel.show()
+
+
+func _clear_error() -> void:
+	_error_panel.hide()
+
+
+## Sizes an autowrapping label to its text (capped to the screen) so a shrink-wrapped panel keeps a sensible width.
+func _fit_width(label: Label, text: String) -> void:
+	var font := label.get_theme_font("font")
+	var font_size := label.get_theme_font_size("font_size")
+	var width := 0.0
+	for line in text.split("\n"):
+		width = maxf(width, font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x)
+	var limit := minf(maxf(get_viewport().get_visible_rect().size.x - 200.0, 240.0), 640.0)
+	label.custom_minimum_size.x = clampf(width + 4.0, 0.0, limit)
 
 
 func _hook_pause_menu() -> void:

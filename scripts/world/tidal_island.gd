@@ -17,6 +17,7 @@ extends Node3D
 signal generated(report: Dictionary)
 
 const LAYOUT := preload("res://scripts/world/island_layout.gd")
+const UI_THEME := preload("res://scripts/ui/ui_theme.gd")
 
 const BASELINE_SEED := 20261201
 const TERRAIN_SEED := 20261201
@@ -1046,24 +1047,26 @@ func _add_sign(parent: Node, pos: Vector3, yaw: float, text: String, tint: Color
 	var wood := _std(Color(0.36, 0.25, 0.15))
 	var lines := text.count("\n") + 1
 	var board_h := 0.45 + 0.34 * float(lines)
+	var font := UI_THEME.body_font()
+	var widest := 0.0
+	for line in text.split("\n"):
+		widest = maxf(widest, font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 40).x)
+	var pixel := minf(0.0085, 3.35 / maxf(widest, 1.0))
 	_box(root, Vector3(0.22, 2.9, 0.22), Vector3(0, 1.45, 0), wood)
 	_box(root, Vector3(3.8, board_h, 0.12), Vector3(0, 2.6, 0), wood)
 	for face in [1.0, -1.0]:
 		var label := Label3D.new()
 		label.text = text
 		label.font_size = 40
-		label.pixel_size = 0.0085
+		label.font = font
+		label.pixel_size = pixel
 		label.outline_size = 8
+		label.outline_modulate = Color("211B16")
 		label.modulate = tint
 		label.position = Vector3(0, 2.6, 0.075 * float(face))
 		label.rotation.y = 0.0 if face > 0.0 else PI
-		parent_label_fix(label)
+		label.double_sided = false
 		root.add_child(label)
-
-
-func parent_label_fix(label: Label3D) -> void:
-	label.double_sided = false
-	label.shaded = false
 
 
 func _add_flag(parent: Node, pos: Vector3, color: Color) -> void:

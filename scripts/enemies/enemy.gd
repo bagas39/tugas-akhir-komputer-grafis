@@ -16,6 +16,8 @@ const RANGED := "res://assets/third_party/kaykit/character_animations/animations
 const PROJECTILE_SCRIPT := preload("res://scripts/enemies/enemy_projectile.gd")
 const GUARD_APPEARANCE := preload("res://scripts/enemies/guard_appearance.gd")
 const Vfx := preload("res://scripts/vfx/combat_vfx.gd")
+const UI_THEME := preload("res://scripts/ui/ui_theme.gd")
+const HUD_NAMES := {&"standard": "Penjaga", &"heavy": "Penjaga Berat", &"ranged": "Penembak"}
 
 const WORLD_MASK := 1
 const PLAYER_MASK := 2
@@ -176,6 +178,11 @@ func _ready() -> void:
 	if _skeleton == null:
 		push_error("Enemy %s: Skeleton3D tidak ada di model" % name)
 	_label = get_node_or_null("HealthLabel") as Label3D
+	if _label != null:
+		_label.font = UI_THEME.body_font()
+		_label.pixel_size = 0.006
+		_label.outline_size = 12
+		_label.outline_modulate = Color("131A26")
 	GUARD_APPEARANCE.apply(_model, _skeleton, archetype)
 	_build_library()
 	_build_telegraph()
@@ -908,7 +915,9 @@ func _reset_flinch() -> void:
 
 func _update_label() -> void:
 	if _label != null:
-		_label.text = "KO" if _health.is_dead else "%s %d/%d" % [archetype.to_upper(), _health.current_health, _health.max_health]
+		_label.modulate = UI_THEME.MUTED if _health.is_dead else UI_THEME.TEXT
+		_label.text = "Tumbang" if _health.is_dead else "%s · HP %d/%d" % [
+			HUD_NAMES[StringName(archetype)], _health.current_health, _health.max_health]
 
 
 # ---------------------------------------------------------------- state + animation

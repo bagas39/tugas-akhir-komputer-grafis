@@ -200,24 +200,23 @@ func _build_pause_ui() -> void:
 
 	var box := VBoxContainer.new()
 	box.name = "Box"
-	box.add_theme_constant_override(&"separation", 16)
+	box.add_theme_constant_override(&"separation", 10)
 	margin.add_child(box)
 
 	var title := Label.new()
 	title.name = "Title"
 	title.text = "JEDA"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_override(&"font", UI_THEME.title_font())
-	title.add_theme_font_size_override(&"font_size", 44)
-	title.add_theme_color_override(&"font_color", UI_THEME.GOLD)
+	title.theme_type_variation = &"TitleLabel"
 	box.add_child(title)
+	box.add_child(UI_THEME.divider(12.0, UI_THEME.FRAME))
 
 	_resume_button = Button.new()
 	_resume_button.name = "Resume"
 	_resume_button.text = "Lanjutkan (Esc)"
 	_resume_button.custom_minimum_size = Vector2(260.0, 52.0)
-	# Tanpa fokus keyboard: Space/Enter tidak menekan tombol tersembunyi setelah lanjut.
-	_resume_button.focus_mode = Control.FOCUS_NONE
+	_resume_button.theme_type_variation = &"PrimaryButton"
+	_resume_button.focus_mode = Control.FOCUS_ALL
 	_resume_button.pressed.connect(resume_game)
 	box.add_child(_resume_button)
 	UI_THEME.hover_button(_resume_button)

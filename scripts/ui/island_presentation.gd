@@ -49,7 +49,6 @@ const ARTIFACT_SOURCES := {&"forest_artifact": "Pilar Simbol", &"energy_artifact
 
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const IslandMap := preload("res://scripts/ui/island_map.gd")
-const GamePreferences := preload("res://scripts/ui/game_preferences.gd")
 const MAP_RELEASE_ACTIONS: Array[StringName] = [&"move_forward", &"move_backward", &"move_left", &"move_right", &"sprint", &"attack", &"block", &"dodge", &"potion", &"interact"]
 const ARTIFACT_ORDER: Array[StringName] = [&"forest_artifact", &"energy_artifact", &"summit_artifact"]
 const ARTIFACT_ICONS := {&"forest_artifact": &"artifact_forest", &"energy_artifact": &"artifact_energy", &"summit_artifact": &"artifact_summit"}
@@ -131,6 +130,7 @@ var _map_prev_mouse_mode := Input.MOUSE_MODE_CAPTURED
 var _hp_bar: ProgressBar
 var _hp_label: Label
 var _st_bar: ProgressBar
+var _st_label: Label
 var _potion_label: Label
 var _potion_key: Dictionary = {}
 var _puzzle_label: Label
@@ -158,6 +158,7 @@ var _boss_bar: ProgressBar
 var _boss_status: Label
 var _shown_hp := -1
 var _shown_hp_max := -1
+var _shown_stamina := Vector2i(-1, -1)
 var _shown_potions := -1
 var _shown_artifacts := -1
 var _shown_puzzles := -1
@@ -277,8 +278,8 @@ class Compass extends Control:
 				if absf(a) > PI * 0.5:
 					continue
 				var x := cx + a / (PI * 0.5) * half
-				draw_line(Vector2(x, h - 12.0), Vector2(x, h - 6.0), Color(UiTheme.FRAME, 0.45), 1.0)
-		draw_colored_polygon(PackedVector2Array([Vector2(cx - 5.0, h - 4.0), Vector2(cx + 5.0, h - 4.0), Vector2(cx, h - 11.0)]), UiTheme.GOLD)
+				draw_line(Vector2(x, 25.0), Vector2(x, 29.0), Color(UiTheme.FRAME, 0.45), 1.0)
+		draw_colored_polygon(PackedVector2Array([Vector2(cx - 4.0, 29.0), Vector2(cx + 4.0, 29.0), Vector2(cx, 24.0)]), UiTheme.GOLD)
 		for c: Array in cardinals:
 			var a: float = c[0]
 			if absf(a) > PI * 0.5:
@@ -286,7 +287,7 @@ class Compass extends Control:
 			var north_letter: bool = c[1] == "U"
 			var col := UiTheme.GOLD if north_letter else UiTheme.TEXT
 			var fs := 20 if north_letter else 16
-			var pos := Vector2(cx + a / (PI * 0.5) * half - 10.0, 24.0)
+			var pos := Vector2(cx + a / (PI * 0.5) * half - 10.0, 21.0)
 			draw_string_outline(body, pos, c[1], HORIZONTAL_ALIGNMENT_CENTER, 20.0, fs, 4, Color(0.0, 0.0, 0.0, 0.8))
 			draw_string(body, pos, c[1], HORIZONTAL_ALIGNMENT_CENTER, 20.0, fs, col)
 		# Every marker gets an icon; only the nearest three get a label, placed greedily without overlapping.
@@ -299,13 +300,13 @@ class Compass extends Control:
 			var near := labeled < 3
 			var px := 22.0 if near else 16.0
 			var tex := UiTheme.icon(m[4])
-			var top := 4.0 if near else 8.0
+			var top := 32.0 if near else 35.0
 			if tex != null:
 				draw_circle(Vector2(x, top + px * 0.5), px * 0.5 + 3.0, Color(0.0, 0.0, 0.0, 0.5 if near else 0.3))
 				draw_texture_rect(tex, Rect2(x - px * 0.5, top, px, px), false, col if near else Color(col, 0.7))
 			if not near:
 				continue
-			var text: String = "%s %dm" % [String(m[1]).left(14), m[2]]
+			var text: String = "%s · %d m" % [m[1], m[2]]
 			var tw := body.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 12).x
 			var left := clampf(x - tw * 0.5, 18.0, w - tw - 18.0)
 			var overlaps := false
@@ -317,8 +318,8 @@ class Compass extends Control:
 				continue
 			taken.append(Vector2(left, left + tw))
 			labeled += 1
-			draw_string_outline(body, Vector2(left, h - 8.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 12, 3, Color(0.0, 0.0, 0.0, 0.8))
-			draw_string(body, Vector2(left, h - 8.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 12, col)
+			draw_string_outline(body, Vector2(left, h - 6.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 12, 3, Color(0.0, 0.0, 0.0, 0.8))
+			draw_string(body, Vector2(left, h - 6.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 12, col)
 
 
 func _ready() -> void:
@@ -732,6 +733,7 @@ func _build_hud() -> void:
 	# Vitals cluster (top-left): HP, stamina, potion + puzzle, artifact slots, objective.
 	var stats := _hud_panel()
 	_hud.add_child(stats)
+	stats.name = "IslandVitals"
 	stats.position = Vector2(16.0, 16.0)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 8)
@@ -744,6 +746,7 @@ func _build_hud() -> void:
 	_hp_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hp_row.add_child(_hp_bar)
 	_hp_label = _outlined(_label("", UiTheme.SIZE_SMALL, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER), 3)
+	_hp_label.name = "HealthReadout"
 	_hp_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_hp_bar.add_child(_hp_label)
 	_hp_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -755,12 +758,17 @@ func _build_hud() -> void:
 	var st_row := HBoxContainer.new()
 	st_row.add_theme_constant_override("separation", 8)
 	st_row.add_child(_icon_rect(&"stamina", 24.0, UiTheme.STAMINA))
-	_st_bar = _bar(&"StaminaBar", 16.0)
+	_st_bar = _bar(&"StaminaBar", 24.0)
 	_st_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_st_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_st_ghost = Ghost.new(Color(1.0, 0.95, 0.8, 0.85))
 	_st_bar.add_child(_st_ghost)
 	_st_bar.move_child(_st_ghost, 0)
+	_st_label = _outlined(_label("", UiTheme.SIZE_SMALL, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER), 3)
+	_st_label.name = "StaminaReadout"
+	_st_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_st_bar.add_child(_st_label)
+	_st_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	st_row.add_child(_st_bar)
 	col.add_child(st_row)
 
@@ -768,7 +776,8 @@ func _build_hud() -> void:
 	items.add_theme_constant_override("separation", 8)
 	_potion_icon = _icon_rect(&"potion", 24.0, Color("9ED2FF"))
 	items.add_child(_potion_icon)
-	_potion_label = _label("", UiTheme.SIZE_BODY)
+	_potion_label = _label("", UiTheme.SIZE_SMALL + 2)
+	_potion_label.name = "PotionReadout"
 	items.add_child(_potion_label)
 	_potion_key = _key_cap(24.0)
 	items.add_child(_potion_key["box"])
@@ -777,7 +786,8 @@ func _build_hud() -> void:
 	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	items.add_child(spacer)
 	items.add_child(_icon_rect(&"puzzle", 24.0, UiTheme.TEXT))
-	_puzzle_label = _label("", UiTheme.SIZE_BODY)
+	_puzzle_label = _label("", UiTheme.SIZE_SMALL + 2)
+	_puzzle_label.name = "PuzzleReadout"
 	items.add_child(_puzzle_label)
 	col.add_child(items)
 
@@ -793,6 +803,7 @@ func _build_hud() -> void:
 		slots.add_child(slot)
 		_artifact_slots.append(glyph)
 	_artifact_label = _label("", UiTheme.SIZE_SMALL, UiTheme.MUTED)
+	_artifact_label.name = "ArtifactReadout"
 	_artifact_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	slots.add_child(_artifact_label)
 	col.add_child(slots)
@@ -807,8 +818,7 @@ func _build_hud() -> void:
 	goal.add_child(goal_text)
 	_objective_head = _outlined(_label("", UiTheme.SIZE_BODY, UiTheme.GOLD), 2)
 	_objective_head.custom_minimum_size.x = 232.0
-	_objective_head.clip_text = true
-	_objective_head.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_objective_head.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	goal_text.add_child(_objective_head)
 	_objective_label = _label("", UiTheme.SIZE_SMALL + 1)
 	_objective_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -817,16 +827,18 @@ func _build_hud() -> void:
 	col.add_child(goal)
 
 	_compass = Compass.new()
-	_compass.custom_minimum_size = Vector2(480.0, 56.0)
+	_compass.name = "IslandCompass"
+	_compass.custom_minimum_size = Vector2(480.0, 72.0)
 	_compass.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_hud.add_child(_compass)
 	_compass.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	_compass.offset_left = -240.0
 	_compass.offset_right = 240.0
 	_compass.offset_top = 16.0
-	_compass.offset_bottom = 72.0
+	_compass.offset_bottom = 88.0
 
 	var boss_box := _hud_panel()
+	boss_box.name = "BossVitals"
 	boss_box.custom_minimum_size.x = 520.0
 	var boss_row := HBoxContainer.new()
 	boss_row.add_theme_constant_override("separation", 16)
@@ -842,6 +854,8 @@ func _build_hud() -> void:
 	_boss_bar = _bar(&"BossBar", 20.0)
 	boss_col.add_child(_boss_bar)
 	_boss_status = _label("", UiTheme.SIZE_SMALL, UiTheme.MUTED, HORIZONTAL_ALIGNMENT_CENTER)
+	_boss_status.name = "BossReadout"
+	_boss_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	boss_col.add_child(_boss_status)
 	_boss_panel = _centered_strip(boss_box, true, BOSS_TOP)
 	_boss_panel.hide()
@@ -871,15 +885,21 @@ func _build_hud() -> void:
 	_prompt_key = _key_cap(40.0)
 	prompt_row.add_child(_prompt_key["box"])
 	_prompt_label = _label("", UiTheme.SIZE_HEADING)
+	_prompt_label.name = "InteractionReadout"
 	_prompt_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	prompt_row.add_child(_prompt_label)
 	_prompt_panel = _centered_strip(prompt_box, false, 168.0)
 	_prompt_panel.hide()
 
 	var dead_box := _hud_panel()
-	var dead_label := _label("Kau tumbang... bangkit di checkpoint.", UiTheme.SIZE_HEADING, UiTheme.TEXT, HORIZONTAL_ALIGNMENT_CENTER)
-	dead_label.add_theme_font_override("font", UiTheme.title_font())
-	dead_box.add_child(dead_label)
+	dead_box.name = "RespawnPanel"
+	var dead_col := VBoxContainer.new()
+	dead_box.add_child(dead_col)
+	var dead_label := _title("KAU TUMBANG")
+	dead_label.add_theme_color_override("font_color", UiTheme.DANGER.lightened(0.2))
+	dead_col.add_child(dead_label)
+	dead_col.add_child(UiTheme.divider(12.0, UiTheme.FRAME))
+	dead_col.add_child(_label("Kembali ke titik simpan…", UiTheme.SIZE_BODY, UiTheme.TEXT, HORIZONTAL_ALIGNMENT_CENTER))
 	var dead_center := CenterContainer.new()
 	dead_center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_hud.add_child(dead_center)
@@ -889,7 +909,10 @@ func _build_hud() -> void:
 	_dead_panel.hide()
 
 	var controls_box := _hud_panel(&"Pill")
+	controls_box.name = "FieldControls"
 	_controls_label = _label("", UiTheme.SIZE_SMALL, UiTheme.MUTED)
+	_controls_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_controls_label.custom_minimum_size.x = 560.0
 	controls_box.add_child(_controls_label)
 	_hud.add_child(controls_box)
 	controls_box.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
@@ -980,7 +1003,7 @@ func _button(parent: Node, text: String, action: Callable, sound := &"click", pr
 	var button := Button.new()
 	button.text = text
 	button.custom_minimum_size = Vector2(0.0, 44.0)
-	button.focus_mode = Control.FOCUS_NONE
+	button.focus_mode = Control.FOCUS_ALL
 	if primary:
 		button.theme_type_variation = &"PrimaryButton"
 	button.pressed.connect(func() -> void:
@@ -1060,14 +1083,9 @@ func _build_menu() -> void:
 	var vol := _volume_row(box)
 	vol.alignment = BoxContainer.ALIGNMENT_CENTER
 	_button(box, "Keluar", request_quit, &"back")
-	var note := _label("Petualangan baru dimulai di Pantai Latihan. Seed dan mode prosedural berlaku untuk pulau-pulau kampanye.", UiTheme.SIZE_SMALL, Color(UiTheme.MUTED, 0.85), HORIZONTAL_ALIGNMENT_CENTER)
+	var note := _label("Petualangan baru dimulai di Pantai Latihan. Seed dan mode prosedural berlaku untuk pulau-pulau kampanye.", UiTheme.SIZE_SMALL, UiTheme.MUTED, HORIZONTAL_ALIGNMENT_CENTER)
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_menu_panel.add_child(note)
-	note.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	note.offset_left = 160.0
-	note.offset_right = -160.0
-	note.offset_top = -48.0
-	note.offset_bottom = -16.0
+	box.add_child(note)
 
 
 func _build_intro() -> void:
@@ -1179,18 +1197,16 @@ func _hook_pause_panel() -> void:
 	var box := resume.get_parent()
 	var row := _volume_row(box)
 	box.move_child(row, resume.get_index() + 1)
-	var feel := GamePreferences.build_feel_rows(box)
-	box.move_child(feel, row.get_index() + 1)
 	var save := Button.new()
 	save.text = "Simpan Progres"
 	save.icon = UiTheme.icon(&"save")
 	save.custom_minimum_size = Vector2(240.0, 48.0)
-	save.focus_mode = Control.FOCUS_NONE
+	save.focus_mode = Control.FOCUS_ALL
 	save.pressed.connect(_on_save_pressed)
 	UiTheme.hover_button(save)
 	box.add_child(save)
 	save.visible = not _replay
-	box.move_child(save, feel.get_index() + 1)
+	box.move_child(save, row.get_index() + 1)
 	_pause_status = _label("", UiTheme.SIZE_SMALL, UiTheme.MUTED, HORIZONTAL_ALIGNMENT_CENTER)
 	_pause_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_pause_status.custom_minimum_size.x = 240.0
@@ -1201,7 +1217,7 @@ func _hook_pause_panel() -> void:
 		var map_button := Button.new()
 		map_button.text = "Kembali ke Peta Pelayaran"
 		map_button.custom_minimum_size = Vector2(240.0, 48.0)
-		map_button.focus_mode = Control.FOCUS_NONE
+		map_button.focus_mode = Control.FOCUS_ALL
 		map_button.pressed.connect(func() -> void:
 			play_event(&"click")
 			_on_voyage_map_pressed(_pause_status))
@@ -1738,13 +1754,17 @@ func _update_resources() -> void:
 		if cur != _shown_hp or hp_max != _shown_hp_max:
 			_shown_hp = cur
 			_shown_hp_max = hp_max
-			_hp_label.text = "%d/%d" % [cur, hp_max]
+			_hp_label.text = "Nyawa %d/%d%s" % [cur, hp_max, " • Kritis" if cur > 0 and _hp_ratio <= LOW_HP_RATIO else ""]
 	if "stamina" in _player:
 		_st_bar.max_value = _player.max_stamina
 		_st_bar.value = _player.stamina
+		var stamina := Vector2i(floori(_player.stamina), roundi(_player.max_stamina))
+		if stamina != _shown_stamina:
+			_shown_stamina = stamina
+			_st_label.text = "Stamina %d/%d" % [stamina.x, stamina.y]
 	if "potion_count" in _player and _player.potion_count != _shown_potions:
 		_shown_potions = _player.potion_count
-		_potion_label.text = "%d/%d" % [_player.potion_count, _player.max_potions]
+		_potion_label.text = "Ramuan %d/%d" % [_player.potion_count, _player.max_potions]
 	var artifacts: int = _session.count_kind(&"artifact") if _session != null else 0
 	if artifacts != _shown_artifacts:
 		_shown_artifacts = artifacts
@@ -1758,7 +1778,7 @@ func _update_resources() -> void:
 	var puzzles := _count_done(_session.puzzle_progress) if _session != null else 0
 	if puzzles != _shown_puzzles:
 		_shown_puzzles = puzzles
-		_puzzle_label.text = "%d/%d" % [puzzles, PUZZLE_KEYS.size()]
+		_puzzle_label.text = "Teka-teki %d/%d" % [puzzles, PUZZLE_KEYS.size()]
 
 
 
@@ -1820,10 +1840,10 @@ func _action_text(action: StringName) -> String:
 
 
 func _update_controls_hint() -> void:
-	var hint := "%s%s%s%s gerak • %s lari • %s serang • %s blok • %s berguling • %s ramuan • %s interaksi • M peta • Esc jeda" % [
+	var hint := "%s%s%s%s Gerak · Mouse Kamera · %s Lompat · %s Lari · M Peta · Esc Jeda\n%s Serang · %s Blok · %s Hindar · %s Ramuan · %s Interaksi" % [
 		_action_text(&"move_forward"), _action_text(&"move_left"), _action_text(&"move_backward"), _action_text(&"move_right"),
-		_action_text(&"sprint"), _action_text(&"attack"), _action_text(&"block"), _action_text(&"dodge"),
-		_action_text(&"potion"), _action_text(&"interact")]
+		_action_text(&"jump"), _action_text(&"sprint"), _action_text(&"attack"), _action_text(&"block"),
+		_action_text(&"dodge"), _action_text(&"potion"), _action_text(&"interact")]
 	_controls_label.text = hint
 	_set_key(_potion_key, _action_text(&"potion"))
 	_set_key(_prompt_key, _action_text(&"interact"))
@@ -2173,9 +2193,12 @@ func _poll_boss() -> void:
 	if hp >= 0.0:
 		_boss_bar.max_value = max_hp
 		_boss_bar.value = hp
+	_boss_bar.visible = hp >= 0.0
+	if status is Dictionary:
+		var stage := "Bangkit" if state == "waking" else "Fase %d" % phase
+		_boss_status.text = stage + (" • Nyawa %d/%d" % [roundi(hp), roundi(max_hp)] if hp >= 0.0 else "")
 	else:
-		_boss_bar.visible = false
-	_boss_status.text = "Fase %d" % phase if status is Dictionary else state
+		_boss_status.text = state
 	if phase > _boss_phase:
 		_boss_phase = phase
 		play_event(&"boss_roar")

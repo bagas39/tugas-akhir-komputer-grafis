@@ -330,19 +330,21 @@ static func _divider_texture(mirrored: bool) -> Texture2D:
 	return _divider_cache[mirrored]
 
 
-## Square 24 px check box art (framed dark box; gold tick when checked), built once.
-static func _check_icon(on: bool) -> Texture2D:
-	var image := Image.create(24, 24, false, Image.FORMAT_RGBA8)
-	for y in 24:
-		for x in 24:
-			var edge := x < 2 or y < 2 or x > 21 or y > 21
-			var inner := x >= 5 and y >= 5 and x <= 18 and y <= 18
-			if edge:
-				image.set_pixel(x, y, FRAME)
-			elif on and inner:
-				image.set_pixel(x, y, GOLD)
-			else:
-				image.set_pixel(x, y, Color(0.03, 0.05, 0.08, 0.95))
+## Dark framed checkbox and brass switch; explicit marks keep their states distinct without color.
+static func _toggle_icon(on: bool, slide: bool, disabled := false) -> Texture2D:
+	var width := 44 if slide else 24
+	var image := Image.create(width, 24, false, Image.FORMAT_RGBA8)
+	var frame := MUTED.darkened(0.35) if disabled else FRAME
+	var fill := Color("18212D") if not on or disabled else Color("654922")
+	var mark := MUTED.darkened(0.25) if disabled else (GOLD if on else TEXT)
+	image.fill_rect(Rect2i(0, 2, width, 20), frame)
+	image.fill_rect(Rect2i(2, 4, width - 4, 16), fill)
+	if slide:
+		image.fill_rect(Rect2i(width - 20 if on else 4, 6, 16, 12), mark)
+	elif on:
+		for x in range(6, 18):
+			var y := 12 + (x - 6) if x < 10 else 16 - (x - 10)
+			image.fill_rect(Rect2i(x, y - 1, 1, 3), mark)
 	return ImageTexture.create_from_image(image)
 
 
@@ -380,6 +382,13 @@ static func _flat(fill: Color, border: Color, radius: int, border_width: int, ma
 	box.content_margin_top = margin_v
 	box.content_margin_bottom = margin_v
 	return box
+
+static func _focus_ring() -> StyleBoxFlat:
+	var ring := _flat(Color.TRANSPARENT, GOLD.lightened(0.3), 4, 2, 0.0, 0.0)
+	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+		ring.set_expand_margin(side, 3.0)
+	return ring
+
 
 
 static func _bar_box(path: String, tint: Color) -> StyleBoxTexture:
@@ -429,7 +438,8 @@ static func _build_theme() -> Theme:
 	}
 	for state: String in states:
 		t.set_stylebox(state, "Button", _framed("001", states[state][0], states[state][1], 14, 16.0, 8.0))
-	t.set_stylebox("focus", "Button", StyleBoxEmpty.new())
+	var focus := _focus_ring()
+	t.set_stylebox("focus", "Button", focus)
 	t.set_font_size("font_size", "Button", SIZE_BODY)
 	t.set_constant("icon_max_width", "Button", 24)
 	t.set_constant("h_separation", "Button", 8)
@@ -451,11 +461,12 @@ static func _build_theme() -> Theme:
 	t.set_color("font_hover_color", "PrimaryButton", Color.WHITE)
 
 	# Progress bars (rounded Kenney capsule art; fills tinted per variation)
+	var trough := _bar_box("progress_transparent_small.png", Color.WHITE)
 	for variation in [[&"HpBar", "progress_red_small.png", Color.WHITE], [&"StaminaBar", "progress_white_small.png", STAMINA], [&"BossBar", "progress_red_small.png", Color.WHITE]]:
 		t.set_type_variation(variation[0], &"ProgressBar")
-		t.set_stylebox("background", variation[0], _bar_box("progress_transparent_small.png", Color.WHITE))
+		t.set_stylebox("background", variation[0], trough)
 		t.set_stylebox("fill", variation[0], _bar_box(variation[1], variation[2]))
-	t.set_stylebox("background", "ProgressBar", _bar_box("progress_transparent_small.png", Color.WHITE))
+	t.set_stylebox("background", "ProgressBar", trough)
 	t.set_stylebox("fill", "ProgressBar", _bar_box("progress_white_small.png", GOLD))
 	t.set_font_size("font_size", "ProgressBar", SIZE_SMALL)
 
@@ -470,20 +481,36 @@ static func _build_theme() -> Theme:
 	t.set_constant("center_grabber", "HSlider", 1)
 
 	# Check box
-	var empty := _check_icon(false)
-	var checked := _check_icon(true)
-	for icon_name in ["unchecked", "unchecked_disabled", "radio_unchecked"]:
-		t.set_icon(icon_name, "CheckBox", empty)
-	for icon_name in ["checked", "checked_disabled", "radio_checked"]:
-		t.set_icon(icon_name, "CheckBox", checked)
-	for state in ["normal", "hover", "pressed", "hover_pressed", "focus", "disabled"]:
-		t.set_stylebox(state, "CheckBox", StyleBoxEmpty.new())
-	t.set_constant("h_separation", "CheckBox", 8)
-	t.set_color("font_color", "CheckBox", TEXT)
-	t.set_color("font_hover_color", "CheckBox", GOLD)
-	t.set_color("font_pressed_color", "CheckBox", TEXT)
-	t.set_color("font_hover_pressed_color", "CheckBox", GOLD)
-	t.set_font_size("font_size", "CheckBox", SIZE_BODY)
+	for type in ["CheckBox", "CheckButton"]:
+		var slide: bool = type == "CheckButton"
+		for state in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+			t.set_stylebox(state, type, StyleBoxEmpty.new())
+		t.set_stylebox("focus", type, focus)
+		t.set_icon("unchecked", type, _toggle_icon(false, slide))
+		t.set_icon("checked", type, _toggle_icon(true, slide))
+		t.set_icon("unchecked_disabled", type, _toggle_icon(false, slide, true))
+		t.set_icon("checked_disabled", type, _toggle_icon(true, slide, true))
+		t.set_constant("h_separation", type, 8)
+		for state in ["font_color", "font_pressed_color", "font_focus_color"]:
+			t.set_color(state, type, TEXT)
+		for state in ["font_hover_color", "font_hover_pressed_color"]:
+			t.set_color(state, type, GOLD)
+		t.set_color("font_disabled_color", type, MUTED)
+		t.set_font_size("font_size", type, SIZE_BODY)
+
+	# Tooltips and the text-field context menu must match the chart and seed form.
+	t.set_stylebox("panel", "TooltipPanel", _flat(PANEL_DARK, FRAME, 4, 1, 10, 6))
+	t.set_color("font_color", "TooltipLabel", TEXT)
+	t.set_font_size("font_size", "TooltipLabel", SIZE_SMALL)
+	t.set_stylebox("panel", "PopupMenu", _flat(PANEL_DARK, FRAME, 4, 1, 8, 6))
+	t.set_stylebox("hover", "PopupMenu", _flat(Color("5B4625"), GOLD, 3, 1, 3, 3))
+	var separator := StyleBoxLine.new()
+	separator.color = Color(FRAME, 0.55)
+	t.set_stylebox("separator", "PopupMenu", separator)
+	t.set_color("font_color", "PopupMenu", TEXT)
+	t.set_color("font_hover_color", "PopupMenu", GOLD.lightened(0.25))
+	t.set_color("font_disabled_color", "PopupMenu", MUTED)
+	t.set_color("font_accelerator_color", "PopupMenu", MUTED)
 
 	# Line edit
 	var edit := _flat(Color(0.03, 0.05, 0.08, 0.95), Color(FRAME, 0.7), 4, 1, 12.0, 6.0)

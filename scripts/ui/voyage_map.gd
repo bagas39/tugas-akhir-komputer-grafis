@@ -31,6 +31,9 @@ const ISLAND_BLURBS := [
 	"Hutan lebat, gua energi, dan puncak berbatu. Temukan tiga artefak untuk membuka gerbang menuju dermaga.",
 	"Kanal kuno yang terendam pasang. Atur air, selesaikan teka-teki reruntuhan, dan hadapi penjaganya.",
 ]
+## Map-label split of ISLAND_NAMES (name in Cinzel caps, subtitle below it).
+const ISLAND_TITLES := ["PULAU 1", "PULAU 2"]
+const ISLAND_SUBS := ["Hutan Puncak", "Reruntuhan Pasang"]
 
 var _statuses := PackedStringArray([STATUS_READY, STATUS_LOCKED])
 var _selected := 1
@@ -43,6 +46,11 @@ var _radius := 80.0
 var _wave_seeds: Array[Vector2] = []
 var _shapes: Array[PackedVector2Array] = []
 var _reveal_tween: Tween
+## Static geometry cached by _layout() so _draw() allocates no polygons per frame.
+var _rings: Array[Dictionary] = []
+var _sea_parallels: Array[PackedVector2Array] = []
+var _sea_meridians: Array[PackedVector2Array] = []
+var _route_pts := PackedVector2Array()
 
 var _island_buttons: Array[Button] = []
 var _panel: PanelContainer
@@ -348,9 +356,9 @@ func _layout() -> void:
 	var top := 92.0
 	var bottom := maxf(top + 120.0, _panel.position.y - 12.0)
 	var band := Vector2(w, bottom - top)
-	_radius = clampf(minf(band.x * 0.12, band.y * 0.27), 36.0, 112.0)
+	_radius = clampf(minf(band.x * 0.12, (band.y - 72.0) * 0.3), 36.0, 112.0)
 	var pad := _radius + 28.0
-	_centers[0] = Vector2(clampf(w * 0.24, pad, w), top + band.y * 0.62)
+	_centers[0] = Vector2(clampf(w * 0.24, pad, w), top + band.y * 0.55)
 	_centers[1] = Vector2(clampf(w * 0.74, pad, w - pad), top + band.y * 0.36)
 	for i in 2:
 		var b := _island_buttons[i]
@@ -361,7 +369,37 @@ func _layout() -> void:
 	rng.seed = 4711
 	for n in 70:
 		_wave_seeds.append(Vector2(rng.randf(), rng.randf()))
+	_cache_geometry(w, h)
 	queue_redraw()
+
+
+func _cache_geometry(w: float, h: float) -> void:
+	_rings.clear()
+	for i in 2:
+		var shoal := _scaled(i, 1.22)
+		var beach := _scaled(i, 1.0)
+		var focus := _scaled(i, 1.3)
+		_rings.append({
+			"shoal": shoal, "shoal_closed": _closed(shoal),
+			"beach": beach, "beach_closed": _closed(beach),
+			"land": _scaled(i, 0.86), "focus_closed": _closed(focus),
+		})
+	_sea_parallels.clear()
+	for k in 5:
+		var y := h * (0.2 + 0.17 * k)
+		var pts := PackedVector2Array()
+		for s in 25:
+			var x := w * s / 24.0
+			pts.append(Vector2(x, y + sin(x * 0.004 + k) * 14.0))
+		_sea_parallels.append(pts)
+	_sea_meridians.clear()
+	for k in 6:
+		var x := w * (0.1 + 0.16 * k)
+		_sea_meridians.append(PackedVector2Array([Vector2(x, 0.0), Vector2(x + 40.0 * sin(k + 1.0), h * 0.5), Vector2(x, h)]))
+	const STEPS := 64
+	_route_pts.resize(STEPS + 1)
+	for n in STEPS + 1:
+		_route_pts[n] = _route_point(float(n) / STEPS)
 
 
 # ---- Drawing ---------------------------------------------------------------------------------------------------
@@ -397,7 +435,8 @@ func _draw() -> void:
 	_draw_route()
 	for i in 2:
 		_draw_island(i)
-	_draw_compass(Vector2(size.x - 78.0, 148.0), clampf(size.x * 0.035, 22.0, 42.0))
+	var compass_s := clampf(size.x * 0.03, 20.0, 34.0)
+	_draw_compass(Vector2(32.0 + compass_s * 1.35, 92.0 + compass_s * 1.5 + 22.0), compass_s)
 	_draw_frame()
 
 
@@ -410,16 +449,10 @@ func _draw_sea() -> void:
 		draw_rect(Rect2(0.0, h * k / bands, w, h / bands + 1.0), SEA_DEEP.lerp(SEA_MID, 1.0 - absf(t - 0.45) * 1.4).lerp(SEA_LIGHT, 0.12))
 	# Faint latitude/longitude arcs, like an old chart, not a UI grid.
 	var line := Color(PARCHMENT, 0.07)
-	for k in 5:
-		var y := h * (0.2 + 0.17 * k)
-		var pts := PackedVector2Array()
-		for s in 25:
-			var x := w * s / 24.0
-			pts.append(Vector2(x, y + sin(x * 0.004 + k) * 14.0))
+	for pts in _sea_parallels:
 		draw_polyline(pts, line, 1.0)
-	for k in 6:
-		var x := w * (0.1 + 0.16 * k)
-		draw_polyline(PackedVector2Array([Vector2(x, 0.0), Vector2(x + 40.0 * sin(k + 1.0), h * 0.5), Vector2(x, h)]), line, 1.0)
+	for pts in _sea_meridians:
+		draw_polyline(pts, line, 1.0)
 	var wave := Color(FOG, 0.16)
 	for s in _wave_seeds:
 		var p := Vector2(s.x * w, s.y * size.y)
@@ -447,9 +480,9 @@ func _draw_route() -> void:
 			var c := col if lit or not open else Color(PARCHMENT, 0.35)
 			if open and not lit:
 				c = Color(PARCHMENT, 0.2)
-			draw_line(_route_point(float(i) / steps), _route_point(float(i + 2) / steps), c, 3.0 if lit else 2.0, true)
+			draw_line(_route_pts[i], _route_pts[i + 2], c, 3.0 if lit else 2.0, true)
 		i += 1
-	var mid := _route_point(0.5)
+	var mid := _route_pts[steps / 2]
 	var ship := UiTheme.icon(&"dock")
 	if ship != null:
 		var s := clampf(_radius * 0.5, 22.0, 44.0)
@@ -465,15 +498,14 @@ func _draw_island(i: int) -> void:
 	var fog_amount := (1.0 - reveal) if not locked else 1.0
 	var focused := _island_buttons[i].has_focus() or _hover == i + 1 or _selected == i + 1
 	# Shoal rings
-	draw_colored_polygon(_scaled(i, 1.22), Color(SEA_LIGHT, 0.5))
-	draw_polyline(_closed(_scaled(i, 1.22)), Color(FOG, 0.25), 1.5)
-	var beach := _scaled(i, 1.0)
-	var land := _scaled(i, 0.86)
+	var ring: Dictionary = _rings[i]
+	draw_colored_polygon(ring["shoal"], Color(SEA_LIGHT, 0.5))
+	draw_polyline(ring["shoal_closed"], Color(FOG, 0.25), 1.5)
 	var beach_col := SAND_DARK.lerp(SEA_MID, 0.75) if locked else SAND
 	var land_col := Color("2A3E4A") if locked else (FOREST if i == 0 else Color("5C7A62"))
-	draw_colored_polygon(beach, beach_col)
-	draw_colored_polygon(land, land_col)
-	draw_polyline(_closed(beach), Color(PARCHMENT, 0.55 if not locked else 0.25), 2.0)
+	draw_colored_polygon(ring["beach"], beach_col)
+	draw_colored_polygon(ring["land"], land_col)
+	draw_polyline(ring["beach_closed"], Color(PARCHMENT, 0.55 if not locked else 0.25), 2.0)
 	if not locked:
 		if i == 0:
 			_draw_forest_island(c)
@@ -507,7 +539,7 @@ func _draw_island(i: int) -> void:
 	if focused:
 		var pulse := 0.5 + 0.5 * sin(_time * 3.0)
 		var focus_col := Color(UiTheme.GOLD, 0.75 + 0.25 * pulse) if _island_buttons[i].has_focus() or _selected == i + 1 else Color(UiTheme.TEXT, 0.6)
-		draw_polyline(_closed(_scaled(i, 1.3)), focus_col, 3.0, true)
+		draw_polyline(_rings[i]["focus_closed"], focus_col, 3.0, true)
 	_draw_label(i)
 	if _both_cleared():
 		_draw_sparkles(c)
@@ -516,18 +548,35 @@ func _draw_island(i: int) -> void:
 func _draw_label(i: int) -> void:
 	var font := UiTheme.title_font()
 	var fs := UiTheme.SIZE_SMALL + (2 if size.x > 900.0 else 0)
-	var text: String = ISLAND_NAMES[i].split(" · ")[0].to_upper()
-	var sub: String = ISLAND_NAMES[i].split(" · ")[1]
+	var text: String = ISLAND_TITLES[i]
+	var sub: String = ISLAND_SUBS[i]
 	var c := _centers[i] + Vector2(0, _radius * 1.05 + fs + 6.0)
 	var tw := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs + 2).x
 	var sw := font.get_string_size(sub, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	var locked := _statuses[i] == STATUS_LOCKED
 	draw_string_outline(font, c - Vector2(tw * 0.5, 0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs + 2, 5, Color(0.02, 0.05, 0.08, 0.9))
 	draw_string(font, c - Vector2(tw * 0.5, 0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs + 2, UiTheme.MUTED if locked else UiTheme.GOLD)
+	var y := fs + 4.0
 	if size.x >= 700.0:
-		var p := c + Vector2(-sw * 0.5, fs + 4.0)
+		var p := c + Vector2(-sw * 0.5, y)
 		draw_string_outline(font, p, sub, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 4, Color(0.02, 0.05, 0.08, 0.9))
 		draw_string(font, p, sub, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(UiTheme.TEXT, 0.6 if locked else 1.0))
+		y += fs + 4.0
+	# Unlock state as words, so it never relies on the badge or lock icon alone.
+	var body := UiTheme.body_font()
+	var state := _status_word(_statuses[i]).to_upper()
+	var state_color := UiTheme.MUTED
+	match _statuses[i]:
+		STATUS_READY:
+			state_color = UiTheme.GOLD
+		STATUS_CONTINUE:
+			state_color = UiTheme.STAMINA
+		STATUS_CLEARED:
+			state_color = UiTheme.GOOD
+	var stw := body.get_string_size(state, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var sp := c + Vector2(-stw * 0.5, y)
+	draw_string_outline(body, sp, state, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 4, Color(0.02, 0.05, 0.08, 0.9))
+	draw_string(body, sp, state, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, state_color)
 
 
 func _draw_forest_island(c: Vector2) -> void:
@@ -580,6 +629,7 @@ func _draw_compass(c: Vector2, s: float) -> void:
 		var r2 := c + Vector2(cos(a - 0.5 * PI), sin(a - 0.5 * PI)) * s * 0.22
 		draw_colored_polygon(PackedVector2Array([tip, l, r2]), UiTheme.GOLD if k == 0 else Color(PARCHMENT, 0.7))
 	var font := UiTheme.title_font()
+	draw_string_outline(font, c + Vector2(-5.0, -s * 1.5), "U", HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.SIZE_SMALL, 4, Color(0.02, 0.05, 0.08, 0.9))
 	draw_string(font, c + Vector2(-5.0, -s * 1.5), "U", HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.SIZE_SMALL, UiTheme.GOLD)
 
 
