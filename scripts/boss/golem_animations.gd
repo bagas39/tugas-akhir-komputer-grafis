@@ -1,5 +1,5 @@
 extends RefCounted
-## Authored animation library for the Penjaga Gerbang (rock_golem.glb, a skinned T-pose rig that ships with NO clips).
+## Authored animation library shared by both guardians. Stan's mesh is skinned to the original T-pose Rock Golem rig.
 ## Every clip is bone-rotation keyframes built here on the real skeleton, plus Pivot position/rotation tracks for body
 ## drop/lean (the legs are separate root bones, so the torso is lowered by moving the Pivot).
 ##

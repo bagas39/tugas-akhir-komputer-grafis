@@ -40,7 +40,8 @@ Godot Engine menggunakan [lisensi MIT](https://godotengine.org/license/). Binary
 | `shaders/pixelated_water` | godot-4-pixelated-water-shader — taillight-games (shader + noise saja) | MIT | `LICENSE` dalam folder |
 | `shaders/ring_aoe` | Dynamic Ring VFX Shader — priyanshsingh102005 (shader saja) | MIT | `LICENSE` dalam folder |
 | `shaders/fiery_slash` | Fiery Slash Shader — priyanshsingh102005 (shader, mesh, `fire_01.png`) | MIT | `LICENSE` dalam folder |
-| `blendswap/rock_golem` | Rock Golem — Joseph George, [BlendSwap](https://blendswap.com/blend/8148) | CC0 1.0 | `BLENDSWAP_LICENSE.txt` dalam folder |
+| `blendswap/rock_golem` | Rock Golem — Joseph George, [BlendSwap](https://blendswap.com/blend/66605); rig dipertahankan pada Stan, model lama untuk lab | CC0 1.0 | `BLENDSWAP_LICENSE.txt` dalam folder |
+| `shyr/stan-golem` | Stan — The Golem — Shyr, [itch.io](https://shyr.itch.io/stan-the-golem); geometri diadaptasi untuk Penjaga Gerbang dan Penjaga Pasang | CC0 1.0 | Halaman sumber dan `LICENSE.txt` dalam folder |
 | `mixamo/README.md` | Petunjuk pengadaan animasi Adobe Mixamo; FBX tidak disertakan | Adobe Mixamo terms, bukan CC0 | File motion lokal dikecualikan dari Git |
 
 **Perubahan ikon game-icons:** latar hitam SVG dihapus untuk transparansi; ikon ditint dan diskalakan oleh UI. Bentuk ikon dan atribusi pembuat mengikuti sumber. Ikon CC BY 3.0 tetap tunduk pada [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/); ikon Zeromancer yang bertanda CC0 mengikuti CC0.
@@ -49,7 +50,7 @@ Godot Engine menggunakan [lisensi MIT](https://godotengine.org/license/). Binary
 
 ## Konten yang ditulis sendiri oleh project
 
-Berikut dibuat untuk project ini dan tidak menyalin kode, mesh, atau tekstur pihak ketiga. Asset pihak ketiga hanya dimuat apa adanya sebagai model/audio.
+Berikut dibuat untuk project ini. Adaptasi rig dan mesh boss mengikuti lisensi CC0 kedua model yang tercatat di atas.
 
 | Konten | Lokasi | Catatan |
 |---|---|---|
@@ -57,7 +58,7 @@ Berikut dibuat untuk project ini dan tidak menyalin kode, mesh, atau tekstur pih
 | Shader health bar boss (inline) | `scripts/boss/gatekeeper_encounter.gd` (`_build_bar`) | Billboard unshaded sederhana, ditulis lokal. |
 | Telegraf boss, partikel `CPUParticles3D`, segel/penghalang energi, material objektif | `scripts/boss/`, `scripts/objectives/objective_kit.gd` | Poligon/mesh primitif dan partikel buatan sendiri; tidak memakai shader `ring_aoe` atau `fiery_slash`. |
 | Penampilan penjaga kuno (shader batu per-instance, material inti/pauldron/cincin rune, bone attachment) | `scripts/enemies/guard_appearance.gd` | Shader dan material ditulis lokal; menimpa material per instance, tidak mengubah resource KayKit yang diimpor. |
-| Clip animasi golem (wake, roar, walk, sweep, slam, charge, recovery, death) | `scripts/boss/golem_animations.gd` | Keyframe tulang dibuat dalam kode pada rig `rock_golem.glb` (28 bone, tanpa clip bawaan). Bukan retarget dan bukan motion Mixamo. |
+| Clip animasi golem (wake, roar, walk, sweep, slam, charge, recovery, death) | `scripts/boss/golem_animations.gd` | Keyframe buatan project pada rig Rock Golem Joseph George. Geometri Stan dipasangkan ke rig tersebut; tidak memakai klip FBX Stan atau Mixamo. |
 | Clip minum potion pemain | `scripts/player/drink_animation.gd` | Keyframe tulang untuk rig KayKit Rig_Medium; bukan motion Mixamo `Drinking`. |
 | Terrain prosedural, layout, dermaga, tiga objektif, encounter boss, HUD/menu/intro/outro, mixer audio | `scripts/world/`, `scripts/objectives/`, `scenes/objectives/`, `scripts/boss/`, `scenes/boss/`, `scripts/ui/` | Kode dan scene project; teks intro/outro ditulis tim. HUD/menu memakai font Cinzel/Nunito (OFL), frame Kenney (CC0), serta ikon game-icons sesuai atribusi di atas. |
 | Blur latar UI dan transisi | `shaders/ui_backdrop_blur.gdshader`, `scripts/ui/ui_theme.gd` | Shader canvas Compatibility dan pengaturan tween ditulis project; bukan shader pihak ketiga. |
@@ -65,4 +66,4 @@ Berikut dibuat untuk project ini dan tidak menyalin kode, mesh, atau tekstur pih
 
 **Tidak ada dependency runtime pada Mixamo mentah.** Tidak ada script atau scene gameplay yang me-load `assets/third_party/mixamo/*.fbx`; clip minum dan golem dibuat dari kode. Clone baru dapat menjalankan dan mengekspor game tanpa mengunduh FBX Mixamo. Folder `assets/third_party/mixamo/README.md` hanya mencatat motion referensi lokal.
 
-**Status runtime (25 November 2026):** UI memuat Cinzel/Nunito, `game_icons`, Kenney `ui_pack_adventure`, `fantasy_ui_borders` dan `input_prompts`; efek combat memuat subset `particle_pack` yang disebut di tabel. Asset runtime lain mencakup KayKit Adventurers, Character Animations, Forest Nature dan Dungeon; `polypizza/crystal_ipoly3d.glb`; `blendswap/rock_golem`; Kenney `interface_sounds`/`rpg_audio`; serta `audio/*`. Shader pihak ketiga `pixelated_water`, `ring_aoe` dan `fiery_slash` tidak digunakan oleh shader laut/arc/ring buatan project. Daftar kredit pemain ada pada [README](README.md#kredit); status bukti per kebutuhan ada di [Asset Inventory](docs/implementation/ASSET_INVENTORY.md).
+**Asset runtime:** Cinzel/Nunito, `game_icons`, Kenney `ui_pack_adventure`, `fantasy_ui_borders`, `input_prompts` dan subset `particle_pack`. Kampanye memuat KayKit Adventurers, Character Animations, Forest Nature dan Dungeon; `polypizza/crystal_ipoly3d.glb`; `shyr/stan-golem/stan_guardian.glb`; Kenney `interface_sounds`/`rpg_audio`; serta `audio/*`. Shader pihak ketiga `pixelated_water`, `ring_aoe` dan `fiery_slash` tidak digunakan oleh shader laut/arc/ring buatan project. Lihat [kredit pemain](README.md#kredit) dan [Asset Inventory](docs/implementation/ASSET_INVENTORY.md).

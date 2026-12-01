@@ -35,7 +35,7 @@ const Arena := preload("res://scripts/boss/gatekeeper_arena.gd")
 const GolemAnimations := preload("res://scripts/boss/golem_animations.gd")
 const GuardAppearance := preload("res://scripts/enemies/guard_appearance.gd")
 const UI_THEME := preload("res://scripts/ui/ui_theme.gd")
-const GOLEM_SCENE := "res://assets/third_party/blendswap/rock_golem/rock_golem.glb"
+const GOLEM_SCENE := "res://assets/third_party/shyr/stan-golem/stan_guardian.glb"
 
 const KEY_SOCKETS := &"gatekeeper_sockets"
 const KEY_STARTED := &"gatekeeper_started"

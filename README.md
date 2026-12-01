@@ -29,7 +29,9 @@ Di Pulau 2, atur tekanan di **Rumah Pompa** dan tinggi air di **Katup Pasang**. 
 
 Denah kanal dan puzzle Pulau 2 dibuat tetap; mode prosedural menggunakan seed untuk variasi penempatan yang tidak mengubah solusi atau jalur wajib. Pulau 3 belum tersedia.
 
-**Build Windows kampanye (lokal):** `exports/voyage-campaign/the-lost-island.exe`.
+Penjaga Gerbang dan Penjaga Pasang memakai model batu berbasis [Stan — The Golem](https://shyr.itch.io/stan-the-golem) dengan rig dan pola serangan kampanye yang sama. [Perbandingan kandidat](docs/implementation/BOSS_ASSET_RESEARCH.md).
+
+**Build Windows kampanye (lokal):** `exports/guardian-polish/the-lost-island.exe`.
 
 ## Pulau 1 — milestone penutup
 
@@ -306,7 +308,7 @@ Hint kontrol dan prompt `[E]` pada layar dibaca dari input map sehingga mengikut
 
 ### Kredit
 
-KayKit (Kay Lousberg): Adventurers, Character Animations, Forest Nature, Dungeon, Medieval Hexagon · Kenney: Interface Sounds, RPG Audio, UI Pack - Adventure, Fantasy UI Borders, Input Prompts · Rock Golem — Joseph George (BlendSwap) · Crystal — iPoly3D (Poly Pizza) · Audio OpenGameArt: Tinysized SFX, rubberduck RPG SFX, TinyWorlds forest ambience, RandomMind sea sounds, heartade musik eksplorasi, CleytonKauffman musik boss. Semua di atas CC0. Font Cinzel dan Nunito (SIL OFL 1.1). Ikon HUD dari [game-icons.net](https://game-icons.net) oleh Lorc, Delapouite, Skoll dan Sbed ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)) serta Zeromancer (CC0). Shader laut, shader/efek penjaga kuno, clip golem, clip minum, terrain, puzzle, boss, tata letak UI dan teks cerita dibuat oleh tim. Tidak ada FBX Mixamo mentah yang dibutuhkan. Detail lisensi: [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES.md).
+KayKit (Kay Lousberg): Adventurers, Character Animations, Forest Nature, Dungeon, Medieval Hexagon · Kenney: Interface Sounds, RPG Audio, UI Pack - Adventure, Fantasy UI Borders, Input Prompts · [Stan — The Golem](https://shyr.itch.io/stan-the-golem) — Shyr (mesh), Rock Golem — Joseph George (rig) · Crystal — iPoly3D (Poly Pizza) · Audio OpenGameArt: Tinysized SFX, rubberduck RPG SFX, TinyWorlds forest ambience, RandomMind sea sounds, heartade musik eksplorasi, CleytonKauffman musik boss. Semua di atas CC0. Font Cinzel dan Nunito (SIL OFL 1.1). Ikon HUD dari [game-icons.net](https://game-icons.net) oleh Lorc, Delapouite, Skoll dan Sbed ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)) serta Zeromancer (CC0). Shader laut, shader/efek penjaga kuno, clip golem, clip minum, terrain, puzzle, boss, tata letak UI dan teks cerita dibuat oleh tim. Tidak ada FBX Mixamo mentah yang dibutuhkan. Detail lisensi: [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES.md).
 
 ## Struktur
 

@@ -1,0 +1,8 @@
+Stan - The Golem, by Shyr
+Upstream: https://shyr.itch.io/stan-the-golem
+License declared by the author: CC0 1.0 Universal
+https://creativecommons.org/publicdomain/zero/1.0/legalcode
+
+The downloadable Golem2.fbx is the free "STAN The Golem - IK" file. Only the
+adapted GLB is distributed here; the source FBX and its animation takes are not.
+The game uses its own animation keyframes on the compatible guardian rig.
