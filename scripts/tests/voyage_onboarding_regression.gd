@@ -1,13 +1,14 @@
 extends "res://scripts/tests/tidal_campaign_regression.gd"
 ## Fresh campaign exercises the real practice controls. Separate scratch storage from the two-island fixture.
 
-const ONBOARDING_SAVE := "user://voyage_onboarding_regression.json"
 const SHOT_DIR := "res://tmp/voyage-campaign/"
+var _scratch := "user://voyage_onboarding_%d.json" % OS.get_process_id()
+
 
 func _main() -> void:
 	_suite = "onboarding"
 	var old_path := SAVE.save_path
-	SAVE.save_path = ONBOARDING_SAVE
+	SAVE.save_path = _scratch
 	SAVE.clear_save()
 	await _play_tutorial()
 	await shutdown_cleanly()
@@ -139,9 +140,9 @@ func _play_tutorial() -> void:
 	if not check(await _attack(tutorial, guard, guard_health), "defeats the live practice opponent"):
 		return
 	var before := SAVE.read_save()
-	SAVE.save_path = "user://voyage_onboarding_regression.json/missing.json"
+	SAVE.save_path = _scratch + "/missing.json"
 	var reached_boat := await _interact(tutorial, ^"World/BoatStation")
-	SAVE.save_path = ONBOARDING_SAVE
+	SAVE.save_path = _scratch
 	if not check(reached_boat, "can use the boat after the live practice fight"):
 		return
 	check(current_scene == tutorial and SAVE.read_save() == before, "failed tutorial completion keeps the checkpoint and the boat usable")
@@ -160,6 +161,9 @@ func _play_tutorial() -> void:
 	var first := await await_replacement(chart_id)
 	check(first != null and first.island_index == 1 and visible_button(first.presentation, "Mulai Menjelajah") != null, "selecting Pulau 1 starts its intro")
 	check(SAVE.read_save().get("active_island") == 1 and SAVE.read_save().get("at_voyage_map") == false, "landing does not send Continue back to the tutorial")
+	# Let the production fade complete before the fixture frees every root child.
+	if DisplayServer.get_name() != "headless":
+		await create_timer(0.55).timeout
 
 
 func _walk(scene: Node, target: Vector3, tolerance := 0.35) -> bool:
