@@ -1,12 +1,12 @@
 extends RefCounted
 ## Versioned local save for the island. JSON only (never var_to_str / bytes_to_var / objects from disk).
-## Root: {version:int, island_seed:int, procedural:bool, elapsed_seconds:float, session:Dictionary, player:{hp:int, stamina:float, potions:int}}.
+## v2 retains a cleared Pulau 1 session when active_island is 2. v1 saves load as Pulau 1.
 ## session = SessionProgress.export_state(). On disk island_seed is a decimal string (no float precision loss).
 ## Save policy: always the last checkpoint (never mid-swing); the player is placed at session.checkpoint_transform.
 ## Write safety: tmp file -> rename over the save; the previous valid save is never removed before the replacement
 ## succeeded (fallback keeps it as .bak and restores it on failure). Reads fall back to .bak if the main file is invalid.
 
-const VERSION := 1
+const VERSION := 2
 const MAX_BYTES := 1048576
 const MAX_DEPTH := 5
 const MAX_ENTRIES := 512
@@ -273,7 +273,20 @@ static func _validate_root(data: Dictionary) -> Dictionary:
 	for key in ["version", "island_seed", "procedural", "session", "player"]:
 		if not data.has(key):
 			return {}
-	if not _is_num(data["version"]) or int(data["version"]) != VERSION:
+	var version: Variant = data["version"]
+	if not _is_num(version) or (version != 1 and version != VERSION):
+		return {}
+	var active: Variant = data.get("active_island", 1)
+	var first: Variant = data.get("first_island_session", {})
+	if not _is_num(active) or (active != 1 and active != 2) or not first is Dictionary:
+		return {}
+	if version == 1 and active != 1:
+		return {}
+	if active == 2:
+		var cleared := decode_session(first)
+		if cleared.is_empty() or not cleared["puzzle_progress"].get(KEY_ISLAND_COMPLETED, false):
+			return {}
+	elif not first.is_empty():
 		return {}
 	var seed_raw: Variant = data["island_seed"]
 	var seed_value := 0
@@ -292,6 +305,8 @@ static func _validate_root(data: Dictionary) -> Dictionary:
 		return {}
 	return {
 		"version": VERSION,
+		"active_island": int(active),
+		"first_island_session": first,
 		"island_seed": seed_value,
 		"procedural": data["procedural"],
 		"elapsed_seconds": float(elapsed),

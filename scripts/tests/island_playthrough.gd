@@ -401,6 +401,11 @@ func _stage_boss() -> void:
 	if _restart:
 		return
 	await _shot("08-arena-entrance")
+	await _boss_arena()
+
+
+## Everything inside the Gatekeeper arena: sockets, altar, fight with retries. Entered at the south entrance.
+func _boss_arena() -> void:
 	_stage = "boss_sockets"
 	var consoles: Dictionary = boss.get_arena().consoles
 	var sockets := [
@@ -446,6 +451,11 @@ func _stage_boss() -> void:
 	await _shot("11-boss-defeated")
 
 
+## Island-specific ending assertions beyond the completion screen; "" = fine.
+func _check_ending() -> String:
+	return ""
+
+
 func _stage_ending() -> void:
 	_stage = "ending"
 	_allow_death = false
@@ -479,6 +489,9 @@ func _stage_ending() -> void:
 	await _shot("13-ending")
 	if not overlay:
 		await _fail("boss.completed fired but the presentation shows no completion screen")
+	var ending_problem := _check_ending()
+	if ending_problem != "":
+		await _fail(ending_problem)
 	_say("ENDING reached: completion screen shown, tree paused=%s" % get_tree().paused)
 	await _finish(true)
 
@@ -559,7 +572,7 @@ func _boss_defend(act: StringName, kind: StringName) -> void:
 	var tele: Node = boss.get_telegraph()
 	var bpos: Vector3 = boss.get_boss().global_position
 	var ppos: Vector3 = player.global_position
-	var cfg: Dictionary = ENC.ATTACKS[kind] if ENC.ATTACKS.has(kind) else {}
+	var cfg: Dictionary = _attack_cfg(kind)
 	var exact: bool = tele.contains_circle(ppos)
 	var t_hit := _boss_time_to_hit(act, kind, cfg, bpos, ppos)
 	var danger: bool = tele.contains_circle(ppos, PLAYER_RADIUS + 0.7)
@@ -595,6 +608,15 @@ func _boss_defend(act: StringName, kind: StringName) -> void:
 	_drive(chosen, true)
 
 
+## Island 2 overrides these to read the Penjaga Pasang tables; Island 1 behaviour is unchanged.
+func _attack_cfg(kind: StringName) -> Dictionary:
+	return ENC.ATTACKS[kind] if ENC.ATTACKS.has(kind) else {}
+
+
+func _pause_length() -> float:
+	return ENC.PAUSE_PHASE_TWO if boss.phase == 2 else ENC.PAUSE_PHASE_ONE
+
+
 func _boss_time_to_hit(act: StringName, kind: StringName, cfg: Dictionary, bpos: Vector3, ppos: Vector3) -> float:
 	if cfg.is_empty():
 		return 9.9
@@ -626,7 +648,7 @@ func _boss_engage(act: StringName) -> void:
 		_stop()
 		return
 	if player.get_health().current_health <= 50 and player.potion_count > 0 and act == &"recovery" and _b_kind != &"":
-		var pause: float = ENC.PAUSE_PHASE_TWO if boss.phase == 2 else ENC.PAUSE_PHASE_ONE
+		var pause: float = _pause_length()
 		if float(timing["duration"]) - float(timing["elapsed"]) + pause >= 1.8 and d > 3.0:
 			_stop()
 			_pulse(&"potion")

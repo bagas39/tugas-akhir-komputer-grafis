@@ -21,8 +21,8 @@ var _noise_tex: Texture2D
 
 
 ## `rig` = the node that owns WorldEnvironment/KeyLight/Camera3D (the game root).
-func build(rig: Node, terrain: Node3D) -> void:
-	_build_environment(rig)
+func build(rig: Node, terrain: Node3D, tidal := false) -> void:
+	_build_environment(rig, tidal)
 	_build_sun(rig)
 	var camera := rig.get_node_or_null(^"Camera3D") as Camera3D
 	if camera != null:
@@ -30,22 +30,24 @@ func build(rig: Node, terrain: Node3D) -> void:
 	_build_shore(terrain)
 	_detail_terrain(terrain)
 	_sway_foliage(terrain)
-	_build_canopy_clusters(terrain)
+	if not tidal:
+		_build_canopy_clusters(terrain)
 	_stone_decoration(rig, terrain)
 	_build_motes(rig)
 
 
 # ---- Sky / fog / grade -----------------------------------------------------------------------------------------------
-func _build_environment(rig: Node) -> void:
+func _build_environment(rig: Node, tidal: bool) -> void:
 	var holder := rig.get_node_or_null(^"WorldEnvironment") as WorldEnvironment
 	if holder == null:
 		holder = WorldEnvironment.new()
 		holder.name = "WorldEnvironment"
 		rig.add_child(holder)
 	var sky_mat := ShaderMaterial.new()
+	var fog := Color(0.49, 0.68, 0.71) if tidal else FOG_COLOR
 	sky_mat.shader = load(SKY_SHADER) as Shader
-	sky_mat.set_shader_parameter("horizon_color", FOG_COLOR)
-	sky_mat.set_shader_parameter("ground_color", FOG_COLOR)
+	sky_mat.set_shader_parameter("horizon_color", fog)
+	sky_mat.set_shader_parameter("ground_color", fog)
 	var sky := Sky.new()
 	sky.sky_material = sky_mat
 	sky.radiance_size = Sky.RADIANCE_SIZE_64
@@ -66,18 +68,18 @@ func _build_environment(rig: Node) -> void:
 	# The sky shader's horizon uses the same colour, so far terrain/sea and sky share one seam.
 	env.fog_enabled = true
 	env.fog_mode = Environment.FOG_MODE_DEPTH
-	env.fog_light_color = FOG_COLOR
+	env.fog_light_color = fog
 	env.fog_light_energy = 1.0
 	env.fog_density = 1.0
-	env.fog_depth_begin = 35.0
-	env.fog_depth_end = 130.0
+	env.fog_depth_begin = 27.0 if tidal else 35.0
+	env.fog_depth_end = 109.0 if tidal else 130.0
 	env.fog_depth_curve = 1.5
 	env.fog_sky_affect = 0.0
 	env.fog_aerial_perspective = 0.0
 	env.fog_sun_scatter = 0.0
 	env.adjustment_enabled = true
 	env.adjustment_contrast = 1.08
-	env.adjustment_saturation = 1.15
+	env.adjustment_saturation = 1.04 if tidal else 1.15
 	env.glow_enabled = true
 	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SCREEN
 	env.glow_intensity = 0.5

@@ -25,9 +25,17 @@ const SOCKETS := [
 ]
 const DUNGEON := "res://assets/third_party/kaykit/dungeon/%s.gltf"
 const NATURE := "res://assets/third_party/kaykit/forest_nature/%s.gltf"
+## Island 2 display text per artifact id (ids and save data are unchanged).
+const TIDAL_SOCKET_TEXT := {
+	&"forest_artifact": {"name": "Artefak Rumah Pompa", "label": "Rumah Pompa"},
+	&"energy_artifact": {"name": "Artefak Katup Pasang", "label": "Katup Pasang"},
+	&"summit_artifact": {"name": "Artefak Akuaduk", "label": "Akuaduk"},
+}
 const BEAM_SHADER := preload("res://shaders/island/landmark_beam.gdshader")
 
 var consoles: Dictionary = {}
+## Island 2 palette (pale green stone, copper seal). Set by the encounter before build().
+var tidal := false
 var altar: Node3D
 var gate_body: StaticBody3D
 var barrier_body: StaticBody3D
@@ -57,10 +65,20 @@ var _flames: Array[Dictionary] = []  # {pivot: Node3D, light: OmniLight3D, phase
 static var _model_cache: Dictionary = {}
 
 
+func socket_name(data: Dictionary) -> String:
+	return TIDAL_SOCKET_TEXT[data["id"]]["name"] if tidal else data["name"]
+
+
+func socket_label(data: Dictionary) -> String:
+	return TIDAL_SOCKET_TEXT[data["id"]]["label"] if tidal else data["label"]
+
+
 func build(encounter: Node) -> void:
-	_stone = _std(Color(0.55, 0.58, 0.63), 0.95)
-	_dark = _std(Color(0.34, 0.36, 0.4), 0.95)
+	_stone = _std(Color(0.5, 0.68, 0.62) if tidal else Color(0.55, 0.58, 0.63), 0.95)
+	_dark = _std(Color(0.3, 0.45, 0.43) if tidal else Color(0.34, 0.36, 0.4), 0.95)
 	_rune_mat = _glow(Color(0.3, 0.85, 1.0), 0.4)
+	if tidal:
+		_seal_color = Color(0.9, 0.52, 0.25)
 	_seal_mat = _gate_material(_seal_color, Vector2(GATE_HALF * 2, GATE_H), 1.0)
 	_barrier_mat = _gate_material(Color(0.3, 0.85, 1.0), Vector2(ENTRANCE_HALF * 2, 6.0), 0.0)
 	_build_floor()
@@ -321,7 +339,7 @@ func _build_dressing() -> void:
 	for ix in 9:
 		for iz in 8:
 			var tile := "floor_tile_large_rocks" if (ix * 7 + iz * 3) % 6 == 0 else "floor_tile_large"
-			_asset(self, tile, Vector3(-16.0 + ix * 4.0, -0.05, -13.0 + iz * 4.0))
+			_asset(self, tile, Vector3(-16.0 + ix * 4.0, 0.01 if tidal else -0.05, -13.0 + iz * 4.0))
 	for x in [-16.0, -12.0, -8.0, 8.0, 12.0, 16.0]:
 		_asset(self, "wall_cracked" if int(absf(x)) % 8 == 0 else "wall", Vector3(x, 0, -15.8))
 		_asset(self, "wall_broken" if int(absf(x)) % 8 == 0 else "wall", Vector3(x, 0, 15.8), 180.0)
@@ -418,7 +436,7 @@ func _build_socket(data: Dictionary, encounter: Node) -> void:
 	console.name = StringName("Socket_%s" % id)
 	console.role = &"socket"
 	console.artifact_id = id
-	console.display_name = data["name"]
+	console.display_name = socket_name(data)
 	console.focus_height = 1.2
 	console.encounter = encounter
 	console.position = data["pos"]

@@ -22,7 +22,7 @@ const AUDIO_CONFIG := "user://audio_preferences.cfg"
 const SFX_POOL_SIZE := 8
 const ARTIFACTS_NEEDED := 3
 ## Ids owned by scripts/objectives/*.gd (ARTIFACT_ID) and puzzle_progress keys they write.
-const OBJECTIVE_ARTIFACTS := {"Pilar Simbol": &"forest_artifact", "Jalur Energi": &"energy_artifact", "Puncak": &"summit_artifact"}
+const OBJECTIVE_ARTIFACTS := {"Pilar Simbol": &"forest_artifact", "Jalur Energi": &"energy_artifact", "Puncak": &"summit_artifact", "Rumah Pompa": &"forest_artifact", "Katup Pasang": &"energy_artifact", "Akuaduk": &"summit_artifact"}
 const PUZZLE_KEYS: Array[StringName] = [&"symbol_pillars", &"energy_path"]
 const GATEKEEPER_DEFEATED_KEY := &"gatekeeper_defeated"
 const GATE_ANCHOR_LABEL := "Gerbang Pulau"
@@ -58,6 +58,20 @@ const ARTIFACT_ICONS := {&"forest_artifact": &"artifact_forest", &"energy_artifa
 const INTRO_TEXT := "Badai merobek kapalmu di tengah malam. Saat fajar kau terbangun di pasir pulau yang tidak ada di peta mana pun, dikelilingi puing kayu dan layar yang robek.\n\nCatatan awak kapal menyebut sebuah gerbang kuno di sisi lain pulau. Ia hanya terbuka bagi pemegang tiga artefak, dan penjaganya tidak pernah tidur.\n\nTemukan ketiga artefak, bangunkan sang penjaga, lalu pulanglah."
 const OUTRO_TEXT := "Penjaga Gerbang runtuh. Di ujung dermaga, cahaya dari seberang menembus kabut. Pulau pertama telah kau lewati; perjalanan belum berakhir."
 
+const INTRO_TITLE_2 := "RERUNTUHAN PASANG"
+const INTRO_TEXT_2 := "Arus membawa perahumu ke pulau kedua. Air laut surut dan menyingkap reruntuhan rumah pompa, pintu air, serta akuaduk yang menjulur ke tengah pulau.\n\nCatatan lama menyebut sebuah penjaga bernama Penjaga Pasang yang hanya bangun ketika tiga artefak pasang terkumpul: di Rumah Pompa, di Katup Pasang, dan di puncak Akuaduk.\n\nPulihkan aliran air, kumpulkan ketiga artefak, lalu hadapi sang penjaga."
+const OUTRO_TITLE_2 := "PULAU 2 SELESAI"
+const OUTRO_TEXT_2 := "Penjaga Pasang tenggelam kembali ke arus. Air di ujung dermaga surut dan menyingkap jalan pulang. Reruntuhan Pasang telah kau taklukkan."
+const BOSS_NAME_1 := "Penjaga Gerbang"
+const BOSS_NAME_2 := "Penjaga Pasang"
+const ISLAND_2_SOURCES := {&"forest_artifact": "Rumah Pompa", &"energy_artifact": "Katup Pasang", &"summit_artifact": "Akuaduk"}
+## Compass fallbacks for island 2 when its world publishes no targets: [label, game anchor, artifact id, hint].
+const ISLAND_2_GOALS := [
+	["Rumah Pompa", &"symbol", &"forest_artifact", "Atur pintu air dan pompa di Rumah Pompa."],
+	["Katup Pasang", &"energy", &"energy_artifact", "Putar katup pintu air agar arus mengalir."],
+	["Akuaduk", &"summit", &"summit_artifact", "Seberangi Akuaduk menuju artefak di puncak."],
+]
+
 # ---- run options (menu) -----------------------------------------------------------------------------------------
 var run_seed := 12345
 var run_procedural := true
@@ -69,6 +83,15 @@ var _session: Node
 var _interactor: Node
 var _boss: Node
 var _camera: Node
+
+var _island_index := 1
+var _intro_title: Label
+var _intro_body: Label
+var _end_title: Label
+var _end_body: Label
+var _travel_button: Button
+var _new_run_button: Button
+var _travel_pending := false
 
 var _built := false
 var _hud: Control
@@ -311,8 +334,10 @@ func _ready() -> void:
 # ======================================================================================================================
 
 ## Binds game objects. Any argument may be null (the matching feature is skipped). Safe to call once per run.
-func setup(game: Node, player: Node, session: Node, interactor: Node, boss: Node) -> void:
+func setup(game: Node, player: Node, session: Node, interactor: Node, boss: Node, island_index := 1) -> void:
+	_island_index = maxi(island_index, 1)  # before any build step: scene text and map depend on it
 	_ensure_built()
+	_apply_island_text()
 	_game = game
 	_player = player
 	_session = session
@@ -363,12 +388,17 @@ func begin_play(show_intro := true) -> void:
 ## Outro screen with run stats and New Run; pauses the tree and releases the mouse.
 func show_completion(play_fanfare := true) -> void:
 	_ensure_built()
+	_apply_island_text()
 	if _completed and _end_panel.visible:
 		return
 	_completed = true
 	_close_overlays()
 	_fill_stats()
 	_set_block(_end_block, run_seed, run_procedural)
+	_travel_pending = false
+	_travel_button.disabled = false
+	_travel_button.visible = _island_index == 1 and _game != null and _game.has_method(&"travel_to_next_island")
+	_new_run_button.theme_type_variation = &"" if _travel_button.visible else &"PrimaryButton"
 	_end_panel.show()
 	_reveal(_end_panel, 0.7)
 	_enter_overlay()
@@ -381,6 +411,44 @@ func show_completion(play_fanfare := true) -> void:
 func show_completion_save_error() -> void:
 	_completion_unsaved = true
 	_say(_end_block, "Gagal menyimpan tamat. Keluar akan mencoba menyimpan ulang.")
+
+
+## Voyage save failed (called by the parent): re-arms the button on the active completion panel and reports the error.
+func show_travel_error() -> void:
+	_ensure_built()
+	if not _end_panel.visible:
+		show_completion(false)
+	_busy = false
+	_travel_pending = false
+	_travel_button.disabled = false
+	_say(_end_block, "Gagal menyimpan keberangkatan. Pelayaran dibatalkan; coba lagi.")
+	play_event(&"error")
+
+
+func _on_travel_pressed() -> void:
+	if _busy or _quitting or _travel_pending or _game == null or not _game.has_method(&"travel_to_next_island"):
+		return
+	_travel_pending = true
+	_busy = true
+	_travel_button.disabled = true
+	_say(_end_block, "Menyiapkan pelayaran...", true)
+	var result: Variant = _game.travel_to_next_island()
+	if result is bool and not result:
+		show_travel_error()
+
+
+## Island-specific wording; safe to call repeatedly (build always uses island 1 text first).
+func _apply_island_text() -> void:
+	if _intro_title == null:
+		return
+	var two := _island_index >= 2
+	_intro_title.text = INTRO_TITLE_2 if two else "KAPAL KARAM"
+	_intro_body.text = INTRO_TEXT_2 if two else INTRO_TEXT
+	_end_title.text = OUTRO_TITLE_2 if two else "PULAU 1 SELESAI"
+	_end_body.text = OUTRO_TEXT_2 if two else OUTRO_TEXT
+	_new_run_button.text = "Run Baru (Pulau 1)" if two else "Run Baru"
+	if not _boss_active:
+		_boss_name.text = BOSS_NAME_2 if two else BOSS_NAME_1
 
 
 ## Sets the seed/procedural values shown in the menu (the parent calls this with the active run's values).
@@ -1015,11 +1083,12 @@ func _build_intro() -> void:
 	_intro_panel = _overlay_root(false)
 	var col := _framed_column(_intro_panel, 592.0)
 	col.add_theme_constant_override("separation", 16)
-	col.add_child(_title("KAPAL KARAM"))
+	_intro_title = _title("KAPAL KARAM")
+	col.add_child(_intro_title)
 	col.add_child(UiTheme.divider())
-	var text := _label(INTRO_TEXT, UiTheme.SIZE_BODY)
-	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	col.add_child(text)
+	_intro_body = _label(INTRO_TEXT, UiTheme.SIZE_BODY)
+	_intro_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	col.add_child(_intro_body)
 	var controls := _label("", UiTheme.SIZE_SMALL, UiTheme.MUTED)
 	controls.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	controls.name = "Controls"
@@ -1049,11 +1118,12 @@ func _stat_cell(icon_id: StringName, caption: String) -> Control:
 func _build_completion() -> void:
 	_end_panel = _overlay_root(true)
 	var box := _framed_column(_end_panel, 520.0)
-	box.add_child(_title("PULAU 1 SELESAI"))
+	_end_title = _title("PULAU 1 SELESAI")
+	box.add_child(_end_title)
 	box.add_child(UiTheme.divider())
-	var text := _label(OUTRO_TEXT, UiTheme.SIZE_BODY, UiTheme.TEXT, HORIZONTAL_ALIGNMENT_CENTER)
-	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	box.add_child(text)
+	_end_body = _label(OUTRO_TEXT, UiTheme.SIZE_BODY, UiTheme.TEXT, HORIZONTAL_ALIGNMENT_CENTER)
+	_end_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(_end_body)
 	var stats := HBoxContainer.new()
 	stats.add_theme_constant_override("separation", 8)
 	stats.add_child(_stat_cell(&"compass", "Waktu"))
@@ -1063,7 +1133,9 @@ func _build_completion() -> void:
 	box.add_child(stats)
 	_end_block = _seed_block(box)
 	_status_labels.append(_end_block["error"])
-	_button(box, "Run Baru", func() -> void: _emit_new_run(_end_block), &"confirm", true)
+	_travel_button = _button(box, "Berlayar ke Pulau 2", _on_travel_pressed, &"confirm", true)
+	_travel_button.hide()
+	_new_run_button = _button(box, "Run Baru", func() -> void: _emit_new_run(_end_block), &"confirm")
 	_button(box, "Menu Utama", func() -> void: _transition(show_menu), &"back")
 	_button(box, "Keluar", request_quit, &"back")
 
@@ -1412,7 +1484,7 @@ func _build_map() -> void:
 	_map = IslandMap.new()
 	_map.name = "IslandMap"
 	add_child(_map)
-	_map.setup(terrain, _player, _session)
+	_map.setup(terrain, _player, _session, _island_index)
 	_map.hide()
 	_map.close_requested.connect(func() -> void:
 		if _map_open:
@@ -1619,7 +1691,7 @@ func _on_boss_started() -> void:
 	_show_boss_panel()
 	_music_to(MUSIC_BOSS)
 	play_event(&"boss_roar")
-	toast("Penjaga Gerbang terbangun!", 3.0, &"boss")
+	toast("%s terbangun!" % (BOSS_NAME_2 if _island_index >= 2 else BOSS_NAME_1), 3.0, &"boss")
 
 
 func _on_boss_won() -> void:
@@ -1628,7 +1700,7 @@ func _on_boss_won() -> void:
 	_music_to(MUSIC_EXPLORE)
 	play_event(&"boss_defeated")
 	play_event(&"gate_open")
-	toast("Penjaga runtuh. Gerbang terbuka — lewati untuk keluar.", 5.0, &"dock")
+	toast("Penjaga Pasang kalah. Dermaga terbuka — lewati untuk keluar." if _island_index >= 2 else "Penjaga runtuh. Gerbang terbuka — lewati untuk keluar.", 5.0, &"dock")
 
 
 # ======================================================================================================================
@@ -1808,6 +1880,16 @@ func _refresh_targets() -> void:
 		# A module owns its live position/hint, but its authored lab biome cannot override the generated island.
 		var region: String = generated_regions.get(label, String(n3.get_meta(&"region", "")))
 		raw.append({"label": label, "pos": n3.global_position, "region": region, "hint": String(n3.get_meta(&"hint", "")), "node": n3, "id": _artifact_id(label, n3.get_meta(&"artifact_id", &""))})
+	if _island_index >= 2:
+		for goal: Array in ISLAND_2_GOALS:
+			var has_goal := false
+			for t: Dictionary in raw:
+				if t["label"] == goal[0] or t["id"] == goal[2]:
+					has_goal = true
+					break
+			var goal_pos := _game_anchor(goal[1])
+			if not has_goal and goal_pos != Vector3.INF:
+				raw.append({"label": goal[0], "pos": goal_pos, "region": "", "hint": goal[3], "node": null, "id": goal[2]})
 	var artifacts: int = _session.count_kind(&"artifact") if _session != null else 0
 	var gate_phase := artifacts >= ARTIFACTS_NEEDED
 	var won := _boss_won()
@@ -1838,11 +1920,11 @@ func _refresh_targets() -> void:
 	if won:
 		var dock_end := _game_anchor(&"dock_end")
 		if dock_end != Vector3.INF:
-			_targets.append({"label": "Dermaga", "pos": dock_end, "region": "", "hint": "Gerbang terbuka. Menuju dermaga untuk pulang.", "node": null, "id": &""})
+			_targets.append({"label": "Dermaga", "pos": dock_end, "region": "", "hint": "Penjaga Pasang kalah. Menuju dermaga untuk pulang." if _island_index >= 2 else "Gerbang terbuka. Menuju dermaga untuk pulang.", "node": null, "id": &""})
 		return
 	if gate_pos == Vector3.INF:
 		return
-	_targets.append({"label": "Gerbang", "pos": gate_pos, "region": "", "hint": "Tiga artefak terkumpul. Menuju gerbang.", "node": gate_node, "id": &""})
+	_targets.append({"label": _gate_label(), "pos": gate_pos, "region": "", "hint": "Tiga artefak terkumpul. Menuju %s." % (BOSS_NAME_2 if _island_index >= 2 else "gerbang"), "node": gate_node, "id": &""})
 
 
 ## World-space position of a game anchor (seeded layout), or Vector3.INF when the game does not provide it.
@@ -1859,6 +1941,11 @@ func _artifact_id(label: String, explicit: Variant) -> StringName:
 	if String(explicit) != "":
 		return StringName(String(explicit))
 	return OBJECTIVE_ARTIFACTS.get(label, &"")
+
+
+## Compass label of the boss goal once all three artifacts are held.
+func _gate_label() -> String:
+	return BOSS_NAME_2 if _island_index >= 2 else "Gerbang"
 
 
 func _boss_won() -> bool:
@@ -1928,7 +2015,7 @@ func _update_compass(delta: float) -> void:
 	var nearest_d := INF
 	for f: Dictionary in kept:
 		var label: String = f["t"]["label"]
-		var gold: bool = label == "Gerbang" or label == "Dermaga"
+		var gold: bool = label == _gate_label() or label == "Dermaga"
 		markers.append([f["angle"], label, int(f["dist"]), UiTheme.GOLD if gold else UiTheme.TEXT, _marker_icon(label, f["t"]["id"])])
 		if f["dist"] < nearest_d:
 			nearest_d = f["dist"]
@@ -1946,7 +2033,7 @@ func _update_compass(delta: float) -> void:
 func _marker_icon(label: String, id: StringName) -> StringName:
 	if ARTIFACT_ICONS.has(id):
 		return ARTIFACT_ICONS[id]
-	if label == "Gerbang":
+	if label == _gate_label():
 		return &"boss"
 	if label == "Dermaga":
 		return &"dock"
@@ -1957,10 +2044,10 @@ func _objective_parts(nearest: Dictionary, dist: float) -> Array:
 	if _completed:
 		return ["", ""]
 	if _boss_active:
-		return ["Kalahkan Penjaga Gerbang", "Baca telegraph, hindari, lalu serang."]
+		return ["Kalahkan %s" % (BOSS_NAME_2 if _island_index >= 2 else BOSS_NAME_1), "Baca telegraph, hindari, lalu serang."]
 	var artifacts: int = _session.count_kind(&"artifact") if _session != null else 0
 	if nearest.is_empty():
-		return ["Jelajahi pulau", "Selesaikan puzzle dan cari artefak."] if artifacts < ARTIFACTS_NEEDED else ["Artefak lengkap", "Menuju gerbang."]
+		return ["Jelajahi pulau", "Selesaikan puzzle dan cari artefak."] if artifacts < ARTIFACTS_NEEDED else ["Artefak lengkap", "Menuju %s." % (BOSS_NAME_2 if _island_index >= 2 else "gerbang")]
 	var hint: String = nearest["hint"] if nearest["hint"] != "" else "Menuju %s" % nearest["label"]
 	if nearest["region"] != "":
 		hint += " (%s)" % nearest["region"]
@@ -2029,13 +2116,16 @@ func _poll_session() -> void:
 			if _session.is_collected(id) and not _announced.has(id):
 				_announced[id] = true
 				found_icon = ARTIFACT_ICONS[id]
-				match id:
-					&"forest_artifact":
-						found_from = "Pilar Simbol"
-					&"energy_artifact":
-						found_from = "Jalur Energi"
-					&"summit_artifact":
-						found_from = "Puncak"
+				if _island_index >= 2:
+					found_from = ISLAND_2_SOURCES.get(id, "")
+				else:
+					match id:
+						&"forest_artifact":
+							found_from = "Pilar Simbol"
+						&"energy_artifact":
+							found_from = "Jalur Energi"
+						&"summit_artifact":
+							found_from = "Puncak"
 		toast("Artefak %d/%d ditemukan" % [artifacts, ARTIFACTS_NEEDED], 3.5, found_icon, "Ditemukan di " + found_from, true)
 		if artifacts >= ARTIFACTS_NEEDED:
 			toast("Ketiga artefak terkumpul. Gerbang menunggu.", 4.5, &"boss")
@@ -2205,10 +2295,10 @@ func _update_mix(delta: float) -> void:
 	_pause_duck = move_toward(_pause_duck, pause_mix, delta / 0.35)
 	_boss_duck = move_toward(_boss_duck, 1.0 if _boss_active else 0.0, delta / 1.2)
 	_ambience_in = move_toward(_ambience_in, 1.0, delta / 3.0)
-	var ambience_db := (1.0 - _ambience_in) * 40.0 + DUCK_PAUSE_AMBIENCE_DB * _pause_duck + DUCK_BOSS_AMBIENCE_DB * _boss_duck
+	var ambience_db := (1.0 - _ambience_in) * -40.0 + DUCK_PAUSE_AMBIENCE_DB * _pause_duck + DUCK_BOSS_AMBIENCE_DB * _boss_duck
 	_music.volume_db = _music_level + DUCK_PAUSE_MUSIC_DB * _pause_duck
-	_forest.volume_db = maxf(FOREST_DB + ambience_db, SILENT_DB)
-	_sea.volume_db = maxf(SEA_DB + ambience_db, SILENT_DB)
+	_forest.volume_db = maxf(FOREST_DB + ambience_db - (24.0 if _island_index == 2 else 0.0), SILENT_DB)
+	_sea.volume_db = maxf(SEA_DB + ambience_db + (6.0 if _island_index == 2 else 0.0), SILENT_DB)
 
 
 func _seq(prefix: String, first: int, last: int, suffix: String, digits := 2) -> Array:

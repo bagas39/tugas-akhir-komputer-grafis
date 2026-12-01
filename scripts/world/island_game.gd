@@ -1,5 +1,5 @@
 extends Node3D
-## One run owns one island, one session and stable objective IDs. Death never regenerates terrain.
+## One scene owns one island session. Campaign saves retain the cleared first-island session across voyages.
 const TERRAIN = preload("res://scripts/world/island_terrain.gd")
 const SESSION = preload("res://scripts/world/session_progress.gd")
 const INTERACTOR = preload("res://scripts/interaction/interactor.gd")
@@ -14,15 +14,21 @@ const STANDARD = preload("res://scenes/enemies/standard_melee.tscn")
 const HEAVY = preload("res://scenes/enemies/heavy_melee.tscn")
 const RANGED = preload("res://scenes/enemies/ranged_enemy.tscn")
 const QA_RUNNER := "res://scripts/tests/island_playthrough.gd"
+const TIDAL_QA_RUNNER := "res://scripts/tests/tidal_playthrough.gd"
 const SAVE = preload("res://scripts/world/island_save.gd")
 const LANDMARKS = preload("res://scripts/world/island_landmarks.gd")
 const ATMOSPHERE = preload("res://scripts/world/island_atmosphere.gd")
 const UI_THEME = preload("res://scripts/ui/ui_theme.gd")
 const PASSAGE = preload("res://scripts/world/central_passage.gd")
+const TIDAL_WORLD := preload("res://scripts/world/tidal_island.gd")
+const TIDAL_TRIALS := preload("res://scripts/objectives/tidal_trials.gd")
 
 @export var island_seed: int = 42
 @export var procedural: bool = true
 @export var start_in_menu: bool = true
+var island_index := 1
+var _voyage_arrival := false
+var _first_island_session: Dictionary = {}
 var session: Node
 var interactor: Node
 var terrain: Node3D
@@ -44,20 +50,25 @@ func _ready() -> void:
 	get_tree().auto_accept_quit = false
 	var args := OS.get_cmdline_user_args()
 	var qa_playthrough := args.has("--qa-playthrough")
-	_qa_mode = qa_playthrough or args.has("--qa-no-save")
+	var qa_tidal := args.has("--qa-tidal-playthrough")
+	_qa_mode = qa_playthrough or qa_tidal or args.has("--qa-no-save")
 	for argument in args:
 		if argument.begins_with("--seed="):
 			island_seed = argument.trim_prefix("--seed=").to_int()
-	if qa_playthrough:
+	if qa_playthrough or qa_tidal:
 		start_in_menu = false
+	if qa_tidal:
+		island_index = 2
 	if not pending_save.is_empty():
 		island_seed = int(pending_save["island_seed"])
 		procedural = bool(pending_save["procedural"])
+		island_index = int(pending_save.get("active_island", 1))
+		_first_island_session = pending_save.get("first_island_session", {})
 	for path in ["World", "DummyNear", "DummyFar", "HUD"]:
 		var old := get_node_or_null(path)
 		if old != null:
 			old.free()
-	terrain = TERRAIN.new()
+	terrain = TIDAL_WORLD.new() if island_index == 2 else TERRAIN.new()
 	terrain.name = "World"
 	terrain.configure(island_seed, procedural)
 	add_child(terrain)
@@ -65,6 +76,8 @@ func _ready() -> void:
 	session = SESSION.new()
 	session.name = "Session"
 	session.player_path = NodePath("../Player")
+	if island_index == 2:
+		session.death_y = TIDAL_WORLD.FALL_Y
 	add_child(session)
 	if not pending_save.is_empty() and not session.import_state(pending_save["session"]):
 		pending_save.clear()
@@ -73,44 +86,51 @@ func _ready() -> void:
 	interactor.name = "Interactor"
 	interactor.player_path = NodePath("../Player")
 	add_child(interactor)
-	objectives = Node3D.new()
+	objectives = TIDAL_TRIALS.new() if island_index == 2 else Node3D.new()
 	objectives.name = "Objectives"
 	add_child(objectives)
-	_add_objective(SYMBOL, "SymbolPillars", get_world_anchor(&"symbol"))
-	_add_objective(ENERGY, "EnergyPath", get_world_anchor(&"energy"))
-	_add_objective(SUMMIT, "SummitRoute", get_world_anchor(&"summit"))
+	if island_index == 2:
+		objectives.build(player, session, terrain.layout["anchors"])
+	else:
+		_add_objective(SYMBOL, "SymbolPillars", get_world_anchor(&"symbol"))
+		_add_objective(ENERGY, "EnergyPath", get_world_anchor(&"energy"))
+		_add_objective(SUMMIT, "SummitRoute", get_world_anchor(&"summit"))
 	boss = BOSS.instantiate()
 	boss.name = "BossEncounter"
+	boss.tidal_variant = island_index == 2
 	boss.position = get_world_anchor(&"boss")
 	add_child(boss)
 	boss.setup(player, session)
 	_add_checkpoint(&"camp", "CampCheckpoint", terrain.layout["camp"])
 	_add_checkpoint(&"symbol_checkpoint", "SymbolCheckpoint", get_world_anchor(&"symbol_checkpoint"))
 	_add_checkpoint(&"energy_checkpoint", "EnergyCheckpoint", get_world_anchor(&"energy_checkpoint"))
+	if island_index == 2:
+		_add_checkpoint(&"summit_foot", "AqueductCheckpoint", get_world_anchor(&"foothill_checkpoint"))
 	for config: Dictionary in terrain.layout["potions"]:
 		var potion = POTION.instantiate()
 		potion.pickup_id = config["id"]
 		potion.position = config["position"]
 		terrain.add_child(potion)
 	_build_encounters()
-	passage = PASSAGE.new()
-	passage.name = "CentralPassage"
-	add_child(passage)
-	passage.build(terrain, session, island_seed)
-	var landmarks := LANDMARKS.new()
-	landmarks.name = "Landmarks"
-	add_child(landmarks)
-	landmarks.build(terrain)
+	if island_index == 1:
+		passage = PASSAGE.new()
+		passage.name = "CentralPassage"
+		add_child(passage)
+		passage.build(terrain, session, island_seed)
+		var landmarks := LANDMARKS.new()
+		landmarks.name = "Landmarks"
+		add_child(landmarks)
+		landmarks.build(terrain)
 	var atmosphere := ATMOSPHERE.new()
 	atmosphere.name = "Atmosphere"
 	add_child(atmosphere)
-	atmosphere.build(self, terrain)
+	atmosphere.build(self, terrain, island_index == 2)
 	if not pending_save.is_empty():
 		_restore_saved_player()
 	presentation = PRESENTATION.new()
 	presentation.name = "Presentation"
 	add_child(presentation)
-	presentation.setup(self, player, session, interactor, boss)
+	presentation.setup(self, player, session, interactor, boss, island_index)
 	presentation.set_run_options(island_seed, procedural, _saved_elapsed)
 	presentation.new_run_requested.connect(_new_run)
 	boss.encounter_started.connect(func(): save_run())
@@ -123,9 +143,9 @@ func _ready() -> void:
 	elif session.puzzle_progress.get(SAVE.KEY_ISLAND_COMPLETED, false):
 		presentation.show_completion(false)
 	else:
-		presentation.begin_play(false)
-	if qa_playthrough:
-		var runner: Node = (load(QA_RUNNER) as GDScript).new()
+		presentation.begin_play(_voyage_arrival)
+	if (qa_playthrough and island_index == 1) or qa_tidal:
+		var runner: Node = (load(TIDAL_QA_RUNNER if qa_tidal else QA_RUNNER) as GDScript).new()
 		runner.name = "QaPlaythrough"
 		add_child(runner)
 		runner.attach.call_deferred(self, OS.get_cmdline_user_args())
@@ -143,6 +163,21 @@ func _on_island_completed() -> void:
 	presentation.show_completion()
 	if not saved and not _qa_mode:
 		presentation.show_completion_save_error()
+
+## The destination is saved before removing the old scene. A failed write leaves the ending and its retry button intact.
+func travel_to_next_island() -> bool:
+	if island_index != 1 or _replacing or _shutting_down or not session.puzzle_progress.get(SAVE.KEY_ISLAND_COMPLETED, false):
+		return false
+	var next_save := _save_payload()
+	next_save["active_island"] = 2
+	next_save["first_island_session"] = next_save["session"]
+	# Identity is resolved to the actual landing transform by SessionProgress.initialize.
+	next_save["session"] = {"checkpoint_id": "", "checkpoint_transform": SAVE.encode_transform(Transform3D.IDENTITY),
+		"collected": {}, "killed": [], "puzzle_progress": {}}
+	if not _qa_mode and SAVE.write_save(next_save) != OK:
+		return false
+	_queued_replacement(island_seed, procedural, next_save, true)
+	return true
 
 func _add_objective(scene: PackedScene, title: String, location: Vector3) -> void:
 	var module := scene.instantiate() as Node3D
@@ -178,13 +213,15 @@ func _build_encounters() -> void:
 
 
 func _new_run(seed_value: int, use_procedural: bool) -> void:
-	# Deferred replacement avoids freeing a GUI callback or leaving old paused-tree nodes alive.
-	_replace_run.call_deferred(seed_value, use_procedural)
+	_queued_replacement(seed_value, use_procedural)
 
-func _replace_run(seed_value: int, use_procedural: bool, saved: Dictionary = {}) -> void:
+func _queued_replacement(seed_value: int, use_procedural: bool, saved: Dictionary = {}, voyage_arrival := false) -> void:
 	if _replacing or _shutting_down:
 		return
 	_replacing = true
+	_replace_run.call_deferred(seed_value, use_procedural, saved, voyage_arrival)
+
+func _replace_run(seed_value: int, use_procedural: bool, saved: Dictionary, voyage_arrival: bool) -> void:
 	var tree := get_tree()
 	# Stay paused while fading to black (the fade layer runs in PROCESS_MODE_ALWAYS and eats clicks).
 	await UI_THEME.fade_out(tree)
@@ -196,6 +233,7 @@ func _replace_run(seed_value: int, use_procedural: bool, saved: Dictionary = {})
 	next.procedural = use_procedural
 	next.start_in_menu = false
 	next.pending_save = saved
+	next._voyage_arrival = voyage_arrival
 	var root := tree.root
 	root.remove_child(self)
 	root.add_child(next)
@@ -214,7 +252,7 @@ func has_saved_run() -> bool:
 func continue_saved_run() -> void:
 	var saved: Dictionary = SAVE.read_save()
 	if not saved.is_empty():
-		_replace_run.call_deferred(int(saved["island_seed"]), bool(saved["procedural"]), saved)
+		_queued_replacement(int(saved["island_seed"]), bool(saved["procedural"]), saved)
 
 func begin_run() -> void:
 	_run_active = true
@@ -233,21 +271,24 @@ func _process(delta: float) -> void:
 		save_run()
 
 func save_run() -> bool:
-	if not _run_active or _qa_mode or session == null:
+	if not _run_active or _qa_mode or _replacing or session == null:
 		return false
 	# Death is an in-flight transaction. Persist only after checkpoint/boss respawn resolves.
 	if player.is_dead() or session.is_respawn_pending():
 		return false
-	var data := {
-		"version": 1, "island_seed": island_seed, "procedural": procedural,
+	var result: Error = SAVE.write_save(_save_payload())
+	_save_dirty = result != OK
+	return result == OK
+
+func _save_payload() -> Dictionary:
+	return {
+		"version": SAVE.VERSION, "active_island": island_index, "first_island_session": _first_island_session,
+		"island_seed": island_seed, "procedural": procedural,
 		"elapsed_seconds": presentation.get_run_time(),
 		"session": session.export_state(),
 		"player": {"hp": player.get_node("Health").current_health,
 			"stamina": player.stamina, "potions": player.potion_count},
 	}
-	var result: Error = SAVE.write_save(data)
-	_save_dirty = result != OK
-	return result == OK
 
 func _restore_saved_player() -> void:
 	_saved_elapsed = float(pending_save.get("elapsed_seconds", 0.0))

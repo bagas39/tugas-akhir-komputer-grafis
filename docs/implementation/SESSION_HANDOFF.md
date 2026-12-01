@@ -1,13 +1,21 @@
 # Session handoff — 22 November 2026
 
+## Kampanye Pulau 1–2 — Reruntuhan Pasang
+
+- Pelayaran dibuka oleh penyelesaian dermaga Pulau 1, bukan sekadar kematian boss. Save tujuan ditulis sebelum perpindahan; jika gagal, pemain tetap di layar tamat Pulau 1 dan bisa mencoba lagi. Save v1 otomatis dimuat sebagai Pulau 1.
+- Continue memuat pulau aktif. Progres, checkpoint, artefak, dan retry boss ditangani per pulau; HP, stamina, ramuan, dan waktu main dibawa saat pelayaran. Save Pulau 2 menyimpan salinan progres tamat Pulau 1. Run Baru kembali ke Pulau 1.
+- Pulau 2: Rumah Pompa, Katup Pasang, Akuaduk dan shortcut, suplai Gudang Pasang, serta Penjaga Pasang. Jalur utama dibuat tetap; mode prosedural memberi variasi seed tanpa mengubah solusi. Belum ada perjalanan balik atau Pulau 3.
+- QA build Windows seed `42`, dua playthrough headless terpisah dengan input pemain dan tanpa teleport: Pulau 1 tamat dalam 196,0 detik simulasi (0 mati), Pulau 2 tamat dalam 183,3 detik (1 mati sebelum boss). Keduanya mengumpulkan tiga artefak dan menang pada percobaan boss pertama. Pelayaran, kegagalan penulisan, Continue, checkpoint, retry boss, dan tamat Pulau 2 diuji terpisah oleh `tidal_campaign_regression.gd`: 48/0. Regresi save 82/0, pola boss Pulau 1 122/0, dan skenario ending Pulau 1 72/0.
+- Render 1280×720 pada RX 5500M: median area tiba 16,93 ms, p95 20,88 ms, 616 draw call; sedikit di atas target median 16,7 ms. Belum ada pengukuran semua area, uji gamepad fisik, penilaian audio/kesulitan oleh pemain, atau pengujian di komputer anggota lain.
+- EXE lokal `exports/two-islands/the-lost-island.exe` · SHA-256 `c2b5418bf2ecff9fd6023b536a577775ea6ab463aef4f60e1735b0295e6f8372`.
+
 ## Milestone penutup Pulau 1
 
-- Build lokal terbaru: `exports/island-one-polish/the-lost-island.exe` (Godot 4.7.2, Compatibility). Build `exports/island-one/` dan bukti 25 November di bawah adalah rilis sebelumnya.
+- Build lokal milestone Pulau 1: `exports/island-one-polish/the-lost-island.exe` (Godot 4.7.2, Compatibility). Build ini mendahului kampanye dua pulau.
 - Verifikasi build Windows seed `42`, headless dengan aksi input pemain (tanpa teleport): dari spawn sampai layar tamat dalam 195,6 detik simulasi; 3 artefak, shortcut puncak, boss fase 2 dan selesai di attempt pertama, 0 kematian. SHA-256 EXE `d6cb5577a8f29bbfe9f0fd808ae316f994c864b21baa99bde2a7d06ec4a8efb8`.
 - Regresi: layout 0 gagal; puzzle/puncak/boss 1.457/0; checkpoint/save/restart 411/0; codec save 82/0; keluar dari jeda 38/0. Rambu, Titik Pandang, peta dan layar tamat diperiksa dalam render fixture 1280×720. Median frame spawn 16,66 ms (p95 17,51 ms; RX 5500M); bukan pengukuran area lain. Gamepad fisik, mesin lain dan penilaian subjektif tetap manual.
 - Jelajah Titik Pandang dari Pilar Simbol untuk ramuan sekali ambil. Rambu balik dan peta **M** mengikuti layout seed. Shrine di kedua cabang puzzle mengurangi jalan ulang tanpa memberi heal saat diaktifkan; aturan retry Penjaga Gerbang tetap sama.
 - Progress tamat dicatat saat mencapai dermaga, bukan saat boss mati. Save lama tetap bisa dimuat; save baru yang sudah tamat langsung menampilkan hasil saat **Lanjutkan**.
-- Titik mulai Pulau 2: definisikan area kedatangan dan kontrak penyimpanan lintas pulau sebelum menyambungkan dermaga. Saat ini dermaga benar-benar menyelesaikan Pulau 1; tidak ada tombol perjalanan palsu atau scene Pulau 2 kosong.
 
 ## Handoff gameplay — 25 November 2026 (historis)
 

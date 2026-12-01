@@ -15,16 +15,26 @@ Project gim 3D untuk mata kuliah **Komputer Grafis**. Engine aktif adalah **Godo
 
 Untuk membuka dan menjalankan project, anggota cukup menggunakan Godot Standard. Server MCP dan Python hanya dibutuhkan bila menggunakan workflow AI agent.
 
+## Pulau 2 — Reruntuhan Pasang
+
+Setelah Penjaga Gerbang kalah, capai ujung dermaga Pulau 1 dan pilih **Berlayar ke Pulau 2**. Kapal membawa HP, stamina, dan ramuan yang tersisa. **Lanjutkan** kembali ke pulau aktif dan checkpoint terakhir; progres Pulau 1 tetap tersimpan. **Run Baru** mulai dari Pulau 1 lagi.
+
+Di Pulau 2, atur tekanan di **Rumah Pompa** dan tinggi air di **Katup Pasang**. Panjat **Akuaduk** untuk artefak ketiga dan buka jalur turun yang lebih pendek. **Gudang Pasang** menyimpan satu ramuan opsional. Bawa ketiga artefak ke arena **Penjaga Pasang**, lalu capai dermaga utara untuk menamatkan pulau. **M** menampilkan peta pulau aktif.
+
+Denah kanal dan puzzle Pulau 2 dibuat tetap; mode prosedural menggunakan seed untuk variasi penempatan yang tidak mengubah solusi atau jalur wajib. Pulau 3 belum tersedia.
+
+**Build Windows dua pulau (lokal):** `exports/two-islands/the-lost-island.exe`. Hasil QA dan batas pengujian ada di [handoff kampanye](docs/implementation/SESSION_HANDOFF.md#kampanye-pulau-12--reruntuhan-pasang).
+
 ## Pulau 1 — milestone penutup
 
 - **Jelajah:** jalur opsional dari Pilar Simbol menuju Titik Pandang punya satu ramuan yang tidak muncul lagi setelah diambil. Peta **M** menampilkan lokasi dan statusnya. Rambu di simpang mengarah ke puzzle, jalur pulang, dan gerbang.
 - **Checkpoint:** titik simpan baru dekat Pilar Simbol dan Jalur Energi bisa diaktifkan dengan **E** tanpa memulihkan HP atau menambah ramuan. Kematian sebelum boss kembali ke checkpoint aktif; retry boss tetap memakai snapshot altar.
-- **Tamat:** melangkah ke ujung dermaga setelah mengalahkan Penjaga menyimpan kelulusan Pulau 1 dan waktu bermain. **Lanjutkan** pada save tamat membuka kembali layar tamat; **Run Baru** membuat sesi bersih. Pulau 2 dan perpindahan antarpulau belum tersedia.
-- **Build Windows terbaru (lokal, tidak dilacak Git):** `exports/island-one-polish/the-lost-island.exe`. Bukti pengujian rilis lama di bawah bukan bukti build ini.
+- **Tamat:** melangkah ke ujung dermaga setelah mengalahkan Penjaga menyimpan kelulusan Pulau 1 dan waktu bermain. **Lanjutkan** pada save tamat membuka kembali layar tamat; **Berlayar ke Pulau 2** melanjutkan kampanye dari sana.
+- **Build Windows Pulau 1 terdahulu (lokal, tidak dilacak Git):** `exports/island-one-polish/the-lost-island.exe`.
 
 ## Handoff gameplay — 25 November 2026
 
-Bagian ini mendokumentasikan handoff 25 November. Untuk perubahan terbaru, lihat [milestone penutup](#pulau-1--milestone-penutup). Cakupan hanya **Pulau 1**; Pulau 2/3 dan save lintas pulau belum dibuat.
+Bagian ini mendokumentasikan handoff Pulau 1 tanggal 25 November. Untuk kampanye terkini, lihat [Pulau 2](#pulau-2--reruntuhan-pasang).
 
 ### Fitur Pulau 1 yang sudah dikirim (kode ada di repo)
 
@@ -262,7 +272,7 @@ Hint kontrol dan prompt `[E]` pada layar dibaca dari input map sehingga mengikut
 
 **Penempatan sisi dan jalur keluar.** Pada layout prosedural, modul Pilar Simbol dan Jalur Energi bertukar sisi barat–timur secara deterministik per seed (agen mengukur 103 bertukar / 97 normal pada 200 seed, tanpa kegagalan generate); rute, viewpoint dan biome mengikuti sisi sebenarnya. Checkpoint memakai offset authored aktual: puncak +(−4, 18), boss +(−10, 12,5). Menutup jendela Godot (tombol X atau Alt+F4) menjalankan jalur simpan-lalu-keluar yang sama dengan menu; pengujian UI-nya masih menunggu.
 
-**Simpan dan Continue.** Progres disimpan sebagai JSON lokal di `user://island_save.json` (bukan di repo, bukan sinkron antar perangkat). Autosave tiap 5 detik dan pada milestone (mis. artefak, puzzle, checkpoint); **Esc → jeda** menyediakan simpan manual. **Continue** di menu awal memuat dari checkpoint dengan HP/stamina/potion persis seperti tersimpan. Bila disimpan setelah boss dibangunkan, Continue memulihkan snapshot retry boss yang asli (bukan resource saat save). Membuka menu awal tidak menimpa save yang ada; hanya **Run Baru** yang menggantinya, setelah konfirmasi. Cakupan: **hanya Pulau 1**.
+**Simpan dan Continue.** Progres disimpan sebagai JSON lokal di `user://island_save.json` (bukan di repo, bukan sinkron antar perangkat). Autosave tiap 5 detik dan pada milestone; **Esc → jeda** menyediakan simpan manual. **Lanjutkan** memuat pulau aktif dan checkpoint dengan HP/stamina/ramuan sesuai simpanan. Jika save dibuat saat boss belum terkalahkan, yang dipulihkan adalah snapshot retry saat altar pertama dipakai. **Run Baru** meminta konfirmasi sebelum mengganti simpanan.
 
 **Umpan balik dan landmark.** Serangan yang mengenai target memunculkan hitmarker dan SFX hit; tiap biome memiliki landmark dan papan petunjuk (sign) agar arah modul terbaca.
 
@@ -270,7 +280,7 @@ Hint kontrol dan prompt `[E]` pada layar dibaca dari input map sehingga mengikut
 
 **Transisi UI.** Latar transparan menu/jeda memakai blur layar yang naik saat dibuka dan turun saat ditutup; panel, teks dan tombol tetap tajam. Perpindahan layar tetap melalui fade hitam, kini disertai blur masuk/keluar. Blur memakai shader canvas Compatibility; mode headless hanya memakai dimmer warna.
 
-**Cakupan level.** Yang ada hanya **Pulau 1**. Pulau 2 dan 3 **belum dibuat**; tidak ada pemilihan level atau save lintas level.
+**Cakupan level.** Kampanye berjalan dari Pulau 1 ke Pulau 2. Belum ada pemilihan level, perjalanan balik, atau Pulau 3.
 
 **Jika mati:** HP/stamina dipulihkan di checkpoint, ramuan yang sudah dipakai tidak kembali, artefak dan puzzle yang selesai tetap, musuh yang kalah tetap kalah. Selama melawan boss, pulihnya HP/stamina/ramuan sama dengan kondisi saat boss pertama kali dibangunkan, dan boss kembali penuh.
 
@@ -283,7 +293,7 @@ Hint kontrol dan prompt `[E]` pada layar dibaca dari input map sehingga mengikut
 - **Intermiten yang diketahui:** satu kali import pertama pada clone baru crash native di editor (`0xc0000005` saat reimport font); tidak muncul lagi pada 16 import bersih berikutnya. Jika terjadi, ulangi import sekali.
 - Validasi 20 seed baru berupa data layout (DATA_PASS); run penuh per seed belum dilakukan.
 - Regresi state penuh (`--seeds-full`, 36.099 check, 0 gagal) dan regresi tepi tempur (248 check, 0 gagal) lolos pada kode 22 Nov (historis); peringatan sebelumnya berasal dari runner dan sudah diperbaiki.
-- Save lokal (`user://island_save.json`) hanya mencakup Pulau 1 dan belum diuji lintas perangkat; tidak ada save lintas level. Font Cinzel/Nunito dan ikon game-icons dimuat di runtime lewat `scripts/ui/ui_theme.gd`; logo game (`docs/laporan/assets/`) belum dimuat di runtime.
+- Save lokal belum diuji lintas perangkat. Font Cinzel/Nunito dan ikon game-icons dimuat di runtime lewat `scripts/ui/ui_theme.gd`; logo game (`docs/laporan/assets/`) belum dimuat di runtime.
 - Hitmarker/SFX hit, sign dan landmark belum dinilai manusia; tidak ada klaim lulus audio subjektif maupun gamepad/controller fisik.
 - Bukti pengujian parsial untuk kode 25 Nov 2026 ada di [Area bukti](#area-bukti-parsial-dilaporkan-parent-25-nov-2026); playthrough input nyata penuh dan build akhir **belum** selesai. Angka regresi 22 Nov (36.099 / 248 check) historis.
 - Asset: 53 dari 54 kebutuhan berstatus IMPORTED (runtime terintegrasi, Gate B penuh belum ditutup), M27 MISSING (opsional); **belum ada VERIFIED** ([inventaris](docs/implementation/ASSET_INVENTORY.md)).

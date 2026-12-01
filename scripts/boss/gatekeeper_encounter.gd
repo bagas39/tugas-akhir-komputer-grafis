@@ -85,7 +85,42 @@ const COLOR_ACTIVE := Color(1.0, 0.1, 0.05)
 const CORE_CYAN := Color(0.3, 0.85, 1.0)
 const CORE_RED := Color(1.0, 0.32, 0.08)
 
+## Penjaga Pasang (Island 2, opt-in `tidal_variant`): same three attacks and the same lock/hit rules, a different rhythm.
+## Sweep: wider and quicker (an ebb that must be sidestepped early). Slam: a wider surge ring with a longer tell.
+## Charge: a wider, longer, slower tide-wave lane with a longer wind-up; it is also used from close range and
+## answers every slam, so the order reads ebb (sweep) -> surge (slam) -> flood (charge) instead of Island 1's sweep/slam loop.
+const TIDAL_ATTACKS := {
+	&"sweep": {
+		"damage": 22, "windup": 0.95, "lock": 0.6, "active": 0.2, "recovery": 1.0, "hit_at": 0.4,
+		"kind": ZoneKind.SECTOR, "radius": 5.6, "half_arc": 95.0,
+		"windup_clip": GolemAnimations.SWEEP_WINDUP, "strike_clip": GolemAnimations.SWEEP_STRIKE, "recover_clip": GolemAnimations.SWEEP_RECOVER,
+	},
+	&"slam": {
+		"damage": 34, "windup": 1.7, "lock": 0.66, "active": 0.25, "recovery": 2.2, "hit_at": 0.5,
+		"kind": ZoneKind.CIRCLE, "radius": 4.8, "reach": 4.4,
+		"windup_clip": GolemAnimations.SLAM_WINDUP, "strike_clip": GolemAnimations.SLAM_STRIKE, "recover_clip": GolemAnimations.SLAM_RECOVER,
+	},
+	&"charge": {
+		"damage": 28, "windup": 1.35, "lock": 0.72, "active": 0.6, "recovery": 1.7, "hit_at": 0.0,
+		"kind": ZoneKind.LANE, "width": 3.8, "length": 16.0, "speed": 17.0, "front": 2.0,
+		"windup_clip": GolemAnimations.CHARGE_WINDUP, "strike_clip": GolemAnimations.CHARGE_RUN, "recover_clip": GolemAnimations.CHARGE_RECOVER,
+	},
+}
+const TIDAL_PAUSE_PHASE_ONE := 0.8
+const TIDAL_PAUSE_PHASE_TWO := 0.45
+const TIDAL_CHAIN_RESET_PHASE_ONE := 0.36
+const TIDAL_CHAIN_RESET_PHASE_TWO := 0.26
+const TIDAL_COLOR_TRACK := Color(0.55, 1.0, 0.85)
+const TIDAL_COLOR_LOCKED := Color(0.2, 0.9, 0.75)
+const TIDAL_COLOR_ACTIVE := Color(0.95, 0.45, 0.18)
+const TIDAL_CORE_TEAL := Color(0.3, 1.0, 0.82)
+const TIDAL_CORE_COPPER := Color(1.0, 0.55, 0.22)
+const TIDAL_DORMANT := Color(0.12, 0.38, 0.34)
+const TIDAL_STONE := Color(0.5, 0.66, 0.6)
+
 @export var max_health := 420
+## Opt-in Island 2 boss (Penjaga Pasang). Set before add_child; Island 1 leaves it false and is unchanged.
+@export var tidal_variant := false
 
 var mode := Mode.DORMANT
 var act := Act.PAUSE
@@ -157,9 +192,40 @@ var _target_energy := 0.5
 var _core_boost := 0.0
 var _pulse_speed := 2.0
 var _model_rest_y := 0.0
+var _attacks: Dictionary = ATTACKS
+var _c_track := COLOR_TRACK
+var _c_locked := COLOR_LOCKED
+var _c_active := COLOR_ACTIVE
+var _core_cyan := CORE_CYAN
+var _core_red := CORE_RED
+var _dormant_color := Color(0.6, 0.12, 0.1)
+var _stone_albedo := Color(0.36, 0.33, 0.31)
+var _slash_a := Color(1.0, 0.8, 0.35)
+var _slash_b := Color(1.0, 0.95, 0.7)
+var _ring_c := Color(1.0, 0.7, 0.3)
+var _bar_fill_one := Color(0.35, 0.85, 1.0)
+var _bar_fill_two := Color(1.0, 0.45, 0.12)
+var _bar_title := "PENJAGA GERBANG"
 
 
 func _ready() -> void:
+	if tidal_variant:
+		_attacks = TIDAL_ATTACKS
+		_c_track = TIDAL_COLOR_TRACK
+		_c_locked = TIDAL_COLOR_LOCKED
+		_c_active = TIDAL_COLOR_ACTIVE
+		_core_cyan = TIDAL_CORE_TEAL
+		_core_red = TIDAL_CORE_COPPER
+		_dormant_color = TIDAL_DORMANT
+		_core_color = TIDAL_DORMANT
+		_target_color = TIDAL_DORMANT
+		_stone_albedo = TIDAL_STONE
+		_slash_a = Color(0.5, 1.0, 0.85)
+		_slash_b = Color(0.9, 1.0, 0.95)
+		_ring_c = Color(0.95, 0.6, 0.3)
+		_bar_fill_one = Color(0.3, 0.95, 0.8)
+		_bar_fill_two = Color(1.0, 0.55, 0.22)
+		_bar_title = "PENJAGA PASANG"
 	_rng.randomize()
 	_health = get_node("Health")
 	_health.max_health = max_health
@@ -170,6 +236,7 @@ func _ready() -> void:
 	_arena = Arena.new()
 	_arena.name = &"Arena"
 	add_child(_arena)
+	_arena.tidal = tidal_variant
 	_arena.build(self)
 	_arena.dock_entered.connect(_on_dock_entered)
 	_arena.gate_opened.connect(_on_gate_opened)
@@ -279,7 +346,7 @@ func get_retry_point() -> Vector3:
 ## Deterministic driver: the default remains one base-timing strike for existing hit-window consumers.
 ## `with_chain` exercises the same bounded patterns and timing profiles as normal combat.
 func force_attack(kind: StringName, with_chain := false) -> bool:
-	if mode != Mode.FIGHTING or act != Act.PAUSE or not ATTACKS.has(kind):
+	if mode != Mode.FIGHTING or act != Act.PAUSE or not _attacks.has(kind):
 		return false
 	if with_chain:
 		_start_chain(kind)
@@ -292,25 +359,29 @@ func force_attack(kind: StringName, with_chain := false) -> bool:
 	return true
 
 
+func _boss_name() -> String:
+	return "Penjaga Pasang" if tidal_variant else "Penjaga Gerbang"
+
+
 func get_status() -> String:
 	match mode:
 		Mode.DORMANT:
-			return "Gerbang: artefak terpasang %d/3%s" % [_installed.size(), " • siap dibangunkan" if _all_installed() else ""]
+			return "%s: artefak terpasang %d/3%s" % ["Reruntuhan" if tidal_variant else "Gerbang", _installed.size(), " • siap dibangunkan" if _all_installed() else ""]
 		Mode.WAKING:
-			return "Penjaga Gerbang bangkit..."
+			return "%s bangkit..." % _boss_name()
 		Mode.FIGHTING:
-			return "Penjaga Gerbang • HP %d/%d • Fase %d • %s" % [_health.current_health, _health.max_health, phase, _attack_text()]
+			return "%s • HP %d/%d • Fase %d • %s" % [_boss_name(), _health.current_health, _health.max_health, phase, _attack_text()]
 		Mode.PLAYER_DOWN:
-			return "Penjaga Gerbang • Kembali ke titik retry..."
+			return "%s • Kembali ke titik retry..." % _boss_name()
 		Mode.REARMED:
-			return "Penjaga Gerbang siap • percobaan ulang (%d)" % attempt
+			return "%s siap • percobaan ulang (%d)" % [_boss_name(), attempt]
 		_:
-			return "Penjaga Gerbang runtuh • gerbang %s" % ("terbuka" if _gate_finished else "membuka")
+			return "%s runtuh • gerbang %s" % [_boss_name(), "terbuka" if _gate_finished else "membuka"]
 
 
 func get_hud_state() -> Dictionary:
 	return {
-		"name": "Penjaga Gerbang", "hp": _health.current_health, "max_hp": _health.max_health, "phase": phase,
+		"name": _boss_name(), "hp": _health.current_health, "max_hp": _health.max_health, "phase": phase,
 		"state": get_mode_name(), "text": get_status(), "active": is_active(), "attempt": attempt,
 	}
 
@@ -326,7 +397,7 @@ func can_use_console(console: Node, _player_node: Node) -> bool:
 func get_console_prompt(console: Node) -> String:
 	if console.role == &"socket":
 		return "Pasang %s" % console.display_name
-	return "Hadapi Penjaga Gerbang lagi" if mode == Mode.REARMED else "Bangunkan Penjaga Gerbang"
+	return ("Hadapi %s lagi" if mode == Mode.REARMED else "Bangunkan %s") % _boss_name()
 
 
 func use_console(console: Node, _player_node: Node) -> bool:
@@ -361,15 +432,17 @@ func _refresh_consoles() -> void:
 	for data: Dictionary in Arena.SOCKETS:
 		var id: StringName = data["id"]
 		var text := ""
+		var socket_name: String = _arena.socket_name(data)
+		var socket_label: String = _arena.socket_label(data)
 		if mode == Mode.DORMANT:
 			if _installed.has(id):
-				text = "%s terpasang" % data["label"]
+				text = "%s terpasang" % socket_label
 			elif _has_artifact(id):
-				text = "Pasang %s" % data["name"]
+				text = "Pasang %s" % socket_name
 			else:
-				text = "Butuh %s" % data["name"]
+				text = "Butuh %s" % socket_name
 		elif mode == Mode.REARMED or mode == Mode.WON:
-			text = "%s terpasang" % data["label"] if _installed.has(id) else ""
+			text = "%s terpasang" % socket_label if _installed.has(id) else ""
 		_arena.set_socket_text(id, text)
 	match mode:
 		Mode.DORMANT:
@@ -499,7 +572,7 @@ func _tick_pause(delta: float) -> void:
 		_anim.play(GolemAnimations.ROAR, 0.1)
 		_core_boost = 6.0
 		_fire(_fx_dust, _boss.global_position + Vector3(0, 0.2, 0))
-		_ring_fx(_boss.global_position, 9.0, CORE_RED, 0.7)
+		_ring_fx(_boss.global_position, 9.0, _core_red, 0.7)
 		return
 	_pause_left -= delta
 	if dist > 4.6 and _pause_left > 0.0:
@@ -513,7 +586,14 @@ func _tick_pause(delta: float) -> void:
 
 func _choose_attack(dist: float) -> StringName:
 	var weights := {&"sweep": 0.0, &"slam": 0.0, &"charge": 0.0}
-	if dist < 5.0:
+	if tidal_variant:
+		if dist < 5.0:
+			weights = {&"sweep": 55.0, &"slam": 25.0, &"charge": 20.0}
+		elif dist < 7.8:
+			weights = {&"sweep": 20.0, &"slam": 30.0, &"charge": 50.0}
+		else:
+			weights = {&"sweep": 0.0, &"slam": 0.0, &"charge": 100.0}
+	elif dist < 5.0:
 		weights = {&"sweep": 60.0, &"slam": 40.0, &"charge": 0.0}
 	elif dist < 7.8:
 		weights = {&"sweep": 0.0, &"slam": 55.0, &"charge": 45.0}
@@ -540,12 +620,21 @@ func _start_chain(kind: StringName) -> void:
 	_pattern_serial += 1
 	_chain_phase = phase
 	_chain_index = 1
-	_chain_length = 3 if phase == 2 and _pattern_serial % 3 != 0 else 2
+	if tidal_variant:
+		_chain_length = 3 if phase == 2 and _pattern_serial % 2 != 0 else 2
+	else:
+		_chain_length = 3 if phase == 2 and _pattern_serial % 3 != 0 else 2
 	_start_attack(kind)
 
 
 func _followup_attack() -> StringName:
 	var dist := _flat_to_player().length()
+	if tidal_variant:
+		if _attack == &"slam":
+			return &"charge"
+		if dist >= 5.0:
+			return &"charge" if _attack != &"charge" else &"slam"
+		return &"slam" if _attack == &"sweep" else &"sweep"
 	if dist >= 7.8:
 		return &"charge"
 	if dist >= 5.0:
@@ -553,19 +642,31 @@ func _followup_attack() -> StringName:
 	return &"slam" if _attack == &"sweep" else &"sweep"
 
 
+func _pause_length() -> float:
+	if tidal_variant:
+		return TIDAL_PAUSE_PHASE_TWO if phase == 2 else TIDAL_PAUSE_PHASE_ONE
+	return PAUSE_PHASE_TWO if phase == 2 else PAUSE_PHASE_ONE
+
+
+func _chain_reset_length() -> float:
+	if tidal_variant:
+		return TIDAL_CHAIN_RESET_PHASE_TWO if _chain_phase == 2 else TIDAL_CHAIN_RESET_PHASE_ONE
+	return CHAIN_RESET_PHASE_TWO if _chain_phase == 2 else CHAIN_RESET_PHASE_ONE
+
+
 func _start_attack(kind: StringName) -> void:
 	Vfx.hub_for(self)
 	_attack = kind
 	_prev_attack = _last_attack
 	_last_attack = kind
-	var cfg: Dictionary = ATTACKS[kind]
+	var cfg: Dictionary = _attacks[kind]
 	act = Act.WINDUP
 	_act_time = 0.0
-	_delayed = _chain_length > 1 and _chain_phase == 2 and (_pattern_serial + _chain_index) % 3 == 0
+	_delayed = _chain_length > 1 and _chain_phase == 2 and (_pattern_serial + _chain_index) % (2 if tidal_variant else 3) == 0
 	var windup_scale := 1.0
 	if _chain_length > 1:
 		if _chain_phase == 2:
-			windup_scale = 1.16 if _delayed else 0.82
+			windup_scale = (1.25 if tidal_variant else 1.16) if _delayed else 0.82
 		elif _chain_index > 1:
 			windup_scale = 0.86
 	_act_length = float(cfg["windup"]) * windup_scale
@@ -574,7 +675,7 @@ func _start_attack(kind: StringName) -> void:
 	_charge_traveled = 0.0
 	_zone = {}
 	_play_clip(cfg["windup_clip"], _act_length)
-	_telegraph.set_color(COLOR_TRACK, 0.5)
+	_telegraph.set_color(_c_track, 0.5)
 	_core_boost = 1.5
 	_pulse_speed = 5.0
 	_update_zone(cfg)
@@ -583,7 +684,7 @@ func _start_attack(kind: StringName) -> void:
 
 
 func _tick_windup(delta: float) -> void:
-	var cfg: Dictionary = ATTACKS[_attack]
+	var cfg: Dictionary = _attacks[_attack]
 	_act_time += delta
 	var progress := clampf(_act_time / _act_length, 0.0, 1.0)
 	if not _locked:
@@ -591,7 +692,7 @@ func _tick_windup(delta: float) -> void:
 		_update_zone(cfg)
 		if progress >= float(cfg["lock"]):
 			_locked = true
-			_telegraph.set_color(COLOR_LOCKED, 0.62)
+			_telegraph.set_color(_c_locked, 0.62)
 			_core_boost = 3.0
 	_telegraph.set_progress(progress)
 	if _act_time >= _act_length:
@@ -609,13 +710,13 @@ func _begin_active(cfg: Dictionary) -> void:
 		_vfx_charge_start()
 	else:
 		_play_clip(cfg["strike_clip"], _act_length)
-	_telegraph.set_color(COLOR_ACTIVE, 0.85)
+	_telegraph.set_color(_c_active, 0.85)
 	_telegraph.set_progress(1.0)
 	_core_boost = 5.0
 
 
 func _tick_active(delta: float) -> void:
-	var cfg: Dictionary = ATTACKS[_attack]
+	var cfg: Dictionary = _attacks[_attack]
 	_act_time += delta
 	if _attack == &"charge":
 		_tick_charge(cfg, delta)
@@ -657,7 +758,7 @@ func _begin_recovery(cfg: Dictionary) -> void:
 	act = Act.RECOVERY
 	_act_time = 0.0
 	var follows := _chain_index < _chain_length
-	_act_length = (CHAIN_RESET_PHASE_TWO if _chain_phase == 2 else CHAIN_RESET_PHASE_ONE) if follows else float(cfg["recovery"])
+	_act_length = _chain_reset_length() if follows else float(cfg["recovery"])
 	_telegraph.clear()
 	_fx_trail.emitting = false
 	_pulse_speed = 2.0
@@ -680,7 +781,7 @@ func _tick_recovery(delta: float) -> void:
 		_start_attack(next)
 		return
 	act = Act.PAUSE
-	_pause_left = PAUSE_PHASE_TWO if phase == 2 else PAUSE_PHASE_ONE
+	_pause_left = _pause_length()
 	_attack = &""
 	_chain_index = 0
 	_chain_length = 0
@@ -985,29 +1086,29 @@ func _set_hurtbox(enabled: bool) -> void:
 # ---------------------------------------------------------------- visuals
 
 func _apply_mode_glow() -> void:
-	var rune := CORE_CYAN
+	var rune := _core_cyan
 	var rune_energy := 0.4
 	match mode:
 		Mode.DORMANT:
-			_target_color = Color(0.6, 0.12, 0.1)
+			_target_color = _dormant_color
 			_target_energy = 0.5
 			rune_energy = 1.2 if _all_installed() else 0.4 + 0.3 * _installed.size()
 		Mode.WAKING:
-			_target_color = CORE_CYAN
+			_target_color = _core_cyan
 			_target_energy = 3.0
 			rune_energy = 2.0
 		Mode.FIGHTING:
 			if phase == 2:
-				_target_color = CORE_RED
+				_target_color = _core_red
 				_target_energy = 5.5
-				rune = CORE_RED
+				rune = _core_red
 				rune_energy = 1.5
 			else:
-				_target_color = CORE_CYAN
+				_target_color = _core_cyan
 				_target_energy = 2.6
 				rune_energy = 1.6
 		Mode.PLAYER_DOWN, Mode.REARMED:
-			_target_color = CORE_CYAN
+			_target_color = _core_cyan
 			_target_energy = 1.1
 			rune_energy = 1.0
 		Mode.WON:
@@ -1038,8 +1139,11 @@ func _update_bar() -> void:
 	if _bar_mat == null:
 		return
 	_bar_mat.set_shader_parameter(&"ratio", clampf(float(_health.current_health) / float(maxi(_health.max_health, 1)), 0.0, 1.0))
-	_bar_mat.set_shader_parameter(&"fill_color", Color(1.0, 0.45, 0.12) if phase == 2 else Color(0.35, 0.85, 1.0))
-	_bar_label.modulate = Color(1.0, 0.55, 0.3) if phase == 2 else Color(0.85, 0.95, 1.0)
+	_bar_mat.set_shader_parameter(&"fill_color", _bar_fill_two if phase == 2 else _bar_fill_one)
+	if tidal_variant:
+		_bar_label.modulate = Color(1.0, 0.6, 0.35) if phase == 2 else Color(0.8, 1.0, 0.95)
+	else:
+		_bar_label.modulate = Color(1.0, 0.55, 0.3) if phase == 2 else Color(0.85, 0.95, 1.0)
 
 
 func _impact_fx(cfg: Dictionary) -> void:
@@ -1049,11 +1153,11 @@ func _impact_fx(cfg: Dictionary) -> void:
 		var center: Vector3 = _zone["center"]
 		_fire(_fx_dust, center + Vector3(0, 0.2, 0))
 		_fire(_fx_debris, center + Vector3(0, 0.4, 0))
-		_ring_fx(center, float(cfg["radius"]), COLOR_ACTIVE, 0.45)
+		_ring_fx(center, float(cfg["radius"]), _c_active, 0.45)
 	elif kind == ZoneKind.SECTOR:
 		var forward := _boss.global_basis.z
 		_fire(_fx_dust, _boss.global_position + forward * float(cfg["radius"]) * 0.7 + Vector3(0, 0.3, 0))
-		_ring_fx(_boss.global_position, float(cfg["radius"]), COLOR_ACTIVE, 0.3)
+		_ring_fx(_boss.global_position, float(cfg["radius"]), _c_active, 0.3)
 
 
 func _ring_fx(center: Vector3, radius: float, color: Color, duration: float) -> void:
@@ -1165,13 +1269,13 @@ func _build_boss() -> void:
 	else:
 		_anim.add_animation_library(&"", library)
 	_stone_mat = GuardAppearance.make_toon(null, Color.WHITE, 0.0, GuardAppearance.RIM_BOSS, GuardAppearance.make_outline(GuardAppearance.OUTLINE_BOSS, 0.045))
-	_stone_mat.set_shader_parameter(&"albedo_color", Color(0.36, 0.33, 0.31))
+	_stone_mat.set_shader_parameter(&"albedo_color", _stone_albedo)
 	_stone_mat.set_shader_parameter(&"vein_scale", 0.05)
 	_mesh.set_surface_override_material(0, _stone_mat)
 	_eye_mat = StandardMaterial3D.new()
 	_eye_mat.emission_enabled = true
-	_eye_mat.albedo_color = CORE_CYAN
-	_eye_mat.emission = CORE_CYAN
+	_eye_mat.albedo_color = _core_cyan
+	_eye_mat.emission = _core_cyan
 	if _mesh.mesh.get_surface_count() > 1:
 		_mesh.set_surface_override_material(1, _eye_mat)
 	_overlay_mat = StandardMaterial3D.new()
@@ -1242,7 +1346,7 @@ void fragment() {
 	_bar_root.extra_cull_margin = 10.0
 	_boss.add_child(_bar_root)
 	_bar_label = Label3D.new()
-	_bar_label.text = "PENJAGA GERBANG"
+	_bar_label.text = _bar_title
 	_bar_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_bar_label.pixel_size = 0.008
 	_bar_label.font_size = 44
@@ -1260,25 +1364,25 @@ func _vfx_strike(cfg: Dictionary) -> void:
 	if kind == ZoneKind.SECTOR:
 		var origin := _boss.global_position + Vector3(0.0, 1.6, 0.0)
 		Vfx.slash(self, origin, _boss.global_rotation.y, float(cfg["radius"]) * 0.95, float(cfg["half_arc"]) * 2.0,
-			Color(1.0, 0.8, 0.35), 0.4, 0.0, false)
+			_slash_a, 0.4, 0.0, false)
 		Vfx.slash(self, origin - Vector3(0.0, 0.5, 0.0), _boss.global_rotation.y, float(cfg["radius"]) * 0.75,
-			float(cfg["half_arc"]) * 1.8, Color(1.0, 0.95, 0.7), 0.34, 0.0, false)
-		Vfx.ground_impact(self, _boss.global_position + _boss.global_basis.z * float(cfg["radius"]) * 0.6, 2.0, COLOR_ACTIVE)
+			float(cfg["half_arc"]) * 1.8, _slash_b, 0.34, 0.0, false)
+		Vfx.ground_impact(self, _boss.global_position + _boss.global_basis.z * float(cfg["radius"]) * 0.6, 2.0, _c_active)
 		Vfx.shake(self, 0.75, _boss.global_position)
 	elif kind == ZoneKind.CIRCLE:
 		var center: Vector3 = _zone["center"]
 		var radius := float(cfg["radius"])
-		Vfx.ground_impact(self, center, radius, COLOR_ACTIVE)
-		Vfx.ring(self, center + Vector3(0.0, 0.14, 0.0), radius * 1.25, Color(1.0, 0.7, 0.3), 0.6, 0.12)
+		Vfx.ground_impact(self, center, radius, _c_active)
+		Vfx.ring(self, center + Vector3(0.0, 0.14, 0.0), radius * 1.25, _ring_c, 0.6, 0.12)
 		Vfx.burst(self, Vfx.Kind.SMOKE, center + Vector3(0.0, 0.3, 0.0), Vector3.UP, Color(0.6, 0.55, 0.5, 0.7), 1.6)
 		Vfx.shake(self, 0.9, center)
 
 
 func _vfx_charge_start() -> void:
 	var origin := _boss.global_position
-	Vfx.ring(self, origin + Vector3(0.0, 0.12, 0.0), 3.0, COLOR_ACTIVE, 0.4, 0.2)
+	Vfx.ring(self, origin + Vector3(0.0, 0.12, 0.0), 3.0, _c_active, 0.4, 0.2)
 	Vfx.dust_puff(self, origin + Vector3(0.0, 0.2, 0.0), Color(0.78, 0.72, 0.62, 0.8), 2.0)
-	Vfx.slash(self, origin + Vector3(0.0, 1.2, 0.0), _boss.global_rotation.y, 3.2, 120.0, Color(1.0, 0.8, 0.35), 0.35, 0.0, false)
+	Vfx.slash(self, origin + Vector3(0.0, 1.2, 0.0), _boss.global_rotation.y, 3.2, 120.0, _slash_a, 0.35, 0.0, false)
 	Vfx.shake(self, 0.55, origin)
 
 

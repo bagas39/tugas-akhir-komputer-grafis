@@ -46,9 +46,36 @@ const SHORT_NAMES := {
 	&"dock_end": "Dermaga", &"camp": "Kemah",
 	&"viewpoint": "Titik Pandang",
 }
-const FOOTPRINT_KEYS: Array[StringName] = [&"symbol", &"energy", &"summit", &"boss"]
 
-var _terrain: TERRAIN
+## Pulau 2 (Reruntuhan Pasang). Same objective keys and artifact flags; labels and the optional cache flag differ.
+const OBJECTIVES_2 := [
+	[&"symbol", "Rumah Pompa", &"artifact_forest", &"forest_artifact"],
+	[&"energy", "Katup Pasang", &"artifact_energy", &"energy_artifact"],
+	[&"summit", "Akuaduk", &"artifact_summit", &"summit_artifact"],
+	[&"boss", "Penjaga Pasang", &"boss", &"gatekeeper_defeated"],
+	[&"dock_end", "Dermaga", &"dock", &"gatekeeper_defeated"],
+	[&"tidal_cache", "Gudang Pasang", &"potion", &"tidal_cache"],
+]
+const SHORT_NAMES_2 := {
+	&"spawn": "Awal", &"symbol": "Pompa", &"energy": "Katup", &"summit": "Akuaduk", &"boss": "Penjaga",
+	&"dock_end": "Dermaga", &"camp": "Kemah",
+	&"tidal_cache": "Gudang",
+}
+const FOOTPRINT_KEYS: Array[StringName] = [&"symbol", &"energy", &"summit", &"boss"]
+const SAVE_NAMES := {
+	&"camp": "Perkemahan", &"symbol_checkpoint": "Pilar Simbol", &"energy_checkpoint": "Jalur Energi",
+	&"summit_foot": "Kaki Puncak", &"summit_top": "Puncak", &"gatekeeper_gate": "Gerbang",
+}
+const SAVE_NAMES_2 := {
+	&"camp": "Perkemahan", &"symbol_checkpoint": "Rumah Pompa", &"energy_checkpoint": "Katup Pasang",
+	&"summit_foot": "Kaki Akuaduk", &"summit_top": "Akuaduk", &"gatekeeper_gate": "Arena Penjaga",
+}
+
+var _terrain: Node3D
+var _island_index := 1
+var _objectives: Array = OBJECTIVES
+var _short_names: Dictionary = SHORT_NAMES
+var _route_world: Array[PackedVector2Array] = []
 var _player: Node3D
 var _session: SESSION
 var _texture: ImageTexture
@@ -89,8 +116,12 @@ func _init() -> void:
 	theme = UiTheme.theme()
 
 
-func setup(terrain: Node3D, player: Node3D, session: Node) -> void:
-	_terrain = terrain as TERRAIN
+func setup(terrain: Node3D, player: Node3D, session: Node, island_index := 1) -> void:
+	_terrain = terrain
+	_island_index = island_index
+	if island_index >= 2:
+		_objectives = OBJECTIVES_2
+		_short_names = SHORT_NAMES_2
 	_player = player
 	_session = session as SESSION
 	_collect_layout()
@@ -126,13 +157,14 @@ func _process(delta: float) -> void:
 func _collect_layout() -> void:
 	var anchors: Dictionary = _terrain.anchor_positions
 	_landmarks.clear()
-	_landmarks.append({"key": &"spawn", "pos": _xz(anchors[&"spawn"]), "icon": &"compass", "objective": false})
-	for entry in OBJECTIVES:
+	if anchors.has(&"spawn"):
+		_landmarks.append({"key": &"spawn", "pos": _xz(anchors[&"spawn"]), "icon": &"compass", "objective": false})
+	for entry in _objectives:
 		var key: StringName = entry[0]
 		if anchors.has(key):
 			_landmarks.append({"key": key, "pos": _xz(anchors[key]), "icon": entry[2], "objective": true})
 	_extra_checkpoints.clear()
-	for key in [&"symbol_checkpoint", &"energy_checkpoint", &"foothill_checkpoint", &"boss_checkpoint"]:
+	for key in [&"symbol_checkpoint", &"energy_checkpoint", &"foothill_checkpoint", &"boss_checkpoint", &"summit_foot", &"summit_top", &"summit_checkpoint", &"dock_checkpoint"]:
 		if anchors.has(key):
 			_extra_checkpoints.append(_xz(anchors[key]))
 	_camp = _xz(_terrain.get_camp_position())
@@ -141,9 +173,14 @@ func _collect_layout() -> void:
 		_dock_line.append(_xz(anchors[&"dock_start"]))
 		_dock_line.append(_xz(anchors[&"dock_end"]))
 	_guard_areas.clear()
-	for enc: Dictionary in _terrain.layout.get("encounters", []):
+	for enc: Dictionary in _terrain.layout["encounters"]:
 		_guard_areas.append(_xz(enc["position"]))
-
+	_route_world.clear()
+	for route: StringName in _terrain.route_names():
+		var line := PackedVector2Array()
+		for p: Vector3 in _terrain.get_route_points(route):
+			line.append(_xz(p))
+		_route_world.append(line)
 
 static func _xz(v: Vector3) -> Vector2:
 	return Vector2(v.x, v.z)
@@ -156,7 +193,10 @@ func _render_heights() -> ImageTexture:
 	var img := Image.create(n, n, false, Image.FORMAT_RF)
 	for j in n:
 		for i in n:
-			img.set_pixel(i, j, Color(_terrain.height_at(float(i) + 0.5 - half, float(j) + 0.5 - half), 0.0, 0.0))
+			var x := float(i) + 0.5 - half
+			var z := float(j) + 0.5 - half
+			var h: float = _terrain.height_at(x, z)
+			img.set_pixel(i, j, Color(h, 0.0, 0.0))
 	img.convert(Image.FORMAT_RH)
 	return ImageTexture.create_from_image(img)
 
@@ -188,7 +228,7 @@ func _build_ui() -> void:
 	_chip.set_border_width_all(1)
 	_chip.set_corner_radius_all(5)
 	_title = Label.new()
-	_title.text = "PETA PULAU"
+	_title.text = "PETA PULAU" if _island_index < 2 else "PETA PULAU 2 · RERUNTUHAN PASANG"
 	_title.add_theme_font_override(&"font", UiTheme.title_font())
 	_title.add_theme_font_size_override(&"font_size", UiTheme.SIZE_HEADING)
 	_title.add_theme_color_override(&"font_color", UiTheme.GOLD)
@@ -221,7 +261,7 @@ func _build_ui() -> void:
 	_seed_label = _make_label("", UiTheme.SIZE_SMALL, UiTheme.MUTED)
 	box.add_child(_seed_label)
 	box.add_child(UiTheme.divider(12.0))
-	for entry in OBJECTIVES:
+	for entry in _objectives:
 		box.add_child(_make_row(entry[0], entry[1], entry[2]))
 	box.add_child(UiTheme.divider(12.0))
 	box.add_child(_make_row(&"camp", "Perkemahan", &"checkpoint"))
@@ -237,7 +277,10 @@ func _build_ui() -> void:
 	notes.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	notes.custom_minimum_size.x = 120.0
 	box.add_child(notes)
-	_seed_label.text = "Seed: %d (%s)" % [_terrain.requested_seed, "acak" if _terrain.procedural else "tetap"]
+	if _island_index >= 2:
+		_seed_label.text = "Reruntuhan Pasang"
+	else:
+		_seed_label.text = "Seed: %d (%s)" % [_terrain.get(&"requested_seed"), "acak" if _terrain.get(&"procedural") else "tetap"]
 	_pulse = Control.new()
 	_pulse.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_pulse.draw.connect(_draw_player_layer)
@@ -293,10 +336,10 @@ func _relayout() -> void:
 	_terrain_rect.position = _map_rect.position
 	_terrain_rect.size = _map_rect.size
 	_route_lines.clear()
-	for route: StringName in _terrain.route_names():
+	for world_line in _route_world:
 		var line := PackedVector2Array()
-		for p: Vector3 in _terrain.get_route_points(route):
-			line.append(_to_map(Vector2(p.x, p.z)))
+		for p in world_line:
+			line.append(_to_map(p))
 		_route_lines.append(line)
 	_layout_markers()
 	if visible:
@@ -329,7 +372,7 @@ func _refresh() -> void:
 		var cp := _terrain.to_local(_session.checkpoint_transform.origin)
 		_checkpoint_pos = Vector2(cp.x, cp.z)
 
-	for entry in OBJECTIVES:
+	for entry in _objectives:
 		var key: StringName = entry[0]
 		var flag: StringName = entry[3]
 		var finished: bool = defeated if flag == KEY_DEFEATED else collected.has(flag)
@@ -339,7 +382,7 @@ func _refresh() -> void:
 			detail = "Dikalahkan" if finished else "Artefak %d/3" % got
 		elif key == &"dock_end":
 			detail = "Tamat" if progress.get(SAVE.KEY_ISLAND_COMPLETED, false) else ("Terbuka" if finished else "Terkunci")
-		elif key == &"viewpoint":
+		elif key == &"viewpoint" or key == &"tidal_cache":
 			detail = "Ramuan diambil" if finished else "Suplai opsional"
 		else:
 			detail = "Selesai" if finished else "Belum selesai"
@@ -348,14 +391,8 @@ func _refresh() -> void:
 	_set_row(&"camp", false, "Titik pemulihan", _player_pos.distance_to(_camp) if _player_valid else -1.0)
 	var save_detail := "Belum ada"
 	if _checkpoint_valid:
-		match _session.checkpoint_id:
-			&"camp": save_detail = "Perkemahan"
-			&"symbol_checkpoint": save_detail = "Pilar Simbol"
-			&"energy_checkpoint": save_detail = "Jalur Energi"
-			&"summit_foot": save_detail = "Kaki Puncak"
-			&"summit_top": save_detail = "Puncak"
-			&"gatekeeper_gate": save_detail = "Gerbang"
-			_: save_detail = "Titik awal"
+		var names := SAVE_NAMES_2 if _island_index >= 2 else SAVE_NAMES
+		save_detail = names.get(_session.checkpoint_id, "Titik awal")
 	_set_row(&"save", false, save_detail, _player_pos.distance_to(_checkpoint_pos) if _player_valid and _checkpoint_valid else -1.0)
 
 
@@ -398,8 +435,8 @@ func _layout_markers() -> void:
 		return
 	var icon := _icon_size()
 	for lm in _landmarks:
-		_markers.append(_make_marker(lm["key"], lm["pos"], lm["icon"], icon, SHORT_NAMES.get(lm["key"], "")))
-	_markers.append(_make_marker(&"camp", _camp, &"checkpoint", icon, SHORT_NAMES[&"camp"]))
+		_markers.append(_make_marker(lm["key"], lm["pos"], lm["icon"], icon, _short_names.get(lm["key"], "")))
+	_markers.append(_make_marker(&"camp", _camp, &"checkpoint", icon, _short_names[&"camp"]))
 	for pos in _extra_checkpoints:
 		_markers.append(_make_marker(&"extra", pos, &"checkpoint", icon * 0.7, ""))
 	for i in range(1, _markers.size()):
@@ -450,11 +487,12 @@ func _draw() -> void:
 		draw_line(_to_map(Vector2(-125.0, k)), _to_map(Vector2(125.0, k)), GRID, 1.0)
 	_draw_edge_shade()
 
-	for key in FOOTPRINT_KEYS:
-		var rect: Rect2 = _terrain.get_module_footprint(key)
-		var top_left := _to_map(rect.position)
-		var bottom_right := _to_map(rect.end)
-		draw_rect(Rect2(top_left, bottom_right - top_left), Color(UiTheme.GOLD, 0.35), false, 1.5)
+	if _terrain.has_method(&"get_module_footprint"):
+		for key in FOOTPRINT_KEYS:
+			var rect: Rect2 = _terrain.get_module_footprint(key)
+			var top_left := _to_map(rect.position)
+			var bottom_right := _to_map(rect.end)
+			draw_rect(Rect2(top_left, bottom_right - top_left), Color(UiTheme.GOLD, 0.35), false, 1.5)
 	for pos in _guard_areas:
 		var center := _to_map(pos)
 		draw_circle(center, 8.0 * ppm, Color(UiTheme.DANGER, 0.07))
