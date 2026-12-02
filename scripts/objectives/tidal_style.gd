@@ -82,3 +82,13 @@ static func artifact(parent: Node3D, pickup_id: StringName, display_name: String
 static func corner_pillar(parent: Node, pos: Vector3) -> void:
 	Kit.dungeon(parent, "pillar", pos)
 	Kit.cylinder_body(parent, "PillarCollision", pos + Vector3(0, 2.0, 0), 0.6, 4.0)
+
+
+## Emissive and translucent pieces skip shadow cascades; floor tiles are handled by the tile builder.
+static func trim_shadows(root: Node) -> void:
+	var off := GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for node in root.find_children("*", "MeshInstance3D", true, false):
+		var inst := node as MeshInstance3D
+		var mat := inst.material_override as BaseMaterial3D
+		if mat != null and (mat.emission_enabled or mat.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED):
+			inst.cast_shadow = off

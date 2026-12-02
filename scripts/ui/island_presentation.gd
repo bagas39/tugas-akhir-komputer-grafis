@@ -371,6 +371,7 @@ func show_menu() -> void:
 	_menu_panel.show()
 	_reveal(_menu_panel)
 	_enter_overlay()
+	(_menu_start if _menu_continue.disabled else _menu_continue).grab_focus()
 	_music_to(MUSIC_EXPLORE)
 	play_event(&"menu_open")
 
@@ -383,6 +384,7 @@ func begin_play(show_intro := true) -> void:
 		_intro_panel.show()
 		_reveal(_intro_panel)
 		_enter_overlay()
+		UiTheme.focus_first_button(_intro_panel)
 		return
 	_resume()
 
@@ -403,6 +405,7 @@ func show_completion(play_fanfare := true) -> void:
 	_end_panel.show()
 	_reveal(_end_panel, 0.7)
 	_enter_overlay()
+	UiTheme.focus_first_button(_end_panel)
 	_hide_boss_panel(true)
 	_music_to(MUSIC_EXPLORE)
 	if play_fanfare:
@@ -1032,7 +1035,7 @@ func _seed_block(parent: Node) -> Dictionary:
 	dice.custom_minimum_size = Vector2(88.0, 40.0)
 	var check := CheckBox.new()
 	check.text = "Pulau prosedural dari seed"
-	check.focus_mode = Control.FOCUS_NONE
+	check.focus_mode = Control.FOCUS_ALL
 	check.toggled.connect(func(_on: bool) -> void: play_event(&"click"))
 	parent.add_child(check)
 	var error := _label("", UiTheme.SIZE_SMALL, UiTheme.DANGER)
@@ -1163,7 +1166,8 @@ func _volume_row(parent: Node) -> HBoxContainer:
 	slider.custom_minimum_size = Vector2(120.0, 24.0)
 	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	slider.focus_mode = Control.FOCUS_NONE
+	slider.focus_mode = Control.FOCUS_ALL
+	UiTheme.focus_cue(slider)
 	slider.value_changed.connect(_on_volume_changed)
 	slider.drag_ended.connect(func(_changed: bool) -> void: play_event(&"click"))
 	row.add_child(slider)

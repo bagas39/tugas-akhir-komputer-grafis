@@ -1,11 +1,17 @@
 extends Node3D
 ## Ground telegraph of ONE boss attack zone. The polygon given to set_zone() (world XZ) is the same polygon that
 ## contains_circle() tests, so what is drawn is exactly the damage area (the caller already clipped it by world geometry).
-## Visual: faint full-area outline, a fill that grows with the wind-up progress, and a bright rim.
+## Visual: faint full-area outline, a fill that grows with the wind-up progress, and a bright rim. The fill/rim pattern
+## also encodes the state (tracking: drifting stripes + dashed rim; locked: cross-hatch + solid rim; active: solid) so the
+## stages stay distinguishable when the hues are close (Pulau 2 mint vs teal).
 
 enum Fill { RADIAL, LANE }
+enum Warning { TRACKING, LOCKED, ACTIVE }
 
-const GROUND_Y := 0.035
+const ZONE_SHADER := preload("res://shaders/boss/telegraph_zone.gdshader")
+const WARNING_OPACITY := [0.5, 0.62, 0.85]
+## Sits above the tallest arena floor art (Pulau 2 tiles top out at y 0.06) so the warning is never buried.
+const GROUND_Y := 0.09
 const RIM_WIDTH := 0.16
 const PLAYER_RADIUS := 0.35
 
@@ -14,23 +20,22 @@ var polygon := PackedVector2Array()
 var _outline: MeshInstance3D
 var _fill: MeshInstance3D
 var _rim: MeshInstance3D
+var _fill_mat: ShaderMaterial
+var _rim_mat: ShaderMaterial
 var _outline_mat: StandardMaterial3D
-var _fill_mat: StandardMaterial3D
-var _rim_mat: StandardMaterial3D
 var _fill_mode := Fill.RADIAL
-var _color := Color(1.0, 0.7, 0.1)
 var _shown := false
 
 
 func _ready() -> void:
 	add_to_group(&"boss_telegraph")
 	_outline_mat = _material(10)
-	_fill_mat = _material(11)
-	_rim_mat = _material(12)
+	_fill_mat = _zone_material(11, false)
+	_rim_mat = _zone_material(12, true)
 	_outline = _instance(&"Outline", _outline_mat)
 	_fill = _instance(&"Fill", _fill_mat)
 	_rim = _instance(&"Rim", _rim_mat)
-	_apply_color(_color, 0.5)
+	set_warning(Warning.TRACKING, Color(1.0, 0.7, 0.1))
 	clear()
 
 
@@ -72,11 +77,6 @@ func set_progress(progress: float) -> void:
 	_fill.global_transform = Transform3D(basis.orthonormalized() * Basis.from_scale(scale_vec), _outline.global_position)
 
 
-func set_color(color: Color, fill_alpha := 0.5) -> void:
-	_color = color
-	_apply_color(color, fill_alpha)
-
-
 func clear() -> void:
 	_shown = false
 	polygon = PackedVector2Array()
@@ -96,12 +96,21 @@ func contains_circle(position: Vector3, radius := PLAYER_RADIUS) -> bool:
 	return false
 
 
-func _apply_color(color: Color, fill_alpha: float) -> void:
-	if _fill_mat == null:
-		return
+func set_warning(state: Warning, color: Color) -> void:
+	var fill_alpha: float = WARNING_OPACITY[state]
 	_outline_mat.albedo_color = Color(color.r, color.g, color.b, 0.16)
-	_fill_mat.albedo_color = Color(color.r, color.g, color.b, fill_alpha)
-	_rim_mat.albedo_color = Color(minf(color.r + 0.25, 1.0), minf(color.g + 0.25, 1.0), minf(color.b + 0.25, 1.0), 0.95)
+	_fill_mat.set_shader_parameter(&"color", Color(color.r, color.g, color.b, fill_alpha))
+	_fill_mat.set_shader_parameter(&"state", state)
+	_rim_mat.set_shader_parameter(&"color", Color(minf(color.r + 0.25, 1.0), minf(color.g + 0.25, 1.0), minf(color.b + 0.25, 1.0), 0.95))
+	_rim_mat.set_shader_parameter(&"state", state)
+
+
+func _zone_material(priority: int, rim: bool) -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = ZONE_SHADER
+	mat.render_priority = priority
+	mat.set_shader_parameter(&"rim", rim)
+	return mat
 
 
 func _material(priority: int) -> StandardMaterial3D:

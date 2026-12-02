@@ -139,6 +139,7 @@ func pause_game() -> void:
 	_pause_panel.visible = true
 	if opening:
 		UI_THEME.reveal(_pause_panel, _pause_panel.get_node("Frame") as Control)
+		_resume_button.grab_focus()
 	_release_mouse()
 
 

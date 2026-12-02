@@ -1309,7 +1309,7 @@ func _hook_pause_menu() -> void:
 	title.name = "MenuJudul"
 	title.text = "Menu Judul (progres tersimpan)"
 	title.custom_minimum_size = Vector2(260.0, 48.0)
-	title.focus_mode = Control.FOCUS_NONE
+	title.focus_mode = Control.FOCUS_ALL
 	title.pressed.connect(func() -> void: FLOW.open_title(self))
 	UI_THEME.hover_button(title)
 	box.add_child(title)
@@ -1317,7 +1317,7 @@ func _hook_pause_menu() -> void:
 	quit.name = "Keluar"
 	quit.text = "Keluar"
 	quit.custom_minimum_size = Vector2(260.0, 48.0)
-	quit.focus_mode = Control.FOCUS_NONE
+	quit.focus_mode = Control.FOCUS_ALL
 	quit.pressed.connect(func() -> void: FLOW.quit(self))
 	UI_THEME.hover_button(quit)
 	box.add_child(quit)

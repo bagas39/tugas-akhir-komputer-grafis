@@ -194,6 +194,7 @@ func _refresh(animate: bool) -> void:
 	for k in _tablets.size():
 		var ok: bool = states[k]
 		Kit.set_glow(_tablets[k]["lamp_mat"], Style.TEAL if ok else Style.CORAL, 2.4 if ok else 1.2)
+		(_tablets[k]["text"] as Label3D).text = _tablet_text(k, ok)
 
 
 func _say(text: String, color: Color) -> void:
@@ -222,11 +223,12 @@ func _build() -> void:
 	_build_tablets()
 	_build_signs()
 	_refresh(false)
+	Style.trim_shadows(self)
 	_compass = Style.compass(self, "CompassMarker", Vector3(0, 1.0, 0), "Katup Pasang", "Atur level katup sesuai tiga prasasti", ARTIFACT_ID)
 
 
 func _build_ruins() -> void:
-	Kit.tile_floor(self, -10.0, 10.0, -10.0, 10.0, 0.0)
+	Kit.tile_floor(self, -10.0, 10.0, -10.0, 10.0, 0.0, false)
 	for pos in [Vector3(-10, 0, -9.5), Vector3(10, 0, -9.5), Vector3(10, 0, 9.5), Vector3(-10, 0, 9.5)]:
 		Style.corner_pillar(self, pos)
 	Kit.dungeon(self, "rubble_large", Vector3(-8.5, 0, -2.0), 40.0, 0.8)
@@ -294,17 +296,21 @@ func _build_valve(index: int) -> void:
 	_valves.append({"item": item, "slab": slab, "water": water, "wheel": wheel, "label": label})
 
 
+## Tablet text: title with live BENAR/BELUM status, the clue in words, and the same clue as a "<" chain so it reads at a glance.
+func _tablet_text(k: int, holds: bool) -> String:
+	var clue := CLUES[k]
+	return "PRASASTI %d - %s\nKatup %s lebih\nrendah dari %s\n%s < %s" % [k + 1, "BENAR" if holds else "BELUM", NAMES[clue.x], NAMES[clue.y], NAMES[clue.x], NAMES[clue.y]]
+
+
 func _build_tablets() -> void:
-	var texts: Array[String] = []
-	for clue in CLUES:
-		texts.append("PRASASTI %d\nKatup %s lebih\nrendah dari %s" % [texts.size() + 1, NAMES[clue.x], NAMES[clue.y]])
 	var xs: Array[float] = [-6.0, 0.0, 6.0]
 	for k in CLUES.size():
-		var holder := Style.sign_board(self, "Tablet%d" % k, Vector3(xs[k], 0, 0.6), 0.0, Vector2(3.0, 1.5), texts[k], 36, Style.TEXT, 2.8)
+		var holder := Style.sign_board(self, "Tablet%d" % k, Vector3(xs[k], 0, 0.6), 0.0, Vector2(3.7, 1.9), _tablet_text(k, false), 42, Style.TEXT, 3.7)
+		(holder.get_node(^"Text") as Label3D).pixel_size = 0.007
 		var lamp_mat := Kit.material(Style.CORAL, 1.2)
-		Kit.box_mesh(holder, "ClueLamp", Vector3(1.15, 2.8 + 1.5 - 0.2, 0.13), Vector3(0.3, 0.2, 0.06), lamp_mat)
-		_tablets.append({"lamp_mat": lamp_mat})
-	_status_label = Kit.label(self, "Atur level katup sesuai prasasti", Vector3(0, 5.6, 0.6), 38, 0.008, Style.TEXT, true)
+		Kit.box_mesh(holder, "ClueLamp", Vector3(1.68, 3.7 + 1.9 - 0.2, 0.13), Vector3(0.3, 0.2, 0.06), lamp_mat)
+		_tablets.append({"lamp_mat": lamp_mat, "text": holder.get_node(^"Text")})
+	_status_label = Kit.label(self, "Atur level katup sesuai prasasti", Vector3(0, 6.5, 0.6), 38, 0.008, Style.TEXT, true)
 	_status_label.name = "StatusLabel"
 
 

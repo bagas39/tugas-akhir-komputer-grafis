@@ -2,7 +2,7 @@
 
 Audit awal: **17 November 2026**. Acuan: [konsep game](../konsep-game.md) dan [Implementation Tracker](IMPLEMENTATION_TRACKER.md).
 
-Inventaris mencatat kebutuhan logis, bukan jumlah file yang wajib diunduh. Satu paket dapat memenuhi beberapa baris; satu model dapat dipakai ulang melalui scene/material variant. **Tabel kandidat/model/animasi/UI di bawah memuat status audit 17–21 November 2026 (historis)**; status implementasi terkini per 54 kebutuhan ada pada bagian [Pemetaan implementasi](#pemetaan-implementasi-pulau-penuh--22-november-2026-status-terkini). Daftar kandidat tidak membuktikan file tersedia atau bekerja.
+Inventaris mencatat kebutuhan logis, bukan jumlah file yang wajib diunduh. Satu paket dapat memenuhi beberapa baris; satu model dapat dipakai ulang melalui scene/material variant. Tabel kandidat/model/animasi/UI memuat audit 17–21 November sebagai riwayat. Lihat [Pemetaan implementasi](#pemetaan-implementasi-pulau-penuh) untuk status runtime.
 
 ## Status Definitions
 
@@ -78,7 +78,7 @@ Shortlist awal di dua dokumen di atas merupakan **riset historis yang lebih semp
 
 **Ekstraksi dan import 21 November 2026 (P02-01/02):** subset yang dipakai ada di `assets/third_party/` (1.681 file, 74 MB; path di bawah relatif terhadap folder itu). Godot 4.7.2 mengimpor seluruh 1.281 file yang bisa diimpor tanpa error/warning. Uji muat headless: Rock Golem GLB (28 bone), Rogue (23 bone), Rig_Medium/Rig_Large CombatMelee (22/16 clip), pilar Dungeon, dan `Drinking.fbx` (37 bone) berhasil di-instantiate. Rogue, Knight, dan Barbarian memiliki 23 nama bone yang sama dengan library Rig_Medium/Rig_Large; track animasi Godot merujuk nama bone. Koreksi pada audit kecukupan di bawah: rest pose karakter identik dengan Rig_Medium tetapi **tidak** dengan Rig_Large, dan kesamaan nama bukan jaminan kompatibilitas pose. Kecocokan visual belum dilihat.
 
-`IMPORTED` dipakai hanya bila file yang ter-import langsung memenuhi kebutuhan (status audit historis). Status terkini per kebutuhan ada pada [Pemetaan implementasi](#pemetaan-implementasi-pulau-penuh--22-november-2026-status-terkini). Belum ada baris `VERIFIED`.
+`IMPORTED` berarti aset dipasang di runtime. Status per kebutuhan ada pada [Pemetaan implementasi](#pemetaan-implementasi-pulau-penuh).
 
 ### Audit kecukupan asset — 21 November 2026 (ambang visual dilonggarkan)
 
@@ -88,7 +88,7 @@ Shortlist awal di dua dokumen di atas merupakan **riset historis yang lebih semp
 
 **Bukti satu kali (parse statis GLB, tanpa Godot; skrip sementara sudah dihapus):** Rogue, Knight, Barbarian, dan Ranger dibandingkan dengan `Rig_Medium_General` dan `Rig_Medium_CombatMelee`: 23 joint, nama dan parent sama, translasi dan rotasi rest pose identik (23/23), seluruh target channel animasi (15 dan 22 clip) menemukan joint di karakter. Terhadap `Rig_Large_CombatMelee`: nama sama dan seluruh 16 clip menemukan target, tetapi rest translasi hanya 1/23 cocok (selisih hingga ±0,76 pada head/upperarm/hips) dan clip membawa track translation/rotation/scale; pada karakter Free (berproporsi Medium) clip Large berpotensi mendistorsi, sehingga clip Medium dipakai untuk semua karakter KayKit. Koreksi: klaim lama bahwa Barbarian "sama dengan Rig_Large" hanya benar untuk nama bone. Kesamaan nama/rest pose belum menjamin hasil visual; pose tidak dilihat, dan flag loop tetap tidak ada pada import (tidak ada klaim semantik loop). Rock Golem: 28 joint bernama generik `Bone*`, tanpa clip dan tanpa image; tidak ada kecocokan dengan rig KayKit atau Mixamo, jadi N11 tetap kerja retarget/authoring.
 
-## Pemetaan implementasi pulau penuh — 22 November 2026 (status terkini)
+## Pemetaan implementasi pulau penuh
 
 Bagian ini **menggantikan** kolom Status dan klaim "belum ada gameplay/puzzle/boss" pada audit 17–21 November di atas; audit itu dipertahankan sebagai riwayat. Pulau penuh (`scenes/world/island_game.tscn`, root `scripts/world/island_game.gd`, kini main scene project) sudah memuat terrain prosedural berbenih, tiga objektif, boss Penjaga Gerbang, HUD/menu/intro/outro dan audio.
 
@@ -96,7 +96,7 @@ Semua baris di bawah memakai status yang sudah didefinisikan di atas: **IMPORTED
 
 Path relatif terhadap `assets/third_party/` kecuali ditulis lain. Tidak ada baris yang bergantung pada FBX Mixamo mentah.
 
-**Status 25 November 2026:** tabel di bawah tetap **IMPORTED** (0 VERIFIED, 53 IMPORTED, 1 MISSING). Tidak ada baris yang dinaikkan: Gate B/C membutuhkan bukti visual dan runtime pada build baru yang belum diterima. Bukti "dikalahkan bot"/"screenshot" pada kolom kanan berasal dari kode 22 Nov. Tambahan terkirim sejak itu: tema UI (font, ikon, border), peta pulau (M), blur menu/jeda, dan VFX tempur (`scripts/vfx/combat_vfx.gd`) — semuanya perlu pemeriksaan visual sebelum dinaikkan. Lisensi: [THIRD_PARTY_NOTICES](../../THIRD_PARTY_NOTICES.md).
+**Status kampanye Pulau 1–2:** model Stan (CC0) menggantikan mesh Rock Golem dengan rig lama; HUD Cinzel/Nunito, peta lokal dan Peta Pelayaran dipakai di runtime. Bukti kampanye ada di [Acceptance kampanye](ACCEPTANCE_CHECKLIST.md#kampanye-pulau-12). Baris `IMPORTED` belum dianggap sign-off per aset. Lisensi: [THIRD_PARTY_NOTICES](../../THIRD_PARTY_NOTICES.md).
 
 | ID | Status | Pemetaan aktual | Bukti dan batas (semua baris IMPORTED: runtime terintegrasi, Gate B penuh belum ditutup) |
 |---|---|---|---|
@@ -104,7 +104,7 @@ Path relatif terhadap `assets/third_party/` kecuali ditulis lain. Tidak ada bari
 | M02 | IMPORTED | `Rogue.glb` + `props/sword_1handed.gltf` (`scenes/enemies/standard_melee.tscn`); penampilan penjaga kuno lewat `scripts/enemies/guard_appearance.gd`: shader batu per-instance (menjaga kecerahan), topi/jubah lumut, inti dada dan bilah mata teal pada bone attachment; Rogue pemain tidak disentuh | Dikalahkan bot. Parent melihat [depan](evidence/ancient-guards-front.png), [dekat](evidence/ancient-guards-close.png), [belakang](evidence/ancient-guards-back.png) (tiga arketipe + kontrol Rogue manusia); `enemy_lab` 120 frame bersih. Bukan audit visual dalam gerak |
 | M03 | IMPORTED | `Barbarian.glb` + `props/axe_2handed.gltf`, skala 1,25 (`heavy_melee.tscn`); tampilan batu yang sama + pauldron batu | Dikalahkan bot; screenshot guard di atas; clip Rig_Medium |
 | M04 | IMPORTED | `Ranger.glb` + `props/crossbow_1handed.gltf`, proyektil lurus (`ranged_enemy.tscn`, `enemy_projectile.gd`); tampilan batu + cincin rune di punggung; senjata tidak diubah | Dikalahkan bot; screenshot guard di atas; letak crossbow di tangan belum ditinjau dalam gerak |
-| M05 | IMPORTED | `blendswap/rock_golem/rock_golem.glb`, skala 0,45; inti energi dan health bar billboard dibuat di `gatekeeper_encounter.gd` | Dikalahkan oleh input playthrough nyata; screenshot wake/ending dilihat parent; bukan audit gerak penuh |
+| M05 | IMPORTED | `shyr/stan-golem/stan_guardian.glb`, geometri Stan pada rig BlendSwap; inti energi dan health bar `gatekeeper_encounter.gd` | Penjaga Gerbang dan Penjaga Pasang tampil dirender dan dikalahkan melalui playthrough input; lihat [riset aset](BOSS_ASSET_RESEARCH.md) |
 | M06 | IMPORTED | `kaykit/adventurers/props/sword_1handed.gltf` pada pemain | Bot; attachment tangan belum direview manual |
 | M07 | IMPORTED | `sword_1handed.gltf` pada musuh standard | `axe_1handed`/`dagger` tidak dipakai |
 | M08 | IMPORTED | `axe_2handed.gltf` pada heavy | — |
@@ -115,8 +115,8 @@ Path relatif terhadap `assets/third_party/` kecuali ditulis lain. Tidak ada bari
 | M13 | IMPORTED | Hanya semak (`Bush_*`); `Grass_*` dan `polypizza/flower_a_isa_lousberg.glb` tidak dipakai | POLISH; sebagian |
 | M14 | IMPORTED | `kaykit/dungeon/`: `wall_broken`, `rubble_half/large`, `barrier`, `barrier_column`, `floor_wood_large`, `floor_tile_large` | Tangga modular tidak dipakai; rute puncak memakai ramp/ledge sendiri |
 | M15 | IMPORTED | `dungeon/pillar.gltf`, `column.gltf` + objek pilar simbol di `symbol_pillars.gd` | Suite state + bot |
-| M16 | IMPORTED | Empat simbol berbeda bentuk (bola, kotak, piramida segitiga, cincin) dari mesh primitif sendiri dengan stele relief urutan; Kenney Rune Pack **tidak** dipakai | Urutan clue = solusi diuji; keterbacaan menunggu review pemain |
-| M17 | IMPORTED | Tiga panel batu (lurus/siku) dan konektor dari mesh primitif di `energy_path.gd`; Kenney Starter Kit Racing tidak dipakai | 64 kombinasi vs model BFS independen; bot |
+| M16 | IMPORTED | Enam simbol berbentuk berbeda dan lima batu petunjuk hubungan urutan dalam `symbol_pillars.gd`; Kenney Rune Pack tidak dipakai | Hubungan dan solusi diuji; keterbacaan bagi pemain baru tetap manual |
+| M17 | IMPORTED | Empat panel batu (lurus/siku) dan konektor di `energy_path.gd`; Kenney Starter Kit Racing tidak dipakai | 256 orientasi diuji terhadap model aliran independen |
 | M18 | IMPORTED | `polypizza/crystal_ipoly3d.glb` (skala 0,13) sebagai sumber energi; pedestal Dungeon; segel dibuat sendiri | Screenshot final dilihat parent: kristal berskala normal |
 | M19 | IMPORTED | Tiga artefak (`forest_artifact`, `energy_artifact`, `summit_artifact`) memakai `scenes/world/artifact_pickup.tscn` (prisma + plinth + cahaya, mesh sendiri) | Enam urutan pengambilan diuji state |
 | M20 | IMPORTED | Pickup `scenes/world/potion_pickup.tscn` (tanpa model pihak ketiga); prop minum `dungeon/bottle_A_green.gltf` | Bot memakai potion; grip tangan belum direview manual |
@@ -140,10 +140,10 @@ Path relatif terhadap `assets/third_party/` kecuali ditulis lain. Tidak ada bari
 | N10 | IMPORTED | `Rig_Medium_CombatRanged` | — |
 | N11 | IMPORTED | **Clip authored** `scripts/boss/golem_animations.gd`: dormant, wake, roar, walk, sweep, slam, charge, recovery, death pada 28 bone; bukan retarget Mixamo | Boss dikalahkan oleh input playthrough nyata; screenshot wake dan ending dilihat parent (bukan audit gerak penuh) |
 | N12 | IMPORTED | Tween/state transform pada panel, segel, jembatan, gerbang, socket | Suite state + bot |
-| U01 | IMPORTED | HUD HP/stamina/ramuan/artefak/objektif dan kompas di `scripts/ui/island_presentation.gd` memakai tema `scripts/ui/ui_theme.gd`: ikon `game_icons/` (Lorc/Delapouite CC BY 3.0, Zeromancer CC0), `kenney/ui_pack_adventure/` dan `kenney/fantasy_ui_borders/` (CC0). Catatan lama "Kenney UI Pack tidak dipakai" tidak berlaku untuk paket Adventure/Borders ini | Screenshot 22 Nov historis (layout lama); tampilan tema baru belum diperiksa visual di build baru; **bukan VERIFIED** |
+| U01 | IMPORTED | HUD HP/stamina/ramuan/artefak/objektif dan kompas di `scripts/ui/island_presentation.gd`; tema, font, ikon `game_icons/` dan bingkai Kenney melalui `scripts/ui/ui_theme.gd` | Regresi tata letak dan screenshot dua ukuran mendukung bukti runtime, bukan sign-off per aset |
 | U02 | IMPORTED | Prompt `[E]` dan hint kontrol dibaca dari InputMap (teks nama tombol); Kenney input prompts tidak dipakai | Gamepad fisik belum |
 | U03 | IMPORTED | Menu utama, intro, jeda, pengaturan (seed, prosedural, volume, preferensi), layar selesai | Screenshot `presentation-1..6` |
-| U04 | IMPORTED | **(25 Nov)** `fonts/cinzel/Cinzel-Variable.ttf` dan `fonts/nunito/Nunito-Variable.ttf` (SIL OFL) dimuat di `scripts/ui/ui_theme.gd`; Kenney fonts tidak dipakai; logo game belum dimuat di runtime | Runtime ada, tetapi belum ada bukti visual/glyph di build baru; **bukan VERIFIED** |
+| U04 | IMPORTED | `fonts/cinzel/Cinzel-Variable.ttf` dan `fonts/nunito/Nunito-Variable.ttf` (SIL OFL); logo laporan bukan dependensi runtime | Font dirender pada HUD/menu; ketuntasan glyph per layar dan sign-off manual tetap terpisah |
 | U05 | IMPORTED | Teks intro "Kapal Karam" dan outro di `island_presentation.gd`; clue: stele relief, label 3D, kompas | Lore pengguna dipertahankan; review teks oleh pengguna belum |
 | SFX01 | IMPORTED | `kenney/rpg_audio/footstep*`, `audio/tinysized_vehicle/boots-leather-*` | Belum diaudisi |
 | SFX02 | IMPORTED | `tin-whistle-whoosh-*`, `sword-clash-*`, `metal-hammer-hit-*` | Belum diaudisi |

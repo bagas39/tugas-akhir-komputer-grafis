@@ -15,6 +15,7 @@ const HEAVY = preload("res://scenes/enemies/heavy_melee.tscn")
 const RANGED = preload("res://scenes/enemies/ranged_enemy.tscn")
 const QA_RUNNER := "res://scripts/tests/island_playthrough.gd"
 const TIDAL_QA_RUNNER := "res://scripts/tests/tidal_playthrough.gd"
+const CAMPAIGN_QA_RUNNER := "res://scripts/tests/campaign_playthrough.gd"
 const SAVE = preload("res://scripts/world/island_save.gd")
 const CAMPAIGN := preload("res://scripts/world/campaign_flow.gd")
 const LANDMARKS = preload("res://scripts/world/island_landmarks.gd")
@@ -48,14 +49,23 @@ var _saved_elapsed := 0.0
 func _ready() -> void:
 	get_tree().auto_accept_quit = false
 	var args := OS.get_cmdline_user_args()
-	var qa_playthrough := args.has("--qa-playthrough")
-	var qa_tidal := args.has("--qa-tidal-playthrough")
+	var qa_campaign := args.has("--qa-campaign")
+	if qa_campaign and not get_tree().root.has_node(^"QaCampaign"):
+		# Construct first: the runner selects its scratch save before the title reads Continue state.
+		var qa: Node = (load(CAMPAIGN_QA_RUNNER) as GDScript).new()
+		qa.name = &"QaCampaign"
+		get_tree().root.add_child.call_deferred(qa)
+		qa.attach.call_deferred(self, args)
+	var qa_playthrough := not qa_campaign and args.has("--qa-playthrough")
+	var qa_tidal := not qa_campaign and args.has("--qa-tidal-playthrough")
 	_qa_mode = qa_playthrough or qa_tidal or args.has("--qa-no-save")
 	for argument in args:
 		if argument.begins_with("--seed="):
 			island_seed = argument.trim_prefix("--seed=").to_int()
 	if qa_playthrough or qa_tidal:
 		start_in_menu = false
+		if args.has("--qa-baseline"):
+			procedural = false
 	if qa_tidal:
 		island_index = 2
 	if not pending_save.is_empty():
@@ -146,7 +156,7 @@ func _ready() -> void:
 		var runner: Node = (load(TIDAL_QA_RUNNER if qa_tidal else QA_RUNNER) as GDScript).new()
 		runner.name = "QaPlaythrough"
 		add_child(runner)
-		runner.attach.call_deferred(self, OS.get_cmdline_user_args())
+		runner.attach.call_deferred(self, args)
 
 func _add_checkpoint(id: StringName, title: String, location: Vector3) -> void:
 	var shrine = CHECKPOINT.instantiate()

@@ -390,6 +390,25 @@ static func _focus_ring() -> StyleBoxFlat:
 	return ring
 
 
+## Keyboard-focus ring for controls whose theme has no focus style (HSlider): redraws a gold ring while focused.
+static func focus_cue(control: Control) -> void:
+	var ring := _focus_ring()
+	control.draw.connect(func() -> void:
+		if control.has_focus():
+			control.draw_style_box(ring, Rect2(Vector2.ZERO, control.size)))
+	control.focus_entered.connect(control.queue_redraw)
+	control.focus_exited.connect(control.queue_redraw)
+
+
+## Gives keyboard focus to the first enabled, visible button under `root` (menus opened without a pointer).
+static func focus_first_button(root: Node) -> void:
+	for node in root.find_children("*", "Button", true, false):
+		var button := node as Button
+		if button.is_visible_in_tree() and not button.disabled and button.focus_mode == Control.FOCUS_ALL:
+			button.grab_focus()
+			return
+
+
 
 static func _bar_box(path: String, tint: Color) -> StyleBoxTexture:
 	var box := StyleBoxTexture.new()

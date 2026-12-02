@@ -218,25 +218,32 @@ func _build_floor() -> void:
 	var torus := TorusMesh.new()
 	torus.inner_radius = 12.4
 	torus.outer_radius = 13.0
-	torus.rings = 48
+	torus.rings = 6 if tidal else 48
 	torus.ring_segments = 4
 	ring.mesh = torus
-	ring.material_override = _rune_mat
+	ring.material_override = _tidal_ring_mat() if tidal else _rune_mat
 	ring.scale = Vector3(1.0, 0.02, 1.0)
-	ring.position = Vector3(0, 0.02, -1.0)
+	ring.position = Vector3(0, 0.07 if tidal else 0.02, -1.0)
 	add_child(ring)
 	var inner := MeshInstance3D.new()
 	inner.name = &"RuneInner"
 	var t2 := TorusMesh.new()
 	t2.inner_radius = 3.9
 	t2.outer_radius = 4.2
-	t2.rings = 32
+	t2.rings = 6 if tidal else 32
 	t2.ring_segments = 4
 	inner.mesh = t2
-	inner.material_override = _rune_mat
+	inner.material_override = _tidal_ring_mat() if tidal else _rune_mat
 	inner.scale = Vector3(1.0, 0.02, 1.0)
-	inner.position = Vector3(0, 0.02, -5.0)
+	inner.position = Vector3(0, 0.07 if tidal else 0.02, -5.0)
 	add_child(inner)
+
+
+## Pulau 2 floor inlay: dark verdigris, static. The fight's rune colour and the mint/teal warning must not be confused with it.
+func _tidal_ring_mat() -> StandardMaterial3D:
+	var mat := _glow(Color(0.16, 0.42, 0.4), 0.35)
+	mat.albedo_color = Color(0.1, 0.28, 0.27)
+	return mat
 
 
 func _build_walls() -> void:

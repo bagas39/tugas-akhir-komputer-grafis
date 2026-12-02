@@ -835,6 +835,9 @@ func _build_terrain_node() -> void:
 	var mi := MeshInstance3D.new()
 	mi.name = "TerrainMesh"
 	mi.mesh = mesh
+	# The ground is one 80k-triangle mesh; as a caster it was re-drawn in every sun shadow cascade (~320k extra triangles
+	# per frame) while only shading itself. Everything standing on it still casts onto it.
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	body.add_child(mi)
 	var cs := CollisionShape3D.new()
 	cs.name = "TerrainCollision"

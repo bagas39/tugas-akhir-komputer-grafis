@@ -52,7 +52,7 @@ static func open_saved(origin: Node, campaign: Dictionary) -> void:
 
 static func open_title(origin: Node) -> void:
 	if not is_transitioning(origin):
-		_queue_scene(origin, func() -> Node: return (load(ISLAND_SCENE) as PackedScene).instantiate())
+		_queue_scene(origin, func() -> Node: return (load(ISLAND_SCENE) as PackedScene).instantiate(), "Memuat menu utama…")
 
 
 static func open_map(origin: Node, campaign: Dictionary, revealed_island := 0) -> void:
@@ -131,7 +131,7 @@ static func _make_tutorial(campaign: Dictionary) -> Node:
 
 
 static func _open_island(origin: Node, campaign: Dictionary, island: int, show_intro: bool, replay := false) -> void:
-	_queue_scene(origin, _make_island.bind(campaign, island, show_intro, replay))
+	_queue_scene(origin, _make_island.bind(campaign, island, show_intro, replay), "Memuat Pulau %d…" % island)
 
 
 static func _make_island(campaign: Dictionary, island: int, show_intro: bool, replay: bool) -> Node:
@@ -148,18 +148,26 @@ static func _make_island(campaign: Dictionary, island: int, show_intro: bool, re
 	return next
 
 
-static func _queue_scene(origin: Node, make_scene: Callable) -> void:
+static func _queue_scene(origin: Node, make_scene: Callable, loading_text := "") -> void:
 	origin.set_meta(TRANSITION, true)
-	_replace_scene.call_deferred(origin, make_scene)
+	_replace_scene.call_deferred(origin, make_scene, loading_text)
 
 
-static func _replace_scene(origin: Node, make_scene: Callable) -> void:
+static func _replace_scene(origin: Node, make_scene: Callable, loading_text: String) -> void:
 	if not is_instance_valid(origin) or origin.has_meta(QUITTING):
 		return
 	var tree := origin.get_tree()
 	await UI_THEME.fade_out(tree)
 	if not is_instance_valid(origin) or origin.has_meta(QUITTING):
 		return
+	var loading: CanvasLayer
+	if not loading_text.is_empty() and UI_THEME.animated():
+		loading = _show_loading(tree.root, loading_text)
+		# Synchronous world construction blocks the main thread. Paint the cue before starting it.
+		await RenderingServer.frame_post_draw
+		if not is_instance_valid(origin) or origin.has_meta(QUITTING):
+			loading.queue_free()
+			return
 	var next: Node = make_scene.call()
 	var root := tree.root
 	root.remove_child(origin)
@@ -167,7 +175,28 @@ static func _replace_scene(origin: Node, make_scene: Callable) -> void:
 	tree.paused = false
 	root.add_child(next)
 	tree.current_scene = next
+	if loading != null:
+		loading.queue_free()
 	UI_THEME.fade_in(tree, UI_THEME.FADE_IN_TIME, 2)
+
+
+static func _show_loading(root: Window, text: String) -> CanvasLayer:
+	var layer := CanvasLayer.new()
+	layer.name = &"VoyageLoading"
+	layer.layer = UI_THEME.FADE_LAYER + 1
+	var label := Label.new()
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.theme = UI_THEME.theme()
+	label.add_theme_font_override(&"font", UI_THEME.title_font())
+	label.add_theme_font_size_override(&"font_size", UI_THEME.SIZE_HEADING)
+	label.add_theme_color_override(&"font_color", UI_THEME.GOLD)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.text = text
+	layer.add_child(label)
+	root.add_child(layer)
+	label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	return layer
 
 
 static func _empty_session() -> Dictionary:

@@ -31,7 +31,7 @@ Denah kanal dan puzzle Pulau 2 dibuat tetap; mode prosedural menggunakan seed un
 
 Penjaga Gerbang dan Penjaga Pasang memakai model batu berbasis [Stan — The Golem](https://shyr.itch.io/stan-the-golem) dengan rig dan pola serangan kampanye yang sama. [Perbandingan kandidat](docs/implementation/BOSS_ASSET_RESEARCH.md).
 
-**Build Windows kampanye (lokal):** `exports/guardian-polish/the-lost-island.exe`.
+**Build Windows kampanye (lokal):** `exports/two-islands-final/the-lost-island.exe`. Lihat [acceptance Pulau 1–2](docs/implementation/ACCEPTANCE_CHECKLIST.md#kampanye-pulau-12) untuk cakupan uji dan batasnya.
 
 ## Pulau 1 — milestone penutup
 
@@ -132,7 +132,7 @@ Build percobaan lokal lama `exports/enemy-tuning/the-lost-island.exe` bersifat h
 
 ## Asset yang tersedia
 
-Basis KayKit, Kenney, model Rock Golem, UI, audio dan source shader tersimpan di `assets/third_party/`. Sumber/lisensi tersedia di [Third-party notices](THIRD_PARTY_NOTICES.md) dan [Catatan Unduhan](docs/implementation/ASSET_DOWNLOADS.md). Pakai model yang sudah ada; remodel untuk menyamai concept art tidak wajib. Recolor, skala dan attachment ringan diprioritaskan.
+Basis KayKit, Kenney, model Stan untuk penjaga, UI, audio dan source shader tersimpan di `assets/third_party/`. Sumber dan lisensinya ada di [Third-party notices](THIRD_PARTY_NOTICES.md) dan [Catatan Unduhan](docs/implementation/ASSET_DOWNLOADS.md).
 
 Repository ini **public**. Motion FBX Mixamo tidak ikut clone dan **tidak dibutuhkan**: tidak ada scene atau script yang me-load-nya; clip minum dan golem dibuat dari kode. Arsip download, Blender portable, dan cache kerja tetap lokal; Blender tidak diperlukan untuk membuka model GLB yang sudah dikonversi.
 
@@ -303,8 +303,8 @@ Hint kontrol dan prompt `[E]` pada layar dibaca dari input map sehingga mengikut
 - Regresi state penuh (`--seeds-full`, 36.099 check, 0 gagal) dan regresi tepi tempur (248 check, 0 gagal) lolos pada kode 22 Nov (historis); peringatan sebelumnya berasal dari runner dan sudah diperbaiki.
 - Save lokal belum diuji lintas perangkat. Font Cinzel/Nunito dan ikon game-icons dimuat di runtime lewat `scripts/ui/ui_theme.gd`; logo game (`docs/laporan/assets/`) belum dimuat di runtime.
 - Hitmarker/SFX hit, sign dan landmark belum dinilai manusia; tidak ada klaim lulus audio subjektif maupun gamepad/controller fisik.
-- Bukti pengujian parsial untuk kode 25 Nov 2026 ada di [Area bukti](#area-bukti-parsial-dilaporkan-parent-25-nov-2026); playthrough input nyata penuh dan build akhir **belum** selesai. Angka regresi 22 Nov (36.099 / 248 check) historis.
-- Asset: 53 dari 54 kebutuhan berstatus IMPORTED (runtime terintegrasi, Gate B penuh belum ditutup), M27 MISSING (opsional); **belum ada VERIFIED** ([inventaris](docs/implementation/ASSET_INVENTORY.md)).
+- Bukti lintas pulau yang berlaku ada di [Acceptance kampanye Pulau 1–2](docs/implementation/ACCEPTANCE_CHECKLIST.md#kampanye-pulau-12). Angka 22–25 November adalah riwayat, bukan hasil build sekarang.
+- Audit per aset dan sign-off Gate B/C belum menyeluruh. Model kapal karam (M27) opsional; dermaga gameplay tersedia. Lihat [inventaris](docs/implementation/ASSET_INVENTORY.md).
 
 ### Kredit
 

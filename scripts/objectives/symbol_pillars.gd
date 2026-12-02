@@ -335,6 +335,14 @@ func _build_pillar(symbol_id: int) -> void:
 	mesh_node.mesh = _make_symbol_mesh(symbol_id, 1.0)
 	mesh_node.material_override = mat
 	symbol_node.add_child(mesh_node)
+	if symbol_id == 4:
+		# Second, inverted prism turns the flat wedge into a six-point star that reads as "Bintang" from any side.
+		var star_back := MeshInstance3D.new()
+		star_back.name = "SymbolStarBack"
+		star_back.mesh = mesh_node.mesh
+		star_back.material_override = mat
+		star_back.rotation.z = PI
+		symbol_node.add_child(star_back)
 	var light := OmniLight3D.new()
 	light.name = "Glow"
 	light.position = Vector3(0, 2.75, 0)
@@ -376,6 +384,7 @@ func _build_stele() -> void:
 		var clue_stone_mat := Kit.material(Color(0.42, 0.45, 0.4))
 		Kit.box_body(clue, "Stone", Vector3(0, 0.8, 0), Vector3(2.3, 1.6, 0.5), clue_stone_mat)
 		Kit.label(clue, "UKIRAN %d" % (i + 1), Vector3(0, 1.25, 0.27), 24, 0.005, Color(1.0, 0.9, 0.55))
+		Kit.label(clue, "%s sebelum %s" % [SYMBOL_NAMES[link.x], SYMBOL_NAMES[link.y]], Vector3(0, 0.78, 0.27), 20, 0.005, SYMBOL_COLORS[link.x].lerp(Color.WHITE, 0.55))
 		var clue_interactable := Kit.interactable(clue, "ReadClue%d" % i, Vector3(0, 0, 0.9), "Baca ukiran %d: %s" % [i + 1, text], 1.0)
 		clue_interactable.interact_callable = func(_p: Node) -> bool:
 			_say(text, Color(1.0, 0.9, 0.55))

@@ -431,7 +431,9 @@ func _build_audio() -> void:
 		add_child(player)
 		_voices.append(player)
 		# A finished voice keeps its playback object alive; drop it so no stream is held at shutdown.
-		player.finished.connect(func() -> void: player.stream = null)
+		player.finished.connect(func() -> void:
+			if not player.playing:
+				player.stream = null)
 	for id in SOUNDS:
 		var layers: Array = []
 		for layer: Dictionary in SOUNDS[id]:
@@ -443,12 +445,24 @@ func _build_audio() -> void:
 
 func _sound(id: StringName) -> void:
 	for layer: Dictionary in _sound_layers.get(id, []):
-		var voice := _voices[_voice_next]
-		_voice_next = (_voice_next + 1) % SOUND_VOICES
+		var voice := _free_voice()
 		voice.stream = layer["stream"]
 		voice.volume_db = layer["db"]
 		voice.pitch_scale = layer["pitch"] * randf_range(0.96, 1.04)
 		voice.play()
+
+
+## Idle voice first so a still-sounding layer is never chopped mid-waveform (audible click); when all are busy the
+## oldest-assigned voice is stolen round-robin.
+func _free_voice() -> AudioStreamPlayer:
+	for offset in SOUND_VOICES:
+		var index := (_voice_next + offset) % SOUND_VOICES
+		if not _voices[index].playing:
+			_voice_next = (index + 1) % SOUND_VOICES
+			return _voices[index]
+	var stolen := _voices[_voice_next]
+	_voice_next = (_voice_next + 1) % SOUND_VOICES
+	return stolen
 
 
 func _advance(item: Timed, delta: float, is_slash: bool) -> void:

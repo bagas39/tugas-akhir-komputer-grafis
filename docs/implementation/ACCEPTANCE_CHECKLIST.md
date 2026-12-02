@@ -8,6 +8,19 @@ Centang skenario hanya setelah semua pemeriksaan di baris tersebut lolos. Catat 
 
 Pure logic yang berisiko, seperti konektivitas panel, progress IDs, damage deduplication, dan snapshot restore, layak diberi automated tests saat sistemnya dibuat. Keterbacaan kamera, timing combat, animasi, dan kualitas audio tetap memerlukan pengujian saat dimainkan.
 
+## Kampanye Pulau 1–2
+
+Cakupan: tutorial, peta pelayaran, dua pulau, save/Continue, replay, dan tamat kampanye. Pergi ke dermaga, bukan hanya membunuh boss, adalah syarat penyelesaian tiap pulau. Pulau 3 tidak termasuk cakupan verifikasi ini.
+
+| Area | Bukti build ini | Batas |
+|---|---|---|
+| Pulau 1 — jalur, puzzle, shortcut | Playthrough input penuh seed `777` dan mode nonprosedural lulus; Jalur Energi/Pilar Simbol 1.335 cek, Jalan Tengah 22 cek, cover 464 cek, semuanya tanpa gagal | Bukan playthrough setiap seed; fairness clue perlu pemain baru |
+| Pulau 2 — dunia, cover, progres | Playthrough input seed `777` dan mode nonprosedural lulus. Regresi rute/cover/collision 91 cek (fixed, `42`, `777`), regresi pelayaran/Continue/replay 66 cek, tanpa gagal | Rute puzzle tetap authored; render tidak menggantikan uji keterbacaan oleh pemain |
+| HUD dan akses keyboard | Renderer Compatibility, jendela 1280×720 dan 900×540: 208 cek masing-masing, tanpa gagal. Menu, jeda, pengaturan, tutorial dan dua peta diuji; `Esc` menutup Pengaturan sebelum melanjutkan permainan | Keyboard/mouse; belum controller fisik |
+| Telegraph dan retry | Kamera pemain memperlihatkan penanda serangan di kedua arena. Regresi Penjaga Gerbang 122 cek; Penjaga Pasang 383 cek, termasuk area damage vs tanda, lock, block/dodge, dua fase dan retry; 0 gagal. Tiga retry tambahan per boss: jumlah node tetap dan 0 orphan. `combat_edge`, `enemy_pattern` dan shutdown jendela lulus | Snapshot terarah, bukan uji beban berjam-jam |
+| Performa 720p | Radeon RX 5500M, Compatibility, VSync, seed `42`: 26 lokasi diprofilkan; pengukuran ulang area prioritas setelah optimasi: Pulau 1 median 16,59–18,96 ms; Pulau 2 16,68–16,82 ms. Buat scene sekitar 6,6 s / 3,5 s. Pulau 1 bayangan 80→48 m turun 723→567 draw call di encounter heavy pada A/B tanpa VSync | Target 16,7 ms tidak tercapai di semua area; waktu adalah wall-clock, bukan GPU time. Memori engine/OS terpisah, hanya satu mesin |
+| Manual / distribusi | Belum ada penilaian rasa kontrol/kesulitan, mix audio, perangkat gamepad fisik, verifikasi per aset Gate B/C atau PC anggota lain | Jangan menandai gate manual sebagai lulus dari hasil bot |
+
 ## Input, Camera & Combat
 
 - [ ] **A01 — Input modes.** Move, jump, attack, block, dodge, interaction, potion, dan pause tidak saling terpicu. Mouse selalu tertangkap dan memutar kamera tanpa MMB; scroll zoom tetap dalam `4–14 m`. Esc menjeda dan menampilkan cursor + Resume; focus loss menjeda tanpa menangkap ulang otomatis dan tidak meninggalkan tombol/cursor tersangkut. Right-stick diuji; bedakan bukti simulasi input dari perangkat fisik. Belum diuji untuk kontrol baru.
@@ -42,9 +55,9 @@ Pure logic yang berisiko, seperti konektivitas panel, progress IDs, damage dedup
 - [x] **A24 — Standalone offline.** Executable Windows dijalankan di luar Editor tanpa Godot/MCP/Python/server/akun/internet. Resource, font, audio, shader, input, save/session behavior yang dirancang, serta run hingga ending tetap bekerja. Build tidak bergantung pada path absolut mesin pembuat. *Exe final lolos QA sampai ending 22 Nov 2026; jaringan dimatikan tidak diuji terpisah (game tidak memakai jaringan).*
 - [ ] **A25 — Fresh clone & release package.** Anggota lain dapat membuka project hasil clone dengan versi yang dipin. Paket ZIP diekstrak ke lokasi baru/path berspasi dan dijalankan beserta file pendampingnya. Versi/commit/hash, kontrol, credits/lisensi, serta known issues tersedia; Gate C inventaris lolos. *Sebagian: fresh clone pada mesin yang sama saja; mesin anggota lain belum.*
 
-## Status saat ini — 25 November 2026 (gameplay terbukti; kotak A-case tetap terbuka untuk klausul manual)
+## Status historis — 25 November 2026 (Pulau 1)
 
-**Bagian ini adalah acuan terkini.** Tabel Status Kasus, Seed Matrix dan Test Runs 22–23 November di bawah adalah bukti **historis** untuk build `90d2976`/working tree lama dan tidak otomatis berlaku untuk kode 25 November; bukti 25 November ada di baris Test Runs bertanggal 2026-11-25. Kotak A-case tidak diubah karena tiap kasus masih punya klausul manual.
+Tabel Status Kasus, Seed Matrix, dan Test Runs 22–23 November adalah bukti **historis** untuk build `90d2976`/working tree lama. Bukti Pulau 1 pada 25 November tercatat di Test Runs. Bukti lintas pulau ada pada [Kampanye Pulau 1–2](#kampanye-pulau-12); klausul manual tidak dicentang berdasarkan tes otomatis.
 
 Perilaku saat ini: layout prosedural deterministik (akar modul, jalan, 3–5 pack encounter, potion, checkpoint, biome, dermaga; axis-aligned; puzzle internal dan boss authored); save lokal `user://island_save.json` (autosave 5 detik + milestone, simpan manual, Continue dengan resource persis dan snapshot boss asli, New Run meminta konfirmasi); hitmarker/SFX, landmark/sign/hint biome; font Cinzel/Nunito + ikon game-icons dimuat runtime; peta **M** dan blur jeda/transisi. Hanya Pulau 1; Pulau 2/3 belum dibuat. Gameplay terbukti oleh harness, playthrough dirender seed 42 dan EXE `exports/island-one/the-lost-island.exe` (SHA-256 `81ed42e9…4449`, seed 42 PASS) — lihat Test Runs 25 Nov.
 

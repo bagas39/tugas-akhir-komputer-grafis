@@ -49,6 +49,7 @@ var _open := false
 var _initialized := false
 var _door: StaticBody3D
 var _door_height := 0.0
+var _mouth_label: Label3D
 var _label: Label3D
 var _socket_mats: Dictionary = {}
 var _stone_mat: StandardMaterial3D
@@ -81,6 +82,7 @@ func build(terrain_node: Node3D, session_node: Node, deco_seed: int = 0) -> void
 	_decorate(walls, left, rng)
 	_decorate(walls, right, rng)
 	_build_gate()
+	_build_mouth_marker()
 	if _session != null and not _session.status_changed.is_connected(_refresh):
 		_session.status_changed.connect(_refresh)
 	_refresh()
@@ -344,6 +346,20 @@ func _build_gate() -> void:
 	_label = Kit.label(gate, "", Vector3(g.x, hi + WALL_ABOVE + 1.6, g.y), 44, 0.012, Color(0.95, 0.92, 0.8), true)
 
 
+## Readable "this is the sealed shortcut" marker at the south mouth (visible from the spawn side), updated by _refresh().
+func _build_mouth_marker() -> void:
+	var route: Array = _plan["route"]
+	if route.is_empty():
+		return
+	var m: Vector2 = route[0]
+	var y: float = _terrain.height_at(m.x, m.y) + 4.6
+	_mouth_label = Kit.label(self, "", Vector3(m.x, y, m.y), 40, 0.01, Color(0.95, 0.92, 0.8), true)
+	_mouth_label.name = "MouthLabel"
+	_mouth_label.visibility_range_end = 48.0
+	_mouth_label.visibility_range_end_margin = 6.0
+	_mouth_label.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+
+
 # ------------------------------------------------------------------ state
 
 func _refresh() -> void:
@@ -361,6 +377,9 @@ func _refresh() -> void:
 	if _label != null:
 		_label.text = ("Gerbang Kuno Terbuka" if met else "Gerbang Kuno Tersegel\n%s" % "\n".join(lines))
 		_label.modulate = Color(0.6, 1.0, 0.7) if met else Color(0.95, 0.92, 0.8)
+	if _mouth_label != null:
+		_mouth_label.text = "Jalan Tengah: pintas ke Puncak" if met else "Jalan Tengah tertutup\nGerbang di ujung butuh 2 artefak"
+		_mouth_label.modulate = Color(0.6, 1.0, 0.7) if met else Color(0.95, 0.85, 0.6)
 	if met and not _open:
 		_set_open(_initialized and is_inside_tree())
 

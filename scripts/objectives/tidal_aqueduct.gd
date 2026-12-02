@@ -69,6 +69,8 @@ var _return_ramp: StaticBody3D
 var _foot_label: Label3D
 var _status_label: Label3D
 var _compass: Node3D
+var _return_mat: StandardMaterial3D
+var _return_pad_mat: StandardMaterial3D
 
 
 func _ready() -> void:
@@ -184,6 +186,8 @@ func _set_open(animate: bool) -> void:
 	_return_ramp.collision_layer = Kit.WORLD_LAYER
 	_lever_handle.rotation_degrees.z = -55.0
 	_lever_label.text = "KATUP TERBUKA"
+	Kit.set_glow(_return_mat, Style.TEAL, 2.4)
+	Kit.set_glow(_return_pad_mat, Style.TEAL, 0.7)
 	_lever_label.modulate = Color(0.6, 1.0, 0.7)
 	_foot_label.text = "JALAN PULANG TERBUKA"
 	_foot_label.modulate = Color(0.6, 1.0, 0.7)
@@ -217,11 +221,12 @@ func _build() -> void:
 	_build_summit()
 	_build_return_ramp()
 	_build_signs()
+	Style.trim_shadows(self)
 	_compass = Style.compass(self, "CompassMarker", Vector3(0, 1.0, 0), "Akuaduk", "Panjat akuaduk lewat tanjakan timur dan lompati celah", ARTIFACT_ID)
 
 
 func _build_decor() -> void:
-	Kit.tile_floor(self, -10.0, 10.0, -10.0, 10.0, 0.0)
+	Kit.tile_floor(self, -10.0, 10.0, -10.0, 10.0, 0.0, false)
 	Kit.dungeon(self, "rubble_large", Vector3(-4.5, 0, 6.5), 70.0, 0.8)
 	Kit.dungeon(self, "rubble_half", Vector3(4.5, 0, 7.5), 10.0)
 	Kit.dungeon(self, "barrel_large", Vector3(5.2, 0, 3.0))
@@ -257,6 +262,15 @@ func _build_route() -> void:
 		var glow := Kit.material(Style.GOLD if plat["id"] == "Beam" else Style.TEAL, 2.2)
 		Kit.box_mesh(self, "Edge%sA" % plat["id"], Vector3(cx, top + 0.015, float(plat["z0"]) + 0.07), Vector3(w, 0.03, 0.1), glow)
 		Kit.box_mesh(self, "Edge%sB" % plat["id"], Vector3(cx, top + 0.015, float(plat["z1"]) - 0.07), Vector3(w, 0.03, 0.1), glow)
+	# Jump lips: gold marks where to take off, teal where to land (the long-side strips above only outline the slab).
+	for lip in [["P2", "x0", true], ["P3", "x1", false], ["P3", "x0", true], ["P4", "x1", false], ["Beam", "x0", true]]:
+		for plat in PLATFORMS:
+			if plat["id"] != lip[0]:
+				continue
+			var lip_x: float = float(plat[lip[1]]) + (0.07 if lip[1] == "x0" else -0.07)
+			var lip_d: float = float(plat["z1"]) - float(plat["z0"])
+			var lip_mat := Kit.material(Style.GOLD if lip[2] else Style.TEAL, 2.4)
+			Kit.box_mesh(self, "Lip%s%s" % [lip[0], lip[1]], Vector3(lip_x, float(plat["top"]) + 0.02, (float(plat["z0"]) + float(plat["z1"])) * 0.5), Vector3(0.1, 0.03, lip_d), lip_mat)
 	# Piers hold the platforms up (kept off the ground lane x -1.5..1.5).
 	for spec in [[7.2, -0.9, 1.8], [8.8, -0.9, 1.8], [8.0, -4.75, 2.5], [3.45, -4.75, 3.2], [-1.95, -4.75, 3.9], [-3.6, -4.75, 3.9]]:
 		var top: float = spec[2]
@@ -267,7 +281,7 @@ func _build_summit() -> void:
 	var stone := Style.stone()
 	var top := 4.5
 	Kit.box_body(self, "SummitBlock", Vector3(-8.3, top * 0.5, -5.0), Vector3(3.4, top, 7.0), stone)
-	Kit.tile_floor(self, -10.0, -6.6, -8.5, -1.5, top)
+	Kit.tile_floor(self, -10.0, -6.6, -8.5, -1.5, top, false)
 	var glow := Kit.material(Style.TEAL, 2.2)
 	Kit.box_mesh(self, "SummitEdge", Vector3(-6.67, top + 0.015, -5.0), Vector3(0.1, 0.03, 7.0), glow)
 	# Low parapets on the north and west sides.
@@ -299,6 +313,14 @@ func _build_return_ramp() -> void:
 	for sx in [-1.2, 1.2]:
 		Kit.box_mesh(_return_ramp, "Rail", Vector3(sx, 0.2, 0), Vector3(0.1, 0.1, length), rail)
 	_return_ramp.visible = false
+	# Footprint of the (still closed) ramp stays visible: ground rails plus a landing pad at the foot, and a mark on the summit edge.
+	_return_mat = Kit.material(Style.CORAL, 1.6)
+	_return_pad_mat = Kit.material(Style.CORAL, 0.6)
+	var ramp_len := absf(RETURN_BOTTOM.z - RETURN_TOP.z)
+	for sx in [-1.3, 1.3]:
+		Kit.box_mesh(self, "ReturnGroundRail", Vector3(RETURN_BOTTOM.x + sx, 0.03, (RETURN_BOTTOM.z + RETURN_TOP.z) * 0.5), Vector3(0.1, 0.03, ramp_len), _return_mat)
+	Kit.box_mesh(self, "ReturnLandingPad", Vector3(RETURN_BOTTOM.x, 0.02, RETURN_BOTTOM.z + 0.9), Vector3(RETURN_WIDTH, 0.04, 1.8), _return_pad_mat)
+	Kit.box_mesh(self, "ReturnTopMark", Vector3(RETURN_TOP.x, RETURN_TOP.y + 0.02, RETURN_TOP.z - 0.07), Vector3(RETURN_WIDTH, 0.03, 0.1), _return_mat)
 	_return_ramp.collision_layer = 0
 
 

@@ -23,7 +23,7 @@ var _noise_tex: Texture2D
 ## `rig` = the node that owns WorldEnvironment/KeyLight/Camera3D (the game root).
 func build(rig: Node, terrain: Node3D, tidal := false) -> void:
 	_build_environment(rig, tidal)
-	_build_sun(rig)
+	_build_sun(rig, tidal)
 	var camera := rig.get_node_or_null(^"Camera3D") as Camera3D
 	if camera != null:
 		camera.far = 420.0
@@ -90,7 +90,7 @@ func _build_environment(rig: Node, tidal: bool) -> void:
 	holder.environment = env
 
 
-func _build_sun(rig: Node) -> void:
+func _build_sun(rig: Node, tidal: bool) -> void:
 	var sun := rig.get_node_or_null(^"KeyLight") as DirectionalLight3D
 	if sun == null:
 		return
@@ -102,7 +102,8 @@ func _build_sun(rig: Node) -> void:
 	sun.shadow_bias = 0.1
 	sun.shadow_normal_bias = 2.0
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-	sun.directional_shadow_max_distance = 80.0
+	# In the forest, keep nearby cover and fighters shadowed without redrawing distant foliage in every cascade.
+	sun.directional_shadow_max_distance = 80.0 if tidal else 48.0
 	sun.directional_shadow_blend_splits = true
 
 

@@ -52,6 +52,10 @@ func _test_island(index: int) -> void:
 	await create_timer(0.35).timeout
 	_screen("menu", ui)
 	_expect_text(ui, ["LOST ISLAND", "Mulai Petualangan", "Seed"])
+	var menu_focus := ui.get_viewport().gui_get_focus_owner()
+	check(menu_focus is Button and ui.is_ancestor_of(menu_focus), "the title menu opens with a focused button for keyboard play")
+	var menu_checks := ui.find_children("*", "CheckBox", true, false)
+	check(not menu_checks.is_empty() and (menu_checks[0] as Control).focus_mode == Control.FOCUS_ALL, "the procedural toggle is keyboard reachable")
 	if index == 1:
 		await _shot("menu")
 	ui.begin_play(true)
@@ -98,12 +102,22 @@ func _test_island(index: int) -> void:
 	await create_timer(0.35).timeout
 	var panel: Control = camera.get_pause_panel()
 	_screen("pause", panel)
+	check(camera.get_resume_button().has_focus(), "the pause menu opens focused on Lanjutkan")
+	check(not panel.find_children("*", "HSlider", true, false).is_empty(), "the pause menu exposes the volume slider")
+	for slider: HSlider in panel.find_children("*", "HSlider", true, false):
+		check(slider.focus_mode == Control.FOCUS_ALL, "pause volume slider is keyboard reachable")
 	_expect_text(panel, ["JEDA", "Pengaturan", "Kembali ke Peta Pelayaran", "Simpan Progres"])
 	if index == 1:
 		await _shot("pause")
 	visible_button(panel, "Pengaturan").pressed.emit()
 	await create_timer(0.35).timeout
 	_screen("settings", panel)
+	check(panel.find_child("move_speed", true, false).has_focus(), "settings open focused on the first slider")
+	_key(KEY_ESCAPE)
+	await frames(3)
+	check(panel.find_child("Resume", true, false).is_visible_in_tree() and paused, "Escape in settings returns to the pause menu")
+	visible_button(panel, "Pengaturan").pressed.emit()
+	await frames(3)
 	_expect_text(panel, ["Sensitivitas", "Kamera", "Terapkan", "Reset Default", "Hit-stop"])
 	var switch := panel.find_child("HitStop", true, false) as CheckButton
 	check(switch != null and switch.is_visible_in_tree() and switch.get_theme_icon("checked").get_size() == Vector2(44, 24), "Hit-stop uses the brass toggle, not a Godot default")

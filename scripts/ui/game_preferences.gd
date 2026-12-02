@@ -66,6 +66,10 @@ func _build_menu() -> void:
 	open.pressed.connect(open_settings)
 	UI_THEME.hover_button(open)
 	_menu.add_child(open)
+	panel.visibility_changed.connect(func() -> void:
+		if not panel.visible and _settings.visible:
+			_settings.hide()
+			_menu_frame.show())
 
 	_settings = PanelContainer.new()
 	_settings.name = "ControlPreferences"
@@ -112,6 +116,7 @@ func _build_menu() -> void:
 		slider.max_value = spec["max"]
 		slider.step = spec["step"]
 		slider.custom_minimum_size = Vector2(160,32)
+		UI_THEME.focus_cue(slider)
 		slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(slider)
 		_sliders[field] = slider
@@ -169,11 +174,21 @@ func open_settings() -> void:
 	_menu_frame.scale = Vector2.ONE
 	_settings.show()
 	UI_THEME.reveal(_settings)
+	_sliders[&"move_speed"].grab_focus()
 
 func close_settings() -> void:
 	_settings.hide()
 	_menu_frame.show()
 	UI_THEME.reveal(_menu_frame)
+	(_menu.get_node("OpenPreferences") as Button).grab_focus()
+
+## Escape inside Pengaturan returns to the pause menu instead of resuming the game behind it.
+func _input(event: InputEvent) -> void:
+	if _settings != null and _settings.is_visible_in_tree() and event is InputEventKey:
+		var key := event as InputEventKey
+		if key.pressed and not key.echo and key.keycode == KEY_ESCAPE:
+			close_settings()
+			get_viewport().set_input_as_handled()
 
 func reset_defaults() -> void:
 	for field: StringName in FIELDS:
@@ -259,6 +274,7 @@ func _build_feel_rows(parent: Control) -> VBoxContainer:
 	slider.step = 5.0
 	slider.value = roundf(Vfx.shake_scale * 100.0)
 	slider.custom_minimum_size = Vector2(160.0, 24.0)
+	UI_THEME.focus_cue(slider)
 	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(slider)

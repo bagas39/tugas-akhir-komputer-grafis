@@ -38,6 +38,7 @@ var _state: Array[bool] = []
 var _start_state: Array[bool] = []
 var _switches: Array[Dictionary] = []
 var _board_dots: Array[StandardMaterial3D] = []
+var _board_marks: Array[MeshInstance3D] = []
 var _count_label: Label3D
 var _status_label: Label3D
 var _gate_label: Label3D
@@ -197,14 +198,19 @@ func _refresh() -> void:
 		if on:
 			Kit.set_glow(top_mat, Style.TEAL, 2.6)
 			light.light_energy = 0.9
+			light.visible = true
 		else:
 			Kit.set_glow(top_mat, Style.STONE_DARK, 0.0)
 			light.light_energy = 0.0
+			light.visible = false
 		var dot: StandardMaterial3D = _board_dots[i]
+		var mark := _board_marks[i]
 		if on == TARGET[i]:
 			Kit.set_glow(dot, Style.TEAL, 2.2)
+			mark.scale = Vector3.ONE
 		else:
 			Kit.set_glow(dot, Style.CORAL, 1.2)
+			mark.scale = Vector3(0.3, 1.0, 1.0)
 	_count_label.text = "Cocok %d/9" % _match_count()
 
 
@@ -243,11 +249,12 @@ func _build() -> void:
 	_build_board()
 	_build_signs()
 	_refresh()
+	Style.trim_shadows(self)
 	_compass = Style.compass(self, "CompassMarker", Vector3(0, 1.0, 0), "Rumah Pompa", "Samakan saklar dengan papan target", ARTIFACT_ID)
 
 
 func _build_ruins() -> void:
-	Kit.tile_floor(self, -10.0, 10.0, -10.0, 10.0, 0.0)
+	Kit.tile_floor(self, -10.0, 10.0, -10.0, 10.0, 0.0, false)
 	for pos in [Vector3(-10, 0, -9.5), Vector3(10, 0, -9.5), Vector3(10, 0, 9.5), Vector3(-10, 0, 9.5)]:
 		Style.corner_pillar(self, pos)
 	Kit.dungeon(self, "rubble_half", Vector3(-8.0, 0, -8.0), 30.0)
@@ -325,7 +332,7 @@ func _build_switches() -> void:
 	_reset_item = Kit.interactable(self, "ResetValve", RESET_POS, "Buang Tekanan (setel ulang saklar)", 0.9)
 	_reset_item.enabled_callable = _switch_enabled
 	_reset_item.interact_callable = func(_p: Node) -> bool: return reset_switches()
-	Kit.label(self, "BUANG TEKANAN", RESET_POS + Vector3(0, 1.3, 0), 36, 0.006, Style.WARM, true)
+	Kit.label(self, "BUANG TEKANAN", RESET_POS + Vector3(0.0, 1.15, 0.7), 30, 0.006, Style.WARM, true)
 	_status_label = Kit.label(self, "Samakan saklar dengan papan target", Vector3(-5.2, 5.0, 0.4), 36, 0.008, Style.TEXT, true)
 	_status_label.name = "StatusLabel"
 
@@ -342,17 +349,21 @@ func _build_board() -> void:
 	Kit.label(holder, "TEKANAN TARGET", Vector3(0, 1.3, 0.14), 36, 0.0055, Style.GOLD)
 	_count_label = Kit.label(holder, "Cocok 0/9", Vector3(0, -1.35, 0.14), 36, 0.0055, Style.TEXT)
 	_count_label.name = "MatchCount"
-	var on_mat := Kit.material(Style.WARM, 2.4)
+	var on_mat := Kit.material(Style.TEAL, 2.4)
 	var off_mat := Kit.material(Style.STONE_DARK)
 	for i in GRID * GRID:
 		var row := floori(i / float(GRID))
 		var col := i % GRID
 		var lamp_pos := Vector3((col - 1) * 0.9, (1 - row) * 0.8 + 0.1, 0.15)
-		var lamp := Kit.box_mesh(holder, "Lamp%d" % i, lamp_pos, Vector3(0.5, 0.4, 0.08), on_mat if TARGET[i] else off_mat)
+		var lamp := Kit.box_mesh(holder, "Lamp%d" % i, lamp_pos, Vector3(0.58, 0.42, 0.08), on_mat if TARGET[i] else off_mat)
 		lamp.name = "Lamp%d" % i
+		# The lamp carries its switch number so the board reads as a map of the switches, not just a colour pattern.
+		var number := Kit.label(holder, str(i + 1), lamp_pos + Vector3(0, 0, 0.05), 44, 0.0055, Color(0.02, 0.12, 0.14) if TARGET[i] else Style.TEXT)
+		number.name = "LampNumber%d" % i
 		var dot_mat := Kit.material(Style.CORAL, 1.2)
 		_board_dots.append(dot_mat)
-		Kit.box_mesh(holder, "Match%d" % i, lamp_pos + Vector3(0, -0.3, 0), Vector3(0.3, 0.07, 0.06), dot_mat)
+		# Wide bar = this switch matches, short stub = it does not (colour is only the second cue).
+		_board_marks.append(Kit.box_mesh(holder, "Match%d" % i, lamp_pos + Vector3(0, -0.31, 0), Vector3(0.4, 0.07, 0.06), dot_mat))
 
 
 func _build_signs() -> void:

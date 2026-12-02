@@ -168,23 +168,39 @@ static func nature(parent: Node, asset: String, pos: Vector3, yaw_deg := 0.0, sc
 	return model(parent, NATURE % asset, pos, yaw_deg, Vector3.ONE * scale)
 
 
-## Floor tiles (visual only) tiling the rectangle [x0,x1]x[z0,z1] at surface height `top`.
-static func tile_floor(parent: Node, x0: float, x1: float, z0: float, z1: float, top: float, variant := "floor_tile_large") -> void:
+## Floor tiles are visual only. Batch the two static tile meshes per rectangle; keep collision separate.
+static func tile_floor(parent: Node, x0: float, x1: float, z0: float, z1: float, top: float, rock_shadows := true) -> void:
+	const TILES := ["floor_tile_large", "floor_tile_large_rocks"]
 	var nx := maxi(1, ceili((x1 - x0) / 4.0))
 	var nz := maxi(1, ceili((z1 - z0) / 4.0))
-	var sx := (x1 - x0) / (4.0 * nx)
-	var sz := (z1 - z0) / (4.0 * nz)
-	var holder := Node3D.new()
-	holder.name = "Tiles_%d_%d" % [int(x0), int(z0)]
-	parent.add_child(holder)
+	var cell := Vector2((x1 - x0) / nx, (z1 - z0) / nz)
+	var basis := Basis.from_scale(Vector3(cell.x / 4.0, 1.0, cell.y / 4.0))
+	var transforms: Array[Array] = [[], []]
 	for ix in nx:
 		for iz in nz:
-			var asset := variant
-			if variant == "floor_tile_large" and (ix * 7 + iz * 3) % 5 == 0:
-				asset = "floor_tile_large_rocks"
-			var tile := model(holder, DUNGEON % asset, Vector3(x0 + (ix + 0.5) * 4.0 * sx, top - 0.045, z0 + (iz + 0.5) * 4.0 * sz), 0.0, Vector3(sx, 1.0, sz))
-			if tile != null:
-				tile.name = "Tile_%d_%d" % [ix, iz]
+			var rocky := (ix * 7 + iz * 3) % 5 == 0
+			var pos := Vector3(x0 + (ix + 0.5) * cell.x, top - 0.045, z0 + (iz + 0.5) * cell.y)
+			transforms[int(rocky)].append(Transform3D(basis, pos))
+	for kind in TILES.size():
+		var batch: Array = transforms[kind]
+		if batch.is_empty():
+			continue
+		var src := (load(DUNGEON % TILES[kind]) as PackedScene).instantiate()
+		# KayKit's tile scenes have one identity-transform mesh directly under the root.
+		var tile := src.get_child(0) as MeshInstance3D
+		var mesh := MultiMesh.new()
+		mesh.transform_format = MultiMesh.TRANSFORM_3D
+		mesh.mesh = tile.mesh
+		mesh.instance_count = batch.size()
+		for i in batch.size():
+			mesh.set_instance_transform(i, batch[i])
+		src.free()
+		var visual := MultiMeshInstance3D.new()
+		visual.name = "Tiles_%d_%d_%s" % [int(x0), int(z0), TILES[kind]]
+		visual.multimesh = mesh
+		if kind == 0 or not rock_shadows:
+			visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		parent.add_child(visual)
 
 
 static func label(parent: Node, text: String, pos: Vector3, size_px := 40, pixel := 0.006, color := Color(0.95, 0.92, 0.8), billboard := false) -> Label3D:
@@ -214,8 +230,13 @@ static func interactable(parent: Node, node_name: String, pos: Vector3, prompt: 
 	return item
 
 
+## Concurrent one-shot 3D voices; further requests are dropped (rapid tick spam must not stack unbounded players).
+const MAX_ONE_SHOTS := 12
+static var _live_one_shots := 0
+
+
 static func play(parent: Node3D, path: String, volume_db := 0.0) -> void:
-	if parent == null or not parent.is_inside_tree() or not ResourceLoader.exists(path):
+	if parent == null or not parent.is_inside_tree() or _live_one_shots >= MAX_ONE_SHOTS or not ResourceLoader.exists(path):
 		return
 	var stream := load(path) as AudioStream
 	if stream == null:
@@ -226,6 +247,8 @@ static func play(parent: Node3D, path: String, volume_db := 0.0) -> void:
 	player.unit_size = 14.0
 	player.max_distance = 60.0
 	parent.add_child(player)
+	_live_one_shots += 1
+	player.tree_exited.connect(func() -> void: _live_one_shots -= 1, CONNECT_ONE_SHOT)
 	player.finished.connect(player.queue_free)
 	player.play()
 

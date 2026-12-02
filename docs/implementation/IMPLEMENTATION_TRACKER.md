@@ -2,19 +2,19 @@
 
 Proyek: **The Lost Island** · Tim: **Aku Suka Embegeh** · Dibuat: **17 November 2026**.
 
-Dokumen ini melacak implementasi Level 1 dan bukti verifikasinya. Bagian iterasi lama tetap historis; status aktif dan acceptance di bawah tidak menyatakan review manusia sudah selesai.
+Bagian **Start Here** melacak kampanye Pantai Latihan + Pulau 1–2. P01–P20 di bawah merekam pekerjaan historis Level 1; kotak lama bukan daftar fitur yang harus dibuat dari nol untuk Pulau 2.
 
 ## Start Here
 
-| Informasi | Status (25 November 2026) |
+| Informasi | Status kampanye |
 |---|---|
-| Tahap aktif | **Penutupan Pulau 1 selesai secara implementasi:** fitur terkirim (layout prosedural, save/Continue, peta M, UI font/ikon, blur transisi, landmark/hint biome) plus kontrak combat baru (musuh, boss fase 1 dua pukulan / fase 2 dua atau tiga, guard per hit), terbukti harness + playthrough dirender + EXE `exports/island-one/the-lost-island.exe` (SHA-256 `81ed42e9…4449`, seed 42 PASS). Build tidak di-commit. Rilis `90d2976` adalah historis |
-| Pekerjaan berikutnya | **Hanya manual QA:** gamepad fisik, audio/kesulitan/kontrol subjektif, komputer anggota lain, review visual asset. Build, hash dan verifikasi selesai |
+| Tahap aktif | Kampanye bisa ditamatkan sampai dermaga Pulau 2. [Acceptance kampanye](ACCEPTANCE_CHECKLIST.md#kampanye-pulau-12) memisahkan hasil otomatis, temuan visual, dan sign-off manual. |
+| Pekerjaan berikutnya | Tutup temuan yang menghambat akses/kenyamanan sebelum memperpanjang kampanye; review manual dan persiapan distribusi dicatat terpisah. |
 | Fondasi yang tersedia | Godot 4.7.2 Compatibility, main scene `scenes/world/island_game.tscn`, modul terrain/objective/boss/UI/save/peta, template export resmi terverifikasi |
-| Gameplay | **Hanya Pulau 1** (Pulau 2/3 dan save lintas pulau di luar scope). Seed prosedural menggeser akar modul, jalan, 3–5 pack encounter, potion, checkpoint, biome, dermaga (axis-aligned); puzzle internal dan boss **authored/fixed**. Dua puzzle, pendakian/shortcut, tiga artefak, boss dua fase, snapshot retry, ending tersedia |
-| Simpan | JSON lokal `user://island_save.json`; autosave 5 detik + milestone; simpan manual di jeda; Continue di checkpoint dengan resource persis, snapshot boss asli bila boss sudah dimulai; menu awal tidak menimpa save, New Run meminta konfirmasi |
-| UI dan asset | Font Cinzel + Nunito (OFL) dan ikon game-icons dimuat runtime via `scripts/ui/ui_theme.gd`; UI/border Kenney; HUD, menu, peta (M), blur latar menu/jeda dan transisi. 53/54 kebutuhan asset IMPORTED, M27 MISSING (opsional), **0 VERIFIED** (Gate B/C terbuka). Raw Mixamo bukan dependency |
-| Hambatan yang diketahui | Semua pemeriksaan sumber, playthrough dirender seed 42 dan EXE export lulus. Belum (manual): gamepad fisik, review audio/kontrol/kesulitan manusia, komputer anggota lain, logo runtime. Crash import pertama fresh clone (historis, intermiten) tidak direproduksi |
+| Gameplay | Pantai Latihan → Peta Pelayaran → Pulau 1 → Pulau 2. Pulau 1 memvariasikan layout dan posisi modul; Pulau 2 mempertahankan rute/teka-teki, dengan variasi penempatan musuh dan dekorasi. Keduanya punya tiga artefak, boss dua fase, checkpoint, satu reward opsional, dan dermaga tamat. |
+| Simpan | JSON lokal `user://island_save.json`; Continue melanjutkan latihan, peta, atau checkpoint aktif. Pelayaran membawa resource pemain, progres pulau lama tetap ada; replay tidak menulis simpanan kampanye. |
+| UI dan aset | HUD berlabel, peta lokal (**M**) dan Peta Pelayaran terpisah, menu jeda, pengaturan, Cinzel/Nunito, serta dua varian penjaga berbasis Stan (CC0). Gate B/C penuh tetap menunggu verifikasi per aset; raw Mixamo bukan dependency. |
+| Verifikasi manual | Gamepad fisik, audio/feel oleh pemain, dan komputer anggota lain belum disetujui. Model kapal karam dan logo runtime bukan syarat gameplay. |
 
 Urutan utama: **asset sample → import audit → player/camera → combat → progress/retry → level blockout → objective/boss → playable level → procedural generation → final art → polish/QA → release**.
 
@@ -402,7 +402,7 @@ Bagian ini berisi rincian yang belum final pada desain. Isi hasil eksperimen seb
 | D07 | Aggro/leash, stagger, friendly fire, projectile dan navigation pada elevasi | OPEN | — |
 | D08 | Angka balancing, ukuran/coverage modul, seed matrix, mesin/target performa | OPEN | — |
 
-Campaign, multiplayer, player ranged/magic, skill tree, miniboss tambahan, serta save lintas level tidak menjadi syarat tracker ini (save lokal Pulau 1 sudah ada; lihat Start Here). Pulau 2/3 belum dibuat. Full gamepad mapping di luar right-stick orbit juga belum menjadi keputusan desain.
+P01–P20 berasal dari scope historis Pulau 1. Kampanye dan save lintas Pulau 1–2 kini ada (lihat Start Here). Pulau 3, multiplayer, player ranged/magic, skill tree, miniboss tambahan dan mapping penuh gamepad tetap di luar scope pekerjaan ini.
 
 ## Team Workstreams
 

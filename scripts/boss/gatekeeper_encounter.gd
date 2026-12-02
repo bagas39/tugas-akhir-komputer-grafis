@@ -676,7 +676,7 @@ func _start_attack(kind: StringName) -> void:
 	_charge_traveled = 0.0
 	_zone = {}
 	_play_clip(cfg["windup_clip"], _act_length)
-	_telegraph.set_color(_c_track, 0.5)
+	_telegraph.set_warning(Telegraph.Warning.TRACKING, _c_track)
 	_core_boost = 1.5
 	_pulse_speed = 5.0
 	_update_zone(cfg)
@@ -693,7 +693,7 @@ func _tick_windup(delta: float) -> void:
 		_update_zone(cfg)
 		if progress >= float(cfg["lock"]):
 			_locked = true
-			_telegraph.set_color(_c_locked, 0.62)
+			_telegraph.set_warning(Telegraph.Warning.LOCKED, _c_locked)
 			_core_boost = 3.0
 	_telegraph.set_progress(progress)
 	if _act_time >= _act_length:
@@ -711,7 +711,7 @@ func _begin_active(cfg: Dictionary) -> void:
 		_vfx_charge_start()
 	else:
 		_play_clip(cfg["strike_clip"], _act_length)
-	_telegraph.set_color(_c_active, 0.85)
+	_telegraph.set_warning(Telegraph.Warning.ACTIVE, _c_active)
 	_telegraph.set_progress(1.0)
 	_core_boost = 5.0
 
