@@ -1,0 +1,7891 @@
+{
+  "pdf": "output/pdf/Aku Suka Embegeh - Proyek Iterasi 3.pdf",
+  "pages": 22,
+  "text_blocks": [
+    {
+      "page": 1,
+      "rect": [
+        34,
+        809.89,
+        464,
+        819.015
+      ],
+      "text": "THE LOST ISLAND  /  GAME PROJECT REPORT",
+      "lines": [
+        "THE LOST ISLAND / GAME PROJECT REPORT"
+      ],
+      "size": 7.3,
+      "font": "bold",
+      "color": [
+        0.34509803921568627,
+        0.4196078431372549,
+        0.42745098039215684
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 1,
+      "rect": [
+        540.276,
+        807.89,
+        565.276,
+        819.14
+      ],
+      "text": "01",
+      "lines": [
+        "01"
+      ],
+      "size": 9,
+      "font": "bold",
+      "color": [
+        0.8862745098039215,
+        0.5607843137254902,
+        0.43529411764705883
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 1,
+      "rect": [
+        38,
+        426,
+        548,
+        437.25
+      ],
+      "text": "KOMPUTER GRAFIS / GAME PROJECT REPORT",
+      "lines": [
+        "KOMPUTER GRAFIS / GAME PROJECT REPORT"
+      ],
+      "size": 9,
+      "font": "bold",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.2
+    },
+    {
+      "page": 1,
+      "rect": [
+        38,
+        449,
+        388,
+        549.19
+      ],
+      "text": "THE LOST\nISLAND",
+      "lines": [
+        "THE LOST",
+        "ISLAND"
+      ],
+      "size": 43,
+      "font": "title",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.08
+    },
+    {
+      "page": 1,
+      "rect": [
+        38,
+        583,
+        256,
+        599.25
+      ],
+      "text": "Aku Suka Embegeh",
+      "lines": [
+        "Aku Suka Embegeh"
+      ],
+      "size": 13,
+      "font": "bold",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 1,
+      "rect": [
+        38,
+        620,
+        252,
+        630.875
+      ],
+      "text": "Lecturer",
+      "lines": [
+        "Lecturer"
+      ],
+      "size": 8.7,
+      "font": "bold",
+      "color": [
+        0.34509803921568627,
+        0.4196078431372549,
+        0.42745098039215684
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 1,
+      "rect": [
+        38,
+        637,
+        252,
+        649.5
+      ],
+      "text": "Agi Putra Kharisma, S.T., M.T.",
+      "lines": [
+        "Agi Putra Kharisma, S.T., M.T."
+      ],
+      "size": 10,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 1,
+      "rect": [
+        38,
+        674,
+        252,
+        684.875
+      ],
+      "text": "Academic Year",
+      "lines": [
+        "Academic Year"
+      ],
+      "size": 8.7,
+      "font": "bold",
+      "color": [
+        0.34509803921568627,
+        0.4196078431372549,
+        0.42745098039215684
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 1,
+      "rect": [
+        38,
+        691,
+        252,
+        703.5
+      ],
+      "text": "Semester Ganjil 2026/2027",
+      "lines": [
+        "Semester Ganjil 2026/2027"
+      ],
+      "size": 10,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 1,
+      "rect": [
+        274,
+        584,
+        557,
+        595.25
+      ],
+      "text": "TEAM MEMBERS",
+      "lines": [
+        "TEAM MEMBERS"
+      ],
+      "size": 9,
+      "font": "bold",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 1,
+      "rect": [
+        274,
+        608,
+        557,
+        620.125
+      ],
+      "text": "MUHAMMAD GHAZY HUMAIDI",
+      "lines": [
+        "MUHAMMAD GHAZY HUMAIDI"
+      ],
+      "size": 9.7,
+      "font": "bold",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 1,
+      "rect": [
+        274,
+        623,
+        557,
+        634.875
+      ],
+      "text": "245150200111071",
+      "lines": [
+        "245150200111071"
+      ],
+      "size": 9.5,
+      "font": "body",
+      "color": [
+        0.34509803921568627,
+        0.4196078431372549,
+        0.42745098039215684
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 1,
+      "rect": [
+        274,
+        645,
+        557,
+        657.125
+      ],
+      "text": "ALIF KUSUMA FAUZAN",
+      "lines": [
+        "ALIF KUSUMA FAUZAN"
+      ],
+      "size": 9.7,
+      "font": "bold",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 1,
+      "rect": [
+        274,
+        660,
+        557,
+        671.875
+      ],
+      "text": "245150201111051",
+      "lines": [
+        "245150201111051"
+      ],
+      "size": 9.5,
+      "font": "body",
+      "color": [
+        0.34509803921568627,
+        0.4196078431372549,
+        0.42745098039215684
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 1,
+      "rect": [
+        274,
+        682,
+        557,
+        694.125
+      ],
+      "text": "AULIYA RAHMAN ARIANTO",
+      "lines": [
+        "AULIYA RAHMAN ARIANTO"
+      ],
+      "size": 9.7,
+      "font": "bold",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 1,
+      "rect": [
+        274,
+        697,
+        557,
+        708.875
+      ],
+      "text": "245150207111093",
+      "lines": [
+        "245150207111093"
+      ],
+      "size": 9.5,
+      "font": "body",
+      "color": [
+        0.34509803921568627,
+        0.4196078431372549,
+        0.42745098039215684
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 1,
+      "rect": [
+        274,
+        719,
+        557,
+        731.125
+      ],
+      "text": "ALKHWARIZMI WIDYA BAGASKARA",
+      "lines": [
+        "ALKHWARIZMI WIDYA BAGASKARA"
+      ],
+      "size": 9.7,
+      "font": "bold",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 1,
+      "rect": [
+        274,
+        734,
+        557,
+        745.875
+      ],
+      "text": "245150200111068",
+      "lines": [
+        "245150200111068"
+      ],
+      "size": 9.5,
+      "font": "body",
+      "color": [
+        0.34509803921568627,
+        0.4196078431372549,
+        0.42745098039215684
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 1,
+      "rect": [
+        274,
+        764,
+        557,
+        788.645
+      ],
+      "text": "Fakultas Ilmu Komputer\nUniversitas Brawijaya",
+      "lines": [
+        "Fakultas Ilmu Komputer",
+        "Universitas Brawijaya"
+      ],
+      "size": 9.3,
+      "font": "body",
+      "color": [
+        0.34509803921568627,
+        0.4196078431372549,
+        0.42745098039215684
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 2,
+      "rect": [
+        34,
+        809.89,
+        464,
+        819.015
+      ],
+      "text": "THE LOST ISLAND  /  AI USAGE DISCLOSURE",
+      "lines": [
+        "THE LOST ISLAND / AI USAGE DISCLOSURE"
+      ],
+      "size": 7.3,
+      "font": "bold",
+      "color": [
+        0.34509803921568627,
+        0.4196078431372549,
+        0.42745098039215684
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 2,
+      "rect": [
+        540.276,
+        807.89,
+        565.276,
+        819.14
+      ],
+      "text": "02",
+      "lines": [
+        "02"
+      ],
+      "size": 9,
+      "font": "bold",
+      "color": [
+        0.8862745098039215,
+        0.5607843137254902,
+        0.43529411764705883
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 2,
+      "rect": [
+        38,
+        40,
+        548,
+        51.25
+      ],
+      "text": "PROJECT DOCUMENTATION",
+      "lines": [
+        "PROJECT DOCUMENTATION"
+      ],
+      "size": 9,
+      "font": "bold",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.2
+    },
+    {
+      "page": 2,
+      "rect": [
+        38,
+        72,
+        398,
+        169.86
+      ],
+      "text": "AI Usage\nDisclosure",
+      "lines": [
+        "AI Usage",
+        "Disclosure"
+      ],
+      "size": 42,
+      "font": "title",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.08
+    },
+    {
+      "page": 2,
+      "rect": [
+        38,
+        190,
+        557,
+        221.8
+      ],
+      "text": "AI digunakan untuk membantu perencanaan, persiapan development, dan penyusunan materi visual. Kontribusinya dicatat berdasarkan pekerjaan yang telah dilakukan.",
+      "lines": [
+        "AI digunakan untuk membantu perencanaan, persiapan development, dan penyusunan materi",
+        "visual. Kontribusinya dicatat berdasarkan pekerjaan yang telah dilakukan."
+      ],
+      "size": 12,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 2,
+      "rect": [
+        55,
+        296,
+        333,
+        311.0
+      ],
+      "text": "Planning & Documentation",
+      "lines": [
+        "Planning & Documentation"
+      ],
+      "size": 12,
+      "font": "bold",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 2,
+      "rect": [
+        55,
+        320.0,
+        333,
+        363.74
+      ],
+      "text": "ChatGPT membantu pembahasan konsep dan alternatif desain. Codex membantu merangkum keputusan serta menyusun dokumen dan layout laporan.",
+      "lines": [
+        "ChatGPT membantu pembahasan konsep dan alternatif",
+        "desain. Codex membantu merangkum keputusan serta",
+        "menyusun dokumen dan layout laporan."
+      ],
+      "size": 10.8,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 2,
+      "rect": [
+        55,
+        387.74,
+        333,
+        402.74
+      ],
+      "text": "Development Setup",
+      "lines": [
+        "Development Setup"
+      ],
+      "size": 12,
+      "font": "bold",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 2,
+      "rect": [
+        55,
+        411.74,
+        333,
+        455.48
+      ],
+      "text": "Codex membantu setup project, migrasi dari Unity ke Godot, konfigurasi MCP, dan pengelolaan Git. Sistem gameplay dalam laporan ini masih berupa rancangan.",
+      "lines": [
+        "Codex membantu setup project, migrasi dari Unity ke",
+        "Godot, konfigurasi MCP, dan pengelolaan Git. Sistem",
+        "gameplay dalam laporan ini masih berupa rancangan."
+      ],
+      "size": 10.8,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 2,
+      "rect": [
+        55,
+        479.48,
+        333,
+        494.48
+      ],
+      "text": "Visual Development",
+      "lines": [
+        "Visual Development"
+      ],
+      "size": 12,
+      "font": "bold",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 2,
+      "rect": [
+        55,
+        503.48,
+        333,
+        562.34
+      ],
+      "text": "Canva AI digunakan pada draft awal, termasuk ilustrasi cover yang dipertahankan. Imagegen menghasilkan logo gim dan ilustrasi tambahan. Seluruh gambar merupakan concept art, bukan screenshot gameplay.",
+      "lines": [
+        "Canva AI digunakan pada draft awal, termasuk ilustrasi",
+        "cover yang dipertahankan. Imagegen menghasilkan logo",
+        "gim dan ilustrasi tambahan. Seluruh gambar merupakan",
+        "concept art, bukan screenshot gameplay."
+      ],
+      "size": 10.8,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 2,
+      "rect": [
+        389,
+        296,
+        540,
+        343.7
+      ],
+      "text": "Team Responsibility",
+      "lines": [
+        "Team",
+        "Responsibility"
+      ],
+      "size": 18,
+      "font": "title",
+      "color": [
+        1.0,
+        0.996078431372549,
+        0.9725490196078431
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 2,
+      "rect": [
+        389,
+        365,
+        540,
+        440.35
+      ],
+      "text": "Tim bertanggung jawab atas keputusan desain, pemahaman kode, pemeriksaan hasil, pengujian, dan materi yang dikumpulkan.",
+      "lines": [
+        "Tim bertanggung jawab atas",
+        "keputusan desain,",
+        "pemahaman kode,",
+        "pemeriksaan hasil, pengujian,",
+        "dan materi yang dikumpulkan."
+      ],
+      "size": 11,
+      "font": "body",
+      "color": [
+        1.0,
+        0.996078431372549,
+        0.9725490196078431
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 2,
+      "rect": [
+        389,
+        514,
+        540,
+        530.25
+      ],
+      "text": "Sources & Licenses",
+      "lines": [
+        "Sources & Licenses"
+      ],
+      "size": 13,
+      "font": "bold",
+      "color": [
+        1.0,
+        0.996078431372549,
+        0.9725490196078431
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 2,
+      "rect": [
+        389,
+        551,
+        540,
+        640.1
+      ],
+      "text": "Sumber serta lisensi asset pihak ketiga dicatat sesuai penggunaan aktual. Hasil AI ditinjau dan disesuaikan sebelum digunakan pada produk akhir.",
+      "lines": [
+        "Sumber serta lisensi asset",
+        "pihak ketiga dicatat sesuai",
+        "penggunaan aktual. Hasil AI",
+        "ditinjau dan disesuaikan",
+        "sebelum digunakan pada",
+        "produk akhir."
+      ],
+      "size": 10.8,
+      "font": "body",
+      "color": [
+        1.0,
+        0.996078431372549,
+        0.9725490196078431
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 2,
+      "rect": [
+        38,
+        751,
+        557,
+        762.25
+      ],
+      "text": "Logo FILKOM disediakan oleh anggota tim. Atribusi visual dan teknologi tercantum pada bagian Sources & Project Status.",
+      "lines": [
+        "Logo FILKOM disediakan oleh anggota tim. Atribusi visual dan teknologi tercantum pada bagian Sources & Project Status."
+      ],
+      "size": 9,
+      "font": "body",
+      "color": [
+        0.34509803921568627,
+        0.4196078431372549,
+        0.42745098039215684
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 3,
+      "rect": [
+        34,
+        809.89,
+        464,
+        819.015
+      ],
+      "text": "THE LOST ISLAND  /  BACKGROUND & MOTIVATION",
+      "lines": [
+        "THE LOST ISLAND / BACKGROUND & MOTIVATION"
+      ],
+      "size": 7.3,
+      "font": "bold",
+      "color": [
+        0.7176470588235294,
+        0.803921568627451,
+        0.7411764705882353
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 3,
+      "rect": [
+        540.276,
+        807.89,
+        565.276,
+        819.14
+      ],
+      "text": "03",
+      "lines": [
+        "03"
+      ],
+      "size": 9,
+      "font": "bold",
+      "color": [
+        0.8862745098039215,
+        0.5607843137254902,
+        0.43529411764705883
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 3,
+      "rect": [
+        38,
+        40,
+        548,
+        51.25
+      ],
+      "text": "PROJECT CONTEXT / KOMPUTER GRAFIS",
+      "lines": [
+        "PROJECT CONTEXT / KOMPUTER GRAFIS"
+      ],
+      "size": 9,
+      "font": "bold",
+      "color": [
+        0.7176470588235294,
+        0.803921568627451,
+        0.7411764705882353
+      ],
+      "leading": 1.2
+    },
+    {
+      "page": 3,
+      "rect": [
+        38,
+        66,
+        318,
+        159.2
+      ],
+      "text": "Background &\nMotivation",
+      "lines": [
+        "Background &",
+        "Motivation"
+      ],
+      "size": 40,
+      "font": "title",
+      "color": [
+        0.9686274509803922,
+        0.9529411764705882,
+        0.9137254901960784
+      ],
+      "leading": 1.08
+    },
+    {
+      "page": 3,
+      "rect": [
+        334,
+        199,
+        555,
+        209.375
+      ],
+      "text": "Ilustrasi konsep dunia pulau stylized low-poly",
+      "lines": [
+        "Ilustrasi konsep dunia pulau stylized low-poly"
+      ],
+      "size": 8.3,
+      "font": "body",
+      "color": [
+        0.7176470588235294,
+        0.803921568627451,
+        0.7411764705882353
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 3,
+      "rect": [
+        54,
+        230,
+        557,
+        294.96
+      ],
+      "text": "Pengembangan gim 3D menuntut keseimbangan antara kualitas visual komputer grafis dan efisiensi komputasi real-time. Dalam mata kuliah Komputer Grafis, The Lost Island dirancang sebagai gim petualangan pulau 3D bergaya stylized low-poly yang berjalan luring (fully offline) di PC menggunakan Godot 4.7.2 Standard.",
+      "lines": [
+        "Pengembangan gim 3D menuntut keseimbangan antara kualitas visual komputer grafis dan",
+        "efisiensi komputasi real-time. Dalam mata kuliah Komputer Grafis, The Lost Island dirancang",
+        "sebagai gim petualangan pulau 3D bergaya stylized low-poly yang berjalan luring (fully offline) di",
+        "PC menggunakan Godot 4.7.2 Standard."
+      ],
+      "size": 11.6,
+      "font": "serif",
+      "color": [
+        0.9686274509803922,
+        0.9529411764705882,
+        0.9137254901960784
+      ],
+      "leading": 1.45
+    },
+    {
+      "page": 3,
+      "rect": [
+        54,
+        326,
+        557,
+        383.855
+      ],
+      "text": "Secara teknis, proyek ini menerapkan pembangkitan mesh terrain prosedural berbasis seed dengan pewarnaan vertex (vertex color), shader permukaan air (island_water.gdshader), shader blur latar UI (ui_backdrop_blur.gdshader), serta proyeksi kamera Perspective third-person agar orientasi spasial pemain selalu terjaga.",
+      "lines": [
+        "Secara teknis, proyek ini menerapkan pembangkitan mesh terrain prosedural berbasis seed dengan",
+        "pewarnaan vertex (vertex color), shader permukaan air (island_water.gdshader), shader blur latar UI",
+        "(ui_backdrop_blur.gdshader), serta proyeksi kamera Perspective third-person agar orientasi spasial pemain",
+        "selalu terjaga."
+      ],
+      "size": 10.5,
+      "font": "body",
+      "color": [
+        0.7176470588235294,
+        0.803921568627451,
+        0.7411764705882353
+      ],
+      "leading": 1.42
+    },
+    {
+      "page": 3,
+      "rect": [
+        38,
+        428,
+        557,
+        454.25
+      ],
+      "text": "Development Motivation",
+      "lines": [
+        "Development Motivation"
+      ],
+      "size": 21,
+      "font": "title",
+      "color": [
+        0.9686274509803922,
+        0.9529411764705882,
+        0.9137254901960784
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 3,
+      "rect": [
+        52,
+        486,
+        112,
+        516.0
+      ],
+      "text": "01",
+      "lines": [
+        "01"
+      ],
+      "size": 24,
+      "font": "title",
+      "color": [
+        0.9686274509803922,
+        0.9529411764705882,
+        0.9137254901960784
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 3,
+      "rect": [
+        52,
+        524,
+        187,
+        559.775
+      ],
+      "text": "Grafika 3D Prosedural",
+      "lines": [
+        "Grafika 3D",
+        "Prosedural"
+      ],
+      "size": 13.5,
+      "font": "bold",
+      "color": [
+        0.9686274509803922,
+        0.9529411764705882,
+        0.9137254901960784
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 3,
+      "rect": [
+        52,
+        566,
+        187,
+        666.631
+      ],
+      "text": "Mengimplementasikan heightfield prosedural, pewarnaan vertex, shader air & blur real-time, serta animasi karakter pada renderer Compatibility secara terukur.",
+      "lines": [
+        "Mengimplementasikan",
+        "heightfield prosedural,",
+        "pewarnaan vertex, shader air",
+        "& blur real-time, serta",
+        "animasi karakter pada",
+        "renderer Compatibility secara",
+        "terukur."
+      ],
+      "size": 10.3,
+      "font": "body",
+      "color": [
+        0.9686274509803922,
+        0.9529411764705882,
+        0.9137254901960784
+      ],
+      "leading": 1.42
+    },
+    {
+      "page": 3,
+      "rect": [
+        230,
+        486,
+        290,
+        516.0
+      ],
+      "text": "02",
+      "lines": [
+        "02"
+      ],
+      "size": 24,
+      "font": "title",
+      "color": [
+        0.8862745098039215,
+        0.5607843137254902,
+        0.43529411764705883
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 3,
+      "rect": [
+        230,
+        524,
+        365,
+        559.775
+      ],
+      "text": "Keterbacaan Lingkungan",
+      "lines": [
+        "Keterbacaan",
+        "Lingkungan"
+      ],
+      "size": 13.5,
+      "font": "bold",
+      "color": [
+        0.9686274509803922,
+        0.9529411764705882,
+        0.9137254901960784
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 3,
+      "rect": [
+        230,
+        566,
+        365,
+        652.005
+      ],
+      "text": "Menyampaikan navigasi pulau, petunjuk puzzle, dan ancaman musuh melalui landmark visual, bentuk geometri, ikon antarmuka, dan kontras warna.",
+      "lines": [
+        "Menyampaikan navigasi",
+        "pulau, petunjuk puzzle, dan",
+        "ancaman musuh melalui",
+        "landmark visual, bentuk",
+        "geometri, ikon antarmuka,",
+        "dan kontras warna."
+      ],
+      "size": 10.3,
+      "font": "body",
+      "color": [
+        0.7176470588235294,
+        0.803921568627451,
+        0.7411764705882353
+      ],
+      "leading": 1.42
+    },
+    {
+      "page": 3,
+      "rect": [
+        408,
+        486,
+        468,
+        516.0
+      ],
+      "text": "03",
+      "lines": [
+        "03"
+      ],
+      "size": 24,
+      "font": "title",
+      "color": [
+        0.8862745098039215,
+        0.5607843137254902,
+        0.43529411764705883
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 3,
+      "rect": [
+        408,
+        524,
+        543,
+        559.775
+      ],
+      "text": "Pengalaman Pulau Utuh",
+      "lines": [
+        "Pengalaman Pulau",
+        "Utuh"
+      ],
+      "size": 13.5,
+      "font": "bold",
+      "color": [
+        0.9686274509803922,
+        0.9529411764705882,
+        0.9137254901960784
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 3,
+      "rect": [
+        408,
+        566,
+        543,
+        666.631
+      ],
+      "text": "Menghadirkan satu level petualangan yang lengkap dan dapat ditamatkan secara offline—mencakup eksplorasi, dua puzzle, pertarungan melee, dan boss.",
+      "lines": [
+        "Menghadirkan satu level",
+        "petualangan yang lengkap",
+        "dan dapat ditamatkan secara",
+        "offline—mencakup",
+        "eksplorasi, dua puzzle,",
+        "pertarungan melee, dan",
+        "boss."
+      ],
+      "size": 10.3,
+      "font": "body",
+      "color": [
+        0.7176470588235294,
+        0.803921568627451,
+        0.7411764705882353
+      ],
+      "leading": 1.42
+    },
+    {
+      "page": 3,
+      "rect": [
+        38,
+        754,
+        557,
+        765.25
+      ],
+      "text": "Fokus Iterasi 3: menghubungkan motivasi grafika 3D dan desain eksplorasi dengan implementasi antarmuka aplikasi aktual.",
+      "lines": [
+        "Fokus Iterasi 3: menghubungkan motivasi grafika 3D dan desain eksplorasi dengan implementasi antarmuka aplikasi aktual."
+      ],
+      "size": 9,
+      "font": "body",
+      "color": [
+        0.7176470588235294,
+        0.803921568627451,
+        0.7411764705882353
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 4,
+      "rect": [
+        34,
+        809.89,
+        464,
+        819.015
+      ],
+      "text": "THE LOST ISLAND  /  GAMEPLAY VIEW & INTERFACE",
+      "lines": [
+        "THE LOST ISLAND / GAMEPLAY VIEW & INTERFACE"
+      ],
+      "size": 7.3,
+      "font": "bold",
+      "color": [
+        0.34509803921568627,
+        0.4196078431372549,
+        0.42745098039215684
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 4,
+      "rect": [
+        540.276,
+        807.89,
+        565.276,
+        819.14
+      ],
+      "text": "04",
+      "lines": [
+        "04"
+      ],
+      "size": 9,
+      "font": "bold",
+      "color": [
+        0.8862745098039215,
+        0.5607843137254902,
+        0.43529411764705883
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 4,
+      "rect": [
+        38,
+        40,
+        548,
+        51.25
+      ],
+      "text": "ITERATION 03 / APPLICATION SCREENSHOT",
+      "lines": [
+        "ITERATION 03 / APPLICATION SCREENSHOT"
+      ],
+      "size": 9,
+      "font": "bold",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.2
+    },
+    {
+      "page": 4,
+      "rect": [
+        38,
+        64,
+        378,
+        152.54000000000002
+      ],
+      "text": "Gameplay View &\nVisual Interface",
+      "lines": [
+        "Gameplay View &",
+        "Visual Interface"
+      ],
+      "size": 38,
+      "font": "title",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.08
+    },
+    {
+      "page": 4,
+      "rect": [
+        397,
+        72,
+        550,
+        81.625
+      ],
+      "text": "GODOT 4.7.2 · 1280×720",
+      "lines": [
+        "GODOT 4.7.2 · 1280×720"
+      ],
+      "size": 7.7,
+      "font": "bold",
+      "color": [
+        1.0,
+        0.996078431372549,
+        0.9725490196078431
+      ],
+      "leading": 1.1
+    },
+    {
+      "page": 4,
+      "rect": [
+        390,
+        95,
+        557,
+        117.88000000000001
+      ],
+      "text": "Scene utama:\nres://scenes/world/island_game.tscn",
+      "lines": [
+        "Scene utama:",
+        "res://scenes/world/island_game.tscn"
+      ],
+      "size": 8.8,
+      "font": "body",
+      "color": [
+        0.34509803921568627,
+        0.4196078431372549,
+        0.42745098039215684
+      ],
+      "leading": 1.35
+    },
+    {
+      "page": 4,
+      "rect": [
+        38,
+        459,
+        557,
+        481.525
+      ],
+      "text": "Screenshot gameplay langsung dari scene utama island_game.tscn (seed 42, renderer Compatibility) dengan tema UI Cinzel/Nunito & Kenney.",
+      "lines": [
+        "Screenshot gameplay langsung dari scene utama island_game.tscn (seed 42, renderer Compatibility) dengan tema UI Cinzel/Nunito &",
+        "Kenney."
+      ],
+      "size": 8.5,
+      "font": "body",
+      "color": [
+        0.34509803921568627,
+        0.4196078431372549,
+        0.42745098039215684
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 4,
+      "rect": [
+        53,
+        504,
+        275,
+        518.375
+      ],
+      "text": "01 · Terrain & Pepohonan",
+      "lines": [
+        "01 · Terrain & Pepohonan"
+      ],
+      "size": 11.5,
+      "font": "bold",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 4,
+      "rect": [
+        53,
+        528,
+        275,
+        582.439
+      ],
+      "text": "Pulau 250×250 m memakai mesh heightfield berbasis seed dengan pewarnaan vertex untuk jalur tanah, padang rumput, tebing batu, dan pepohonan low-poly.",
+      "lines": [
+        "Pulau 250×250 m memakai mesh heightfield",
+        "berbasis seed dengan pewarnaan vertex untuk",
+        "jalur tanah, padang rumput, tebing batu, dan",
+        "pepohonan low-poly."
+      ],
+      "size": 10.1,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.38
+    },
+    {
+      "page": 4,
+      "rect": [
+        322,
+        504,
+        544,
+        518.375
+      ],
+      "text": "02 · Karakter & Kamera",
+      "lines": [
+        "02 · Karakter & Kamera"
+      ],
+      "size": 11.5,
+      "font": "bold",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 4,
+      "rect": [
+        322,
+        528,
+        544,
+        582.439
+      ],
+      "text": "Awak kapal (Rogue) dikendalikan dengan WASD relatif terhadap kamera Perspective third-person follow (mouse-look & scroll zoom) dengan senjata terlihat.",
+      "lines": [
+        "Awak kapal (Rogue) dikendalikan dengan WASD",
+        "relatif terhadap kamera Perspective third-person",
+        "follow (mouse-look & scroll zoom) dengan",
+        "senjata terlihat."
+      ],
+      "size": 10.1,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.38
+    },
+    {
+      "page": 4,
+      "rect": [
+        53,
+        634,
+        275,
+        648.375
+      ],
+      "text": "03 · HUD Ikonik & Artefak",
+      "lines": [
+        "03 · HUD Ikonik & Artefak"
+      ],
+      "size": 11.5,
+      "font": "bold",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 4,
+      "rect": [
+        53,
+        658,
+        275,
+        712.439
+      ],
+      "text": "Panel berbingkai emas menampilkan HP (100/100), stamina, ramuan [Q], progres puzzle (0/2), tiga slot ikon artefak, serta petunjuk kontrol di bawah.",
+      "lines": [
+        "Panel berbingkai emas menampilkan HP",
+        "(100/100), stamina, ramuan [Q], progres puzzle",
+        "(0/2), tiga slot ikon artefak, serta petunjuk kontrol",
+        "di bawah."
+      ],
+      "size": 10.1,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.38
+    },
+    {
+      "page": 4,
+      "rect": [
+        322,
+        634,
+        544,
+        648.375
+      ],
+      "text": "04 · Kompas & Tiga Musuh",
+      "lines": [
+        "04 · Kompas & Tiga Musuh"
+      ],
+      "size": 11.5,
+      "font": "bold",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 4,
+      "rect": [
+        322,
+        658,
+        544,
+        712.439
+      ],
+      "text": "Kompas atas menampilkan ikon dan jarak objektif secara dinamis; ketiga tipe penjaga (Standard Melee, Heavy Melee, Ranged) berjaga di jalur utama.",
+      "lines": [
+        "Kompas atas menampilkan ikon dan jarak",
+        "objektif secara dinamis; ketiga tipe penjaga",
+        "(Standard Melee, Heavy Melee, Ranged) berjaga",
+        "di jalur utama."
+      ],
+      "size": 10.1,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.38
+    },
+    {
+      "page": 4,
+      "rect": [
+        38,
+        756,
+        557,
+        767.25
+      ],
+      "text": "Seluruh elemen tampilan di atas merupakan hasil render nyata aplikasi, bukan mockup atau concept art.",
+      "lines": [
+        "Seluruh elemen tampilan di atas merupakan hasil render nyata aplikasi, bukan mockup atau concept art."
+      ],
+      "size": 9,
+      "font": "body",
+      "color": [
+        0.34509803921568627,
+        0.4196078431372549,
+        0.42745098039215684
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 5,
+      "rect": [
+        34,
+        809.89,
+        464,
+        819.015
+      ],
+      "text": "THE LOST ISLAND  /  SUPPORTING APPLICATION VIEWS",
+      "lines": [
+        "THE LOST ISLAND / SUPPORTING APPLICATION VIEWS"
+      ],
+      "size": 7.3,
+      "font": "bold",
+      "color": [
+        0.34509803921568627,
+        0.4196078431372549,
+        0.42745098039215684
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 5,
+      "rect": [
+        540.276,
+        807.89,
+        565.276,
+        819.14
+      ],
+      "text": "05",
+      "lines": [
+        "05"
+      ],
+      "size": 9,
+      "font": "bold",
+      "color": [
+        0.8862745098039215,
+        0.5607843137254902,
+        0.43529411764705883
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 5,
+      "rect": [
+        38,
+        40,
+        548,
+        51.25
+      ],
+      "text": "ITERATION 03 / MENU & MAP VIEWS",
+      "lines": [
+        "ITERATION 03 / MENU & MAP VIEWS"
+      ],
+      "size": 9,
+      "font": "bold",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.2
+    },
+    {
+      "page": 5,
+      "rect": [
+        38,
+        62,
+        553,
+        143.55
+      ],
+      "text": "Menu & Island Map\nImplementation",
+      "lines": [
+        "Menu & Island Map",
+        "Implementation"
+      ],
+      "size": 35,
+      "font": "title",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.08
+    },
+    {
+      "page": 5,
+      "rect": [
+        38,
+        144,
+        557,
+        172.09
+      ],
+      "text": "Dua tangkapan layar tambahan berikut memperlihatkan antarmuka Main Menu berbingkai tematik serta fitur Peta Pulau interaktif (tombol M).",
+      "lines": [
+        "Dua tangkapan layar tambahan berikut memperlihatkan antarmuka Main Menu berbingkai tematik serta fitur",
+        "Peta Pulau interaktif (tombol M)."
+      ],
+      "size": 10.6,
+      "font": "body",
+      "color": [
+        0.34509803921568627,
+        0.4196078431372549,
+        0.42745098039215684
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 5,
+      "rect": [
+        38,
+        367,
+        332,
+        377.375
+      ],
+      "text": "Tampilan Main Menu — Cinzel/Nunito, border emas & opsi simpanan.",
+      "lines": [
+        "Tampilan Main Menu — Cinzel/Nunito, border emas & opsi simpanan."
+      ],
+      "size": 8.3,
+      "font": "body",
+      "color": [
+        0.34509803921568627,
+        0.4196078431372549,
+        0.42745098039215684
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 5,
+      "rect": [
+        357,
+        200,
+        477,
+        209.625
+      ],
+      "text": "VIEW 01 · MAIN MENU",
+      "lines": [
+        "VIEW 01 · MAIN MENU"
+      ],
+      "size": 7.7,
+      "font": "bold",
+      "color": [
+        1.0,
+        0.996078431372549,
+        0.9725490196078431
+      ],
+      "leading": 1.1
+    },
+    {
+      "page": 5,
+      "rect": [
+        350,
+        226,
+        557,
+        243.75
+      ],
+      "text": "Seed, Simpanan & Audio",
+      "lines": [
+        "Seed, Simpanan & Audio"
+      ],
+      "size": 14.2,
+      "font": "bold",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 5,
+      "rect": [
+        350,
+        252,
+        557,
+        306.978
+      ],
+      "text": "Menu utama menyediakan opsi Lanjutkan dari Simpanan, input seed manual atau acak, toggle pulau prosedural, serta kontrol volume audio sebelum memasuki permainan.",
+      "lines": [
+        "Menu utama menyediakan opsi Lanjutkan",
+        "dari Simpanan, input seed manual atau acak,",
+        "toggle pulau prosedural, serta kontrol volume",
+        "audio sebelum memasuki permainan."
+      ],
+      "size": 10.2,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.38
+    },
+    {
+      "page": 5,
+      "rect": [
+        57,
+        424,
+        189,
+        433.625
+      ],
+      "text": "VIEW 02 · ISLAND MAP (M)",
+      "lines": [
+        "VIEW 02 · ISLAND MAP (M)"
+      ],
+      "size": 7.7,
+      "font": "bold",
+      "color": [
+        1.0,
+        0.996078431372549,
+        0.9725490196078431
+      ],
+      "leading": 1.1
+    },
+    {
+      "page": 5,
+      "rect": [
+        50,
+        450,
+        246,
+        467.75
+      ],
+      "text": "Peta Pulau Prosedural",
+      "lines": [
+        "Peta Pulau Prosedural"
+      ],
+      "size": 14.2,
+      "font": "bold",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 5,
+      "rect": [
+        50,
+        476,
+        246,
+        545.054
+      ],
+      "text": "Peta pulau dirender langsung dari heightfield terrain seed aktif (skala 250×250 m), menampilkan garis pantai, rute jalur emas, ikon objektif, area jaga, dan posisi pemain.",
+      "lines": [
+        "Peta pulau dirender langsung dari",
+        "heightfield terrain seed aktif (skala",
+        "250×250 m), menampilkan garis pantai,",
+        "rute jalur emas, ikon objektif, area jaga,",
+        "dan posisi pemain."
+      ],
+      "size": 10.2,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.38
+    },
+    {
+      "page": 5,
+      "rect": [
+        260,
+        588,
+        546,
+        598.375
+      ],
+      "text": "Peta Pulau (M) menampilkan relief seed 42, rute, dan daftar objektif.",
+      "lines": [
+        "Peta Pulau (M) menampilkan relief seed 42, rute, dan daftar objektif."
+      ],
+      "size": 8.3,
+      "font": "body",
+      "color": [
+        0.34509803921568627,
+        0.4196078431372549,
+        0.42745098039215684
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 5,
+      "rect": [
+        52,
+        658,
+        200,
+        688.6
+      ],
+      "text": "Status Implementasi\nPulau 1",
+      "lines": [
+        "Status Implementasi",
+        "Pulau 1"
+      ],
+      "size": 12,
+      "font": "bold",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.3
+    },
+    {
+      "page": 5,
+      "rect": [
+        210,
+        658,
+        546,
+        725.7
+      ],
+      "text": "Scene utama island_game.tscn pada Godot 4.7.2 (GDScript, renderer Compatibility) telah mengintegrasikan menu simpan/lanjutkan, terrain prosedural berbasis seed, shader air & blur, HUD ikon, peta pulau (M), encounter tiga musuh, dua puzzle, pendakian, serta boss Penjaga Gerbang.",
+      "lines": [
+        "Scene utama island_game.tscn pada Godot 4.7.2 (GDScript, renderer",
+        "Compatibility) telah mengintegrasikan menu simpan/lanjutkan, terrain",
+        "prosedural berbasis seed, shader air & blur, HUD ikon, peta pulau (M),",
+        "encounter tiga musuh, dua puzzle, pendakian, serta boss Penjaga",
+        "Gerbang."
+      ],
+      "size": 10.0,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.38
+    },
+    {
+      "page": 5,
+      "rect": [
+        38,
+        756,
+        557,
+        767.25
+      ],
+      "text": "Target platform: PC Windows single-player offline · Proyek Komputer Grafis.",
+      "lines": [
+        "Target platform: PC Windows single-player offline · Proyek Komputer Grafis."
+      ],
+      "size": 9,
+      "font": "body",
+      "color": [
+        0.34509803921568627,
+        0.4196078431372549,
+        0.42745098039215684
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 6,
+      "rect": [
+        34,
+        809.89,
+        464,
+        819.015
+      ],
+      "text": "THE LOST ISLAND  /  GAME OVERVIEW",
+      "lines": [
+        "THE LOST ISLAND / GAME OVERVIEW"
+      ],
+      "size": 7.3,
+      "font": "bold",
+      "color": [
+        0.34509803921568627,
+        0.4196078431372549,
+        0.42745098039215684
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 6,
+      "rect": [
+        540.276,
+        807.89,
+        565.276,
+        819.14
+      ],
+      "text": "06",
+      "lines": [
+        "06"
+      ],
+      "size": 9,
+      "font": "bold",
+      "color": [
+        0.8862745098039215,
+        0.5607843137254902,
+        0.43529411764705883
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 6,
+      "rect": [
+        38,
+        40,
+        548,
+        51.25
+      ],
+      "text": "CONCEPT / LEVEL 1",
+      "lines": [
+        "CONCEPT / LEVEL 1"
+      ],
+      "size": 9,
+      "font": "bold",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.2
+    },
+    {
+      "page": 6,
+      "rect": [
+        38,
+        65,
+        553,
+        118.75
+      ],
+      "text": "Game Overview",
+      "lines": [
+        "Game Overview"
+      ],
+      "size": 43,
+      "font": "title",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.08
+    },
+    {
+      "page": 6,
+      "rect": [
+        38,
+        145,
+        273,
+        219.75
+      ],
+      "text": "The Lost Island adalah gim petualangan 3D tentang awak kapal yang terdampar, tiga artefak kuno, dan penjaga gerbang menuju dermaga.",
+      "lines": [
+        "The Lost Island adalah gim petualangan",
+        "3D tentang awak kapal yang terdampar,",
+        "tiga artefak kuno, dan penjaga gerbang",
+        "menuju dermaga."
+      ],
+      "size": 13,
+      "font": "serif",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.5
+    },
+    {
+      "page": 6,
+      "rect": [
+        303,
+        321,
+        557,
+        331.375
+      ],
+      "text": "Environment concept",
+      "lines": [
+        "Environment concept"
+      ],
+      "size": 8.3,
+      "font": "body",
+      "color": [
+        0.34509803921568627,
+        0.4196078431372549,
+        0.42745098039215684
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 6,
+      "rect": [
+        51,
+        377,
+        191,
+        387.0
+      ],
+      "text": "PLATFORM",
+      "lines": [
+        "PLATFORM"
+      ],
+      "size": 8,
+      "font": "bold",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 6,
+      "rect": [
+        51,
+        395,
+        191,
+        413.75
+      ],
+      "text": "PC",
+      "lines": [
+        "PC"
+      ],
+      "size": 15,
+      "font": "title",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 6,
+      "rect": [
+        227,
+        377,
+        367,
+        387.0
+      ],
+      "text": "MODE",
+      "lines": [
+        "MODE"
+      ],
+      "size": 8,
+      "font": "bold",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 6,
+      "rect": [
+        227,
+        395,
+        367,
+        413.75
+      ],
+      "text": "Single-player",
+      "lines": [
+        "Single-player"
+      ],
+      "size": 15,
+      "font": "title",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 6,
+      "rect": [
+        403,
+        377,
+        543,
+        387.0
+      ],
+      "text": "CONNECTION",
+      "lines": [
+        "CONNECTION"
+      ],
+      "size": 8,
+      "font": "bold",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 6,
+      "rect": [
+        403,
+        395,
+        543,
+        413.75
+      ],
+      "text": "Fully offline",
+      "lines": [
+        "Fully offline"
+      ],
+      "size": 15,
+      "font": "title",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 6,
+      "rect": [
+        38,
+        470,
+        557,
+        498.75
+      ],
+      "text": "Design Pillars",
+      "lines": [
+        "Design Pillars"
+      ],
+      "size": 23,
+      "font": "title",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 6,
+      "rect": [
+        38,
+        518,
+        80,
+        545.5
+      ],
+      "text": "01",
+      "lines": [
+        "01"
+      ],
+      "size": 22,
+      "font": "title",
+      "color": [
+        0.8862745098039215,
+        0.5607843137254902,
+        0.43529411764705883
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 6,
+      "rect": [
+        93,
+        518,
+        547,
+        534.25
+      ],
+      "text": "Guided Exploration",
+      "lines": [
+        "Guided Exploration"
+      ],
+      "size": 13,
+      "font": "bold",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 6,
+      "rect": [
+        93,
+        542,
+        547,
+        570.62
+      ],
+      "text": "Landmark, jalur alternatif, dan shortcut membantu pemain menemukan objektif dalam urutan yang fleksibel.",
+      "lines": [
+        "Landmark, jalur alternatif, dan shortcut membantu pemain menemukan objektif dalam urutan",
+        "yang fleksibel."
+      ],
+      "size": 10.8,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 6,
+      "rect": [
+        38,
+        591,
+        80,
+        618.5
+      ],
+      "text": "02",
+      "lines": [
+        "02"
+      ],
+      "size": 22,
+      "font": "title",
+      "color": [
+        0.8862745098039215,
+        0.5607843137254902,
+        0.43529411764705883
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 6,
+      "rect": [
+        93,
+        591,
+        547,
+        607.25
+      ],
+      "text": "Readable Challenges",
+      "lines": [
+        "Readable Challenges"
+      ],
+      "size": 13,
+      "font": "bold",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 6,
+      "rect": [
+        93,
+        615,
+        547,
+        643.62
+      ],
+      "text": "Puzzle memiliki petunjuk visual. Musuh dan boss memberi tanda sebelum serangan agar pemain dapat menentukan respons.",
+      "lines": [
+        "Puzzle memiliki petunjuk visual. Musuh dan boss memberi tanda sebelum serangan agar",
+        "pemain dapat menentukan respons."
+      ],
+      "size": 10.8,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 6,
+      "rect": [
+        38,
+        664,
+        80,
+        691.5
+      ],
+      "text": "03",
+      "lines": [
+        "03"
+      ],
+      "size": 22,
+      "font": "title",
+      "color": [
+        0.8862745098039215,
+        0.5607843137254902,
+        0.43529411764705883
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 6,
+      "rect": [
+        93,
+        664,
+        547,
+        680.25
+      ],
+      "text": "Stylized Island",
+      "lines": [
+        "Stylized Island"
+      ],
+      "size": 13,
+      "font": "bold",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 6,
+      "rect": [
+        93,
+        688,
+        547,
+        716.62
+      ],
+      "text": "Bentuk low-poly, elevasi moderat, dan tiga biome memberi karakter pada ruang eksplorasi Level 1.",
+      "lines": [
+        "Bentuk low-poly, elevasi moderat, dan tiga biome memberi karakter pada ruang eksplorasi",
+        "Level 1."
+      ],
+      "size": 10.8,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 6,
+      "rect": [
+        38,
+        759,
+        557,
+        770.25
+      ],
+      "text": "Target pengalaman: eksplorasi, puzzle ringan, dan pertarungan melee dalam satu level yang dapat ditamatkan.",
+      "lines": [
+        "Target pengalaman: eksplorasi, puzzle ringan, dan pertarungan melee dalam satu level yang dapat ditamatkan."
+      ],
+      "size": 9,
+      "font": "body",
+      "color": [
+        0.34509803921568627,
+        0.4196078431372549,
+        0.42745098039215684
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 7,
+      "rect": [
+        34,
+        809.89,
+        464,
+        819.015
+      ],
+      "text": "THE LOST ISLAND  /  STORY & SETTING",
+      "lines": [
+        "THE LOST ISLAND / STORY & SETTING"
+      ],
+      "size": 7.3,
+      "font": "bold",
+      "color": [
+        0.7176470588235294,
+        0.803921568627451,
+        0.7411764705882353
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 7,
+      "rect": [
+        540.276,
+        807.89,
+        565.276,
+        819.14
+      ],
+      "text": "07",
+      "lines": [
+        "07"
+      ],
+      "size": 9,
+      "font": "bold",
+      "color": [
+        0.8862745098039215,
+        0.5607843137254902,
+        0.43529411764705883
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 7,
+      "rect": [
+        38,
+        40,
+        548,
+        51.25
+      ],
+      "text": "NARRATIVE / LEVEL 1",
+      "lines": [
+        "NARRATIVE / LEVEL 1"
+      ],
+      "size": 9,
+      "font": "bold",
+      "color": [
+        0.7176470588235294,
+        0.803921568627451,
+        0.7411764705882353
+      ],
+      "leading": 1.2
+    },
+    {
+      "page": 7,
+      "rect": [
+        38,
+        65,
+        553,
+        113.75
+      ],
+      "text": "Story & Setting",
+      "lines": [
+        "Story & Setting"
+      ],
+      "size": 39,
+      "font": "serif",
+      "color": [
+        0.9686274509803922,
+        0.9529411764705882,
+        0.9137254901960784
+      ],
+      "leading": 1.08
+    },
+    {
+      "page": 7,
+      "rect": [
+        38,
+        146,
+        557,
+        199.125
+      ],
+      "text": "Badai merusak kapal dan membawa seorang awak ke bekas pulau penjagaan jalur pelayaran. Dermaga terlindung berada di sisi lain pulau, tetapi jalan menuju ke sana ditutup oleh gerbang kuno.",
+      "lines": [
+        "Badai merusak kapal dan membawa seorang awak ke bekas pulau penjagaan jalur",
+        "pelayaran. Dermaga terlindung berada di sisi lain pulau, tetapi jalan menuju ke sana ditutup",
+        "oleh gerbang kuno."
+      ],
+      "size": 12.5,
+      "font": "body",
+      "color": [
+        0.9686274509803922,
+        0.9529411764705882,
+        0.9137254901960784
+      ],
+      "leading": 1.5
+    },
+    {
+      "page": 7,
+      "rect": [
+        57,
+        625,
+        538,
+        635.5
+      ],
+      "text": "Original island concept",
+      "lines": [
+        "Original island concept"
+      ],
+      "size": 8.4,
+      "font": "body",
+      "color": [
+        0.7176470588235294,
+        0.803921568627451,
+        0.7411764705882353
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 7,
+      "rect": [
+        38,
+        662,
+        280,
+        680.75
+      ],
+      "text": "Energy Keys",
+      "lines": [
+        "Energy Keys"
+      ],
+      "size": 15,
+      "font": "bold",
+      "color": [
+        0.7176470588235294,
+        0.803921568627451,
+        0.7411764705882353
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 7,
+      "rect": [
+        38,
+        692,
+        280,
+        734.93
+      ],
+      "text": "Tiga artefak mengaktifkan kembali sistem gerbang dan golem yang masih menjalankan perintah lama untuk menolak penyusup.",
+      "lines": [
+        "Tiga artefak mengaktifkan kembali sistem gerbang",
+        "dan golem yang masih menjalankan perintah lama",
+        "untuk menolak penyusup."
+      ],
+      "size": 10.6,
+      "font": "body",
+      "color": [
+        0.9686274509803922,
+        0.9529411764705882,
+        0.9137254901960784
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 7,
+      "rect": [
+        314,
+        662,
+        557,
+        680.75
+      ],
+      "text": "Environmental Storytelling",
+      "lines": [
+        "Environmental Storytelling"
+      ],
+      "size": 15,
+      "font": "bold",
+      "color": [
+        0.7176470588235294,
+        0.803921568627451,
+        0.7411764705882353
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 7,
+      "rect": [
+        314,
+        692,
+        557,
+        734.93
+      ],
+      "text": "Pembukaan singkat, relief lingkungan, dan penutup menyampaikan cerita tanpa kebutuhan NPC atau dialog panjang.",
+      "lines": [
+        "Pembukaan singkat, relief lingkungan, dan penutup",
+        "menyampaikan cerita tanpa kebutuhan NPC atau",
+        "dialog panjang."
+      ],
+      "size": 10.6,
+      "font": "body",
+      "color": [
+        0.9686274509803922,
+        0.9529411764705882,
+        0.9137254901960784
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 8,
+      "rect": [
+        34,
+        809.89,
+        464,
+        819.015
+      ],
+      "text": "THE LOST ISLAND  /  CORE GAMEPLAY LOOP",
+      "lines": [
+        "THE LOST ISLAND / CORE GAMEPLAY LOOP"
+      ],
+      "size": 7.3,
+      "font": "bold",
+      "color": [
+        0.34509803921568627,
+        0.4196078431372549,
+        0.42745098039215684
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 8,
+      "rect": [
+        540.276,
+        807.89,
+        565.276,
+        819.14
+      ],
+      "text": "08",
+      "lines": [
+        "08"
+      ],
+      "size": 9,
+      "font": "bold",
+      "color": [
+        0.8862745098039215,
+        0.5607843137254902,
+        0.43529411764705883
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 8,
+      "rect": [
+        38,
+        40,
+        548,
+        51.25
+      ],
+      "text": "PLAYER PROGRESSION",
+      "lines": [
+        "PLAYER PROGRESSION"
+      ],
+      "size": 9,
+      "font": "bold",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.2
+    },
+    {
+      "page": 8,
+      "rect": [
+        38,
+        65,
+        553,
+        158.2
+      ],
+      "text": "Core Gameplay\nLoop",
+      "lines": [
+        "Core Gameplay",
+        "Loop"
+      ],
+      "size": 40,
+      "font": "title",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.08
+    },
+    {
+      "page": 8,
+      "rect": [
+        38,
+        176,
+        557,
+        207.8
+      ],
+      "text": "Pemain memilih tujuan, membaca lingkungan, menyelesaikan tantangan, lalu kembali ke jalur utama. Ketiga artefak diperlukan untuk memulai pertarungan akhir.",
+      "lines": [
+        "Pemain memilih tujuan, membaca lingkungan, menyelesaikan tantangan, lalu kembali ke jalur",
+        "utama. Ketiga artefak diperlukan untuk memulai pertarungan akhir."
+      ],
+      "size": 12,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 8,
+      "rect": [
+        278,
+        283,
+        333,
+        294.25
+      ],
+      "text": "START",
+      "lines": [
+        "START"
+      ],
+      "size": 9,
+      "font": "bold",
+      "color": [
+        1.0,
+        0.996078431372549,
+        0.9725490196078431
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 8,
+      "rect": [
+        54,
+        397,
+        185,
+        412.0
+      ],
+      "text": "Symbol Pillars",
+      "lines": [
+        "Symbol Pillars"
+      ],
+      "size": 12,
+      "font": "bold",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 8,
+      "rect": [
+        54,
+        424,
+        185,
+        452.09
+      ],
+      "text": "Grassland\nPuzzle urutan simbol",
+      "lines": [
+        "Grassland",
+        "Puzzle urutan simbol"
+      ],
+      "size": 10.6,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 8,
+      "rect": [
+        232,
+        397,
+        363,
+        412.0
+      ],
+      "text": "Energy Path",
+      "lines": [
+        "Energy Path"
+      ],
+      "size": 12,
+      "font": "bold",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 8,
+      "rect": [
+        232,
+        424,
+        363,
+        452.09
+      ],
+      "text": "Forest\nPuzzle sambungan energi",
+      "lines": [
+        "Forest",
+        "Puzzle sambungan energi"
+      ],
+      "size": 10.6,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 8,
+      "rect": [
+        410,
+        397,
+        541,
+        412.0
+      ],
+      "text": "Summit Route",
+      "lines": [
+        "Summit Route"
+      ],
+      "size": 12,
+      "font": "bold",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 8,
+      "rect": [
+        410,
+        424,
+        541,
+        452.09
+      ],
+      "text": "Rocky Highlands\nTraversal dan penjaga",
+      "lines": [
+        "Rocky Highlands",
+        "Traversal dan penjaga"
+      ],
+      "size": 10.6,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 8,
+      "rect": [
+        156,
+        634,
+        441,
+        647.75
+      ],
+      "text": "Pasang artefak dan aktifkan penjaga",
+      "lines": [
+        "Pasang artefak dan aktifkan penjaga"
+      ],
+      "size": 11,
+      "font": "bold",
+      "color": [
+        1.0,
+        0.996078431372549,
+        0.9725490196078431
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 8,
+      "rect": [
+        137,
+        705,
+        462,
+        730.0
+      ],
+      "text": "Defeat the Gatekeeper",
+      "lines": [
+        "Defeat the Gatekeeper"
+      ],
+      "size": 20,
+      "font": "title",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 8,
+      "rect": [
+        137,
+        741,
+        462,
+        768.825
+      ],
+      "text": "Kemenangan membuka gerbang. Melewatinya menyelesaikan Level 1.",
+      "lines": [
+        "Kemenangan membuka gerbang. Melewatinya menyelesaikan Level",
+        "1."
+      ],
+      "size": 10.5,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 9,
+      "rect": [
+        34,
+        809.89,
+        464,
+        819.015
+      ],
+      "text": "THE LOST ISLAND  /  WORLD DESIGN",
+      "lines": [
+        "THE LOST ISLAND / WORLD DESIGN"
+      ],
+      "size": 7.3,
+      "font": "bold",
+      "color": [
+        0.34509803921568627,
+        0.4196078431372549,
+        0.42745098039215684
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 9,
+      "rect": [
+        540.276,
+        807.89,
+        565.276,
+        819.14
+      ],
+      "text": "09",
+      "lines": [
+        "09"
+      ],
+      "size": 9,
+      "font": "bold",
+      "color": [
+        0.8862745098039215,
+        0.5607843137254902,
+        0.43529411764705883
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 9,
+      "rect": [
+        38,
+        40,
+        548,
+        51.25
+      ],
+      "text": "ISLAND / BASELINE LAYOUT",
+      "lines": [
+        "ISLAND / BASELINE LAYOUT"
+      ],
+      "size": 9,
+      "font": "bold",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.2
+    },
+    {
+      "page": 9,
+      "rect": [
+        38,
+        65,
+        553,
+        118.75
+      ],
+      "text": "World Design",
+      "lines": [
+        "World Design"
+      ],
+      "size": 43,
+      "font": "title",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.08
+    },
+    {
+      "page": 9,
+      "rect": [
+        399,
+        136,
+        550,
+        145.625
+      ],
+      "text": "BASELINE 250 × 250 M",
+      "lines": [
+        "BASELINE 250 × 250 M"
+      ],
+      "size": 7.7,
+      "font": "bold",
+      "color": [
+        1.0,
+        0.996078431372549,
+        0.9725490196078431
+      ],
+      "leading": 1.1
+    },
+    {
+      "page": 9,
+      "rect": [
+        88,
+        374,
+        178,
+        383.625
+      ],
+      "text": "FOREST",
+      "lines": [
+        "FOREST"
+      ],
+      "size": 7.7,
+      "font": "bold",
+      "color": [
+        1.0,
+        0.996078431372549,
+        0.9725490196078431
+      ],
+      "leading": 1.1
+    },
+    {
+      "page": 9,
+      "rect": [
+        309,
+        209,
+        471,
+        218.625
+      ],
+      "text": "ROCKY HIGHLANDS",
+      "lines": [
+        "ROCKY HIGHLANDS"
+      ],
+      "size": 7.7,
+      "font": "bold",
+      "color": [
+        1.0,
+        0.996078431372549,
+        0.9725490196078431
+      ],
+      "leading": 1.1
+    },
+    {
+      "page": 9,
+      "rect": [
+        183,
+        483,
+        288,
+        492.625
+      ],
+      "text": "GRASSLAND",
+      "lines": [
+        "GRASSLAND"
+      ],
+      "size": 7.7,
+      "font": "bold",
+      "color": [
+        1.0,
+        0.996078431372549,
+        0.9725490196078431
+      ],
+      "leading": 1.1
+    },
+    {
+      "page": 9,
+      "rect": [
+        57,
+        523,
+        540,
+        533.375
+      ],
+      "text": "Skema hubungan area. Posisi dan variasi bentuk pulau dibangkitkan secara prosedural per seed.",
+      "lines": [
+        "Skema hubungan area. Posisi dan variasi bentuk pulau dibangkitkan secara prosedural per seed."
+      ],
+      "size": 8.3,
+      "font": "body",
+      "color": [
+        0.34509803921568627,
+        0.4196078431372549,
+        0.42745098039215684
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 9,
+      "rect": [
+        54,
+        593,
+        271,
+        608.0
+      ],
+      "text": "Navigation",
+      "lines": [
+        "Navigation"
+      ],
+      "size": 12,
+      "font": "bold",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 9,
+      "rect": [
+        54,
+        620,
+        271,
+        663.335
+      ],
+      "text": "Grassland mengenalkan kontrol. Forest dan Rocky Highlands bercabang dari jalur penghubung. Gerbang menjadi landmark.",
+      "lines": [
+        "Grassland mengenalkan kontrol. Forest dan",
+        "Rocky Highlands bercabang dari jalur",
+        "penghubung. Gerbang menjadi landmark."
+      ],
+      "size": 10.7,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 9,
+      "rect": [
+        323,
+        593,
+        541,
+        608.0
+      ],
+      "text": "Return Routes",
+      "lines": [
+        "Return Routes"
+      ],
+      "size": 12,
+      "font": "bold",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 9,
+      "rect": [
+        323,
+        620,
+        541,
+        663.335
+      ],
+      "text": "Shortcut mengurangi pengulangan perjalanan. Lokasi objektif dan ruang traversal tetap divalidasi pada setiap seed.",
+      "lines": [
+        "Shortcut mengurangi pengulangan",
+        "perjalanan. Lokasi objektif dan ruang",
+        "traversal tetap divalidasi pada setiap seed."
+      ],
+      "size": 10.7,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 9,
+      "rect": [
+        38,
+        735,
+        557,
+        762.295
+      ],
+      "text": "Durasi dapat melebihi usulan 15–20 menit. Target akhirnya ditentukan melalui playtest terhadap rute dan aktivitas pemain.",
+      "lines": [
+        "Durasi dapat melebihi usulan 15–20 menit. Target akhirnya ditentukan melalui playtest terhadap rute dan aktivitas",
+        "pemain."
+      ],
+      "size": 10.3,
+      "font": "body",
+      "color": [
+        0.34509803921568627,
+        0.4196078431372549,
+        0.42745098039215684
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 10,
+      "rect": [
+        34,
+        809.89,
+        464,
+        819.015
+      ],
+      "text": "THE LOST ISLAND  /  CAMERA & CONTROLS",
+      "lines": [
+        "THE LOST ISLAND / CAMERA & CONTROLS"
+      ],
+      "size": 7.3,
+      "font": "bold",
+      "color": [
+        0.34509803921568627,
+        0.4196078431372549,
+        0.42745098039215684
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 10,
+      "rect": [
+        540.276,
+        807.89,
+        565.276,
+        819.14
+      ],
+      "text": "10",
+      "lines": [
+        "10"
+      ],
+      "size": 9,
+      "font": "bold",
+      "color": [
+        0.8862745098039215,
+        0.5607843137254902,
+        0.43529411764705883
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 10,
+      "rect": [
+        38,
+        40,
+        548,
+        51.25
+      ],
+      "text": "PERSPECTIVE / ELEVATED FOLLOW",
+      "lines": [
+        "PERSPECTIVE / ELEVATED FOLLOW"
+      ],
+      "size": 9,
+      "font": "bold",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.2
+    },
+    {
+      "page": 10,
+      "rect": [
+        38,
+        65,
+        553,
+        113.75
+      ],
+      "text": "Camera & Controls",
+      "lines": [
+        "Camera & Controls"
+      ],
+      "size": 39,
+      "font": "title",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.08
+    },
+    {
+      "page": 10,
+      "rect": [
+        64,
+        198,
+        254,
+        210.5
+      ],
+      "text": "Perspective Camera",
+      "lines": [
+        "Perspective Camera"
+      ],
+      "size": 10,
+      "font": "bold",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 10,
+      "rect": [
+        377,
+        302,
+        528,
+        314.5
+      ],
+      "text": "Player",
+      "lines": [
+        "Player"
+      ],
+      "size": 10,
+      "font": "bold",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 10,
+      "rect": [
+        67,
+        393,
+        527,
+        403.625
+      ],
+      "text": "Skema posisi kamera elevated third-person follow (FOV 50°, jarak 4–14 m).",
+      "lines": [
+        "Skema posisi kamera elevated third-person follow (FOV 50°, jarak 4–14 m)."
+      ],
+      "size": 8.5,
+      "font": "body",
+      "color": [
+        0.34509803921568627,
+        0.4196078431372549,
+        0.42745098039215684
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 10,
+      "rect": [
+        54,
+        470,
+        271,
+        485.0
+      ],
+      "text": "Mouse-Look Orbit",
+      "lines": [
+        "Mouse-Look Orbit"
+      ],
+      "size": 12,
+      "font": "bold",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 10,
+      "rect": [
+        54,
+        497,
+        271,
+        540.74
+      ],
+      "text": "Mouse memutar kamera horizontal 360° secara langsung dengan sudut vertikal dibatasi (20°–65°) tanpa menahan tombol.",
+      "lines": [
+        "Mouse memutar kamera horizontal 360°",
+        "secara langsung dengan sudut vertikal",
+        "dibatasi (20°–65°) tanpa menahan tombol."
+      ],
+      "size": 10.8,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 10,
+      "rect": [
+        323,
+        470,
+        541,
+        485.0
+      ],
+      "text": "Movement & Zoom",
+      "lines": [
+        "Movement & Zoom"
+      ],
+      "size": 12,
+      "font": "bold",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 10,
+      "rect": [
+        323,
+        497,
+        541,
+        540.74
+      ],
+      "text": "Gerak WASD relatif terhadap kamera dan karakter menghadap arah gerak. Scroll mouse mengatur jarak pandang (4–14 m).",
+      "lines": [
+        "Gerak WASD relatif terhadap kamera dan",
+        "karakter menghadap arah gerak. Scroll",
+        "mouse mengatur jarak pandang (4–14 m)."
+      ],
+      "size": 10.8,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 10,
+      "rect": [
+        53,
+        620,
+        557,
+        633.25
+      ],
+      "text": "Smooth damping mengikuti movement dan lompatan tanpa hentakan.",
+      "lines": [
+        "Smooth damping mengikuti movement dan lompatan tanpa hentakan."
+      ],
+      "size": 10.6,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 10,
+      "rect": [
+        53,
+        643.25,
+        557,
+        656.5
+      ],
+      "text": "Tombol M membuka peta pulau prosedural; Esc membuka jeda serta pengaturan kontrol dan volume.",
+      "lines": [
+        "Tombol M membuka peta pulau prosedural; Esc membuka jeda serta pengaturan kontrol dan volume."
+      ],
+      "size": 10.6,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 10,
+      "rect": [
+        53,
+        666.5,
+        557,
+        679.75
+      ],
+      "text": "Analog kanan mengatur orbit kamera; serangan melee mengikuti arah hadap karakter tanpa lock-on.",
+      "lines": [
+        "Analog kanan mengatur orbit kamera; serangan melee mengikuti arah hadap karakter tanpa lock-on."
+      ],
+      "size": 10.6,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 10,
+      "rect": [
+        38,
+        758,
+        557,
+        769.25
+      ],
+      "text": "Framing menjaga keterbacaan simbol, jarak lompatan, musuh, dan telegraph boss.",
+      "lines": [
+        "Framing menjaga keterbacaan simbol, jarak lompatan, musuh, dan telegraph boss."
+      ],
+      "size": 9,
+      "font": "body",
+      "color": [
+        0.34509803921568627,
+        0.4196078431372549,
+        0.42745098039215684
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 11,
+      "rect": [
+        34,
+        809.89,
+        464,
+        819.015
+      ],
+      "text": "THE LOST ISLAND  /  SYMBOL PILLARS",
+      "lines": [
+        "THE LOST ISLAND / SYMBOL PILLARS"
+      ],
+      "size": 7.3,
+      "font": "bold",
+      "color": [
+        0.34509803921568627,
+        0.4196078431372549,
+        0.42745098039215684
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 11,
+      "rect": [
+        540.276,
+        807.89,
+        565.276,
+        819.14
+      ],
+      "text": "11",
+      "lines": [
+        "11"
+      ],
+      "size": 9,
+      "font": "bold",
+      "color": [
+        0.8862745098039215,
+        0.5607843137254902,
+        0.43529411764705883
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 11,
+      "rect": [
+        38,
+        40,
+        548,
+        51.25
+      ],
+      "text": "PUZZLE 01 / GRASSLAND",
+      "lines": [
+        "PUZZLE 01 / GRASSLAND"
+      ],
+      "size": 9,
+      "font": "bold",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.2
+    },
+    {
+      "page": 11,
+      "rect": [
+        38,
+        65,
+        553,
+        120.0
+      ],
+      "text": "Symbol Pillars",
+      "lines": [
+        "Symbol Pillars"
+      ],
+      "size": 44,
+      "font": "title",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.08
+    },
+    {
+      "page": 11,
+      "rect": [
+        38,
+        133,
+        557,
+        164.8
+      ],
+      "text": "Pada puzzle Pilar Simbol, pemain membaca relief dan mengaktifkan empat pilar sesuai urutan petunjuk.",
+      "lines": [
+        "Pada puzzle Pilar Simbol, pemain membaca relief dan mengaktifkan empat pilar sesuai urutan",
+        "petunjuk."
+      ],
+      "size": 12,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 11,
+      "rect": [
+        38,
+        551,
+        557,
+        561.75
+      ],
+      "text": "Concept art; bentuk simbol, urutan, dan layout merupakan ilustrasi mekanik.",
+      "lines": [
+        "Concept art; bentuk simbol, urutan, dan layout merupakan ilustrasi mekanik."
+      ],
+      "size": 8.6,
+      "font": "body",
+      "color": [
+        0.34509803921568627,
+        0.4196078431372549,
+        0.42745098039215684
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 11,
+      "rect": [
+        53,
+        582,
+        557,
+        595.5
+      ],
+      "text": "Relief tetap terlihat. Simbol dibedakan melalui bentuk, dengan warna sebagai pendukung.",
+      "lines": [
+        "Relief tetap terlihat. Simbol dibedakan melalui bentuk, dengan warna sebagai pendukung."
+      ],
+      "size": 10.8,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 11,
+      "rect": [
+        53,
+        605.5,
+        557,
+        619.0
+      ],
+      "text": "Interaksi pada pilar memberi feedback cahaya dan audio. Urutan benar membuka segel artefak.",
+      "lines": [
+        "Interaksi pada pilar memberi feedback cahaya dan audio. Urutan benar membuka segel artefak."
+      ],
+      "size": 10.8,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 11,
+      "rect": [
+        53,
+        629.0,
+        557,
+        642.5
+      ],
+      "text": "Urutan salah mereset rangkaian tanpa damage atau kehilangan item.",
+      "lines": [
+        "Urutan salah mereset rangkaian tanpa damage atau kehilangan item."
+      ],
+      "size": 10.8,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 11,
+      "rect": [
+        53,
+        652.5,
+        557,
+        666.0
+      ],
+      "text": "Musuh tidak mengganggu puzzle. Status selesai bertahan setelah respawn selama sesi.",
+      "lines": [
+        "Musuh tidak mengganggu puzzle. Status selesai bertahan setelah respawn selama sesi."
+      ],
+      "size": 10.8,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 12,
+      "rect": [
+        34,
+        809.89,
+        464,
+        819.015
+      ],
+      "text": "THE LOST ISLAND  /  ENERGY PATH",
+      "lines": [
+        "THE LOST ISLAND / ENERGY PATH"
+      ],
+      "size": 7.3,
+      "font": "bold",
+      "color": [
+        0.34509803921568627,
+        0.4196078431372549,
+        0.42745098039215684
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 12,
+      "rect": [
+        540.276,
+        807.89,
+        565.276,
+        819.14
+      ],
+      "text": "12",
+      "lines": [
+        "12"
+      ],
+      "size": 9,
+      "font": "bold",
+      "color": [
+        0.8862745098039215,
+        0.5607843137254902,
+        0.43529411764705883
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 12,
+      "rect": [
+        38,
+        40,
+        548,
+        51.25
+      ],
+      "text": "PUZZLE 02 / FOREST",
+      "lines": [
+        "PUZZLE 02 / FOREST"
+      ],
+      "size": 9,
+      "font": "bold",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.2
+    },
+    {
+      "page": 12,
+      "rect": [
+        38,
+        65,
+        553,
+        122.5
+      ],
+      "text": "Energy Path",
+      "lines": [
+        "Energy Path"
+      ],
+      "size": 46,
+      "font": "title",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.08
+    },
+    {
+      "page": 12,
+      "rect": [
+        38,
+        133,
+        557,
+        164.8
+      ],
+      "text": "Pada puzzle Jalur Energi, tiga panel diputar untuk menyambungkan kristal sumber ke altar artefak.",
+      "lines": [
+        "Pada puzzle Jalur Energi, tiga panel diputar untuk menyambungkan kristal sumber ke altar",
+        "artefak."
+      ],
+      "size": 12,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 12,
+      "rect": [
+        38,
+        495,
+        557,
+        505.75
+      ],
+      "text": "Concept art; susunan dan orientasi panel menjadi acuan mekanik rotasi 90°.",
+      "lines": [
+        "Concept art; susunan dan orientasi panel menjadi acuan mekanik rotasi 90°."
+      ],
+      "size": 8.6,
+      "font": "body",
+      "color": [
+        0.34509803921568627,
+        0.4196078431372549,
+        0.42745098039215684
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 12,
+      "rect": [
+        38,
+        540,
+        287,
+        561.25
+      ],
+      "text": "Interaction",
+      "lines": [
+        "Interaction"
+      ],
+      "size": 17,
+      "font": "title",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 12,
+      "rect": [
+        38,
+        578,
+        287,
+        622.55
+      ],
+      "text": "Setiap interaksi memutar panel 90°. Ukiran jalur lurus atau siku menunjukkan sambungan, sedangkan energi mengikuti jalur dari sumber.",
+      "lines": [
+        "Setiap interaksi memutar panel 90°. Ukiran jalur",
+        "lurus atau siku menunjukkan sambungan,",
+        "sedangkan energi mengikuti jalur dari sumber."
+      ],
+      "size": 11,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 12,
+      "rect": [
+        307,
+        540,
+        557,
+        561.25
+      ],
+      "text": "Completion",
+      "lines": [
+        "Completion"
+      ],
+      "size": 17,
+      "font": "title",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 12,
+      "rect": [
+        307,
+        578,
+        557,
+        622.55
+      ],
+      "text": "Sambungan lengkap membuka segel artefak. Pemain bebas mencoba tanpa damage, timer, atau batas percobaan.",
+      "lines": [
+        "Sambungan lengkap membuka segel artefak.",
+        "Pemain bebas mencoba tanpa damage, timer,",
+        "atau batas percobaan."
+      ],
+      "size": 11,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 12,
+      "rect": [
+        38,
+        710,
+        557,
+        739.15
+      ],
+      "text": "Status selesai bertahan setelah respawn selama sesi. Sistem menggunakan konektivitas jalur; simulasi cahaya fisik tidak diperlukan.",
+      "lines": [
+        "Status selesai bertahan setelah respawn selama sesi. Sistem menggunakan konektivitas jalur; simulasi",
+        "cahaya fisik tidak diperlukan."
+      ],
+      "size": 11,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 13,
+      "rect": [
+        34,
+        809.89,
+        464,
+        819.015
+      ],
+      "text": "THE LOST ISLAND  /  SUMMIT ROUTE",
+      "lines": [
+        "THE LOST ISLAND / SUMMIT ROUTE"
+      ],
+      "size": 7.3,
+      "font": "bold",
+      "color": [
+        0.34509803921568627,
+        0.4196078431372549,
+        0.42745098039215684
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 13,
+      "rect": [
+        540.276,
+        807.89,
+        565.276,
+        819.14
+      ],
+      "text": "13",
+      "lines": [
+        "13"
+      ],
+      "size": 9,
+      "font": "bold",
+      "color": [
+        0.8862745098039215,
+        0.5607843137254902,
+        0.43529411764705883
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 13,
+      "rect": [
+        38,
+        40,
+        548,
+        51.25
+      ],
+      "text": "EXPLORATION CHALLENGE / ROCKY HIGHLANDS",
+      "lines": [
+        "EXPLORATION CHALLENGE / ROCKY HIGHLANDS"
+      ],
+      "size": 9,
+      "font": "bold",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.2
+    },
+    {
+      "page": 13,
+      "rect": [
+        38,
+        65,
+        553,
+        120.0
+      ],
+      "text": "Summit Route",
+      "lines": [
+        "Summit Route"
+      ],
+      "size": 44,
+      "font": "title",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.08
+    },
+    {
+      "page": 13,
+      "rect": [
+        38,
+        133,
+        557,
+        164.8
+      ],
+      "text": "Jalur Menuju Puncak menggabungkan pencarian rute, traversal, dan encounter menuju altar di dataran tinggi.",
+      "lines": [
+        "Jalur Menuju Puncak menggabungkan pencarian rute, traversal, dan encounter menuju altar di",
+        "dataran tinggi."
+      ],
+      "size": 12,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 13,
+      "rect": [
+        38,
+        491,
+        557,
+        501.75
+      ],
+      "text": "Environment concept; alur menara, lompatan, dan jembatan shortcut puncak.",
+      "lines": [
+        "Environment concept; alur menara, lompatan, dan jembatan shortcut puncak."
+      ],
+      "size": 8.6,
+      "font": "body",
+      "color": [
+        0.34509803921568627,
+        0.4196078431372549,
+        0.42745098039215684
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 13,
+      "rect": [
+        38,
+        532,
+        65,
+        548.25
+      ],
+      "text": "01",
+      "lines": [
+        "01"
+      ],
+      "size": 13,
+      "font": "bold",
+      "color": [
+        0.8862745098039215,
+        0.5607843137254902,
+        0.43529411764705883
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 13,
+      "rect": [
+        72,
+        532,
+        287,
+        550.75
+      ],
+      "text": "Trailhead",
+      "lines": [
+        "Trailhead"
+      ],
+      "size": 15,
+      "font": "title",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 13,
+      "rect": [
+        38,
+        562,
+        287,
+        590.09
+      ],
+      "text": "Checkpoint sebelum pendakian dan satu musuh melee di area combat yang cukup luas.",
+      "lines": [
+        "Checkpoint sebelum pendakian dan satu musuh",
+        "melee di area combat yang cukup luas."
+      ],
+      "size": 10.6,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 13,
+      "rect": [
+        307,
+        532,
+        334,
+        548.25
+      ],
+      "text": "02",
+      "lines": [
+        "02"
+      ],
+      "size": 13,
+      "font": "bold",
+      "color": [
+        0.8862745098039215,
+        0.5607843137254902,
+        0.43529411764705883
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 13,
+      "rect": [
+        341,
+        532,
+        556,
+        550.75
+      ],
+      "text": "Cliff Path",
+      "lines": [
+        "Cliff Path"
+      ],
+      "size": 15,
+      "font": "title",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 13,
+      "rect": [
+        307,
+        562,
+        556,
+        590.09
+      ],
+      "text": "Jalur berkelok dengan satu atau dua lompatan pendek dan ruang untuk membaca jarak.",
+      "lines": [
+        "Jalur berkelok dengan satu atau dua lompatan",
+        "pendek dan ruang untuk membaca jarak."
+      ],
+      "size": 10.6,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 13,
+      "rect": [
+        38,
+        636,
+        65,
+        652.25
+      ],
+      "text": "03",
+      "lines": [
+        "03"
+      ],
+      "size": 13,
+      "font": "bold",
+      "color": [
+        0.8862745098039215,
+        0.5607843137254902,
+        0.43529411764705883
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 13,
+      "rect": [
+        72,
+        636,
+        287,
+        654.75
+      ],
+      "text": "Guard Courtyard",
+      "lines": [
+        "Guard Courtyard"
+      ],
+      "size": 15,
+      "font": "title",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 13,
+      "rect": [
+        38,
+        666,
+        287,
+        694.09
+      ],
+      "text": "Satu melee dan satu ranged. Batu memberi perlindungan, dengan jalur pendekatan samping.",
+      "lines": [
+        "Satu melee dan satu ranged. Batu memberi",
+        "perlindungan, dengan jalur pendekatan samping."
+      ],
+      "size": 10.6,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 13,
+      "rect": [
+        307,
+        636,
+        334,
+        652.25
+      ],
+      "text": "04",
+      "lines": [
+        "04"
+      ],
+      "size": 13,
+      "font": "bold",
+      "color": [
+        0.8862745098039215,
+        0.5607843137254902,
+        0.43529411764705883
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 13,
+      "rect": [
+        341,
+        636,
+        556,
+        654.75
+      ],
+      "text": "Summit Altar",
+      "lines": [
+        "Summit Altar"
+      ],
+      "size": 15,
+      "font": "title",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 13,
+      "rect": [
+        307,
+        666,
+        556,
+        694.09
+      ],
+      "text": "Artefak, viewpoint, dan jembatan shortcut yang dibuka dari sisi puncak.",
+      "lines": [
+        "Artefak, viewpoint, dan jembatan shortcut yang",
+        "dibuka dari sisi puncak."
+      ],
+      "size": 10.6,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 13,
+      "rect": [
+        38,
+        754,
+        557,
+        765.875
+      ],
+      "text": "Pemain boleh melewati penjaga. Musuh rute yang sudah dikalahkan tetap mati selama sesi.",
+      "lines": [
+        "Pemain boleh melewati penjaga. Musuh rute yang sudah dikalahkan tetap mati selama sesi."
+      ],
+      "size": 9.5,
+      "font": "body",
+      "color": [
+        0.34509803921568627,
+        0.4196078431372549,
+        0.42745098039215684
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 14,
+      "rect": [
+        34,
+        809.89,
+        464,
+        819.015
+      ],
+      "text": "THE LOST ISLAND  /  COMBAT SYSTEM",
+      "lines": [
+        "THE LOST ISLAND / COMBAT SYSTEM"
+      ],
+      "size": 7.3,
+      "font": "bold",
+      "color": [
+        0.7176470588235294,
+        0.803921568627451,
+        0.7411764705882353
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 14,
+      "rect": [
+        540.276,
+        807.89,
+        565.276,
+        819.14
+      ],
+      "text": "14",
+      "lines": [
+        "14"
+      ],
+      "size": 9,
+      "font": "bold",
+      "color": [
+        0.8862745098039215,
+        0.5607843137254902,
+        0.43529411764705883
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 14,
+      "rect": [
+        38,
+        40,
+        548,
+        51.25
+      ],
+      "text": "MELEE / CHARACTER-FACING COMBO",
+      "lines": [
+        "MELEE / CHARACTER-FACING COMBO"
+      ],
+      "size": 9,
+      "font": "bold",
+      "color": [
+        0.7176470588235294,
+        0.803921568627451,
+        0.7411764705882353
+      ],
+      "leading": 1.2
+    },
+    {
+      "page": 14,
+      "rect": [
+        38,
+        65,
+        553,
+        118.75
+      ],
+      "text": "Combat System",
+      "lines": [
+        "Combat System"
+      ],
+      "size": 43,
+      "font": "title",
+      "color": [
+        0.9686274509803922,
+        0.9529411764705882,
+        0.9137254901960784
+      ],
+      "leading": 1.08
+    },
+    {
+      "page": 14,
+      "rect": [
+        38,
+        457,
+        557,
+        467.625
+      ],
+      "text": "Combat concept; sistem serangan memakai pedang satu tangan dengan combo tiga tahap.",
+      "lines": [
+        "Combat concept; sistem serangan memakai pedang satu tangan dengan combo tiga tahap."
+      ],
+      "size": 8.5,
+      "font": "body",
+      "color": [
+        0.7176470588235294,
+        0.803921568627451,
+        0.7411764705882353
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 14,
+      "rect": [
+        51,
+        507,
+        90,
+        537.0
+      ],
+      "text": "01",
+      "lines": [
+        "01"
+      ],
+      "size": 24,
+      "font": "title",
+      "color": [
+        0.9686274509803922,
+        0.9529411764705882,
+        0.9137254901960784
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 14,
+      "rect": [
+        97,
+        519,
+        192,
+        532.75
+      ],
+      "text": "Quick Hit",
+      "lines": [
+        "Quick Hit"
+      ],
+      "size": 11,
+      "font": "bold",
+      "color": [
+        0.9686274509803922,
+        0.9529411764705882,
+        0.9137254901960784
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 14,
+      "rect": [
+        229,
+        507,
+        268,
+        537.0
+      ],
+      "text": "02",
+      "lines": [
+        "02"
+      ],
+      "size": 24,
+      "font": "title",
+      "color": [
+        0.9686274509803922,
+        0.9529411764705882,
+        0.9137254901960784
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 14,
+      "rect": [
+        275,
+        519,
+        370,
+        532.75
+      ],
+      "text": "Quick Hit",
+      "lines": [
+        "Quick Hit"
+      ],
+      "size": 11,
+      "font": "bold",
+      "color": [
+        0.9686274509803922,
+        0.9529411764705882,
+        0.9137254901960784
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 14,
+      "rect": [
+        407,
+        507,
+        446,
+        537.0
+      ],
+      "text": "03",
+      "lines": [
+        "03"
+      ],
+      "size": 24,
+      "font": "title",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 14,
+      "rect": [
+        453,
+        519,
+        548,
+        532.75
+      ],
+      "text": "Finisher",
+      "lines": [
+        "Finisher"
+      ],
+      "size": 11,
+      "font": "bold",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 14,
+      "rect": [
+        38,
+        590,
+        557,
+        619.68
+      ],
+      "text": "Satu tombol attack menjalankan combo tiga hit. Input lanjutan harus masuk pada timing window; early input tidak disimpan dan menahan tombol tidak menjalankan combo otomatis.",
+      "lines": [
+        "Satu tombol attack menjalankan combo tiga hit. Input lanjutan harus masuk pada timing window; early",
+        "input tidak disimpan dan menahan tombol tidak menjalankan combo otomatis."
+      ],
+      "size": 11.2,
+      "font": "body",
+      "color": [
+        0.9686274509803922,
+        0.9529411764705882,
+        0.9137254901960784
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 14,
+      "rect": [
+        53,
+        669,
+        557,
+        698.15
+      ],
+      "text": "Attack yang dimulai diselesaikan sebelum block atau dodge; kaki tetap bergerak mulus selagi badan atas mengayun.",
+      "lines": [
+        "Attack yang dimulai diselesaikan sebelum block atau dodge; kaki tetap bergerak mulus selagi badan",
+        "atas mengayun."
+      ],
+      "size": 11,
+      "font": "body",
+      "color": [
+        0.9686274509803922,
+        0.9529411764705882,
+        0.9137254901960784
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 14,
+      "rect": [
+        53,
+        708.15,
+        557,
+        737.3
+      ],
+      "text": "Serangan mengikuti arah hadap karakter terkini dengan rotasi bebas. Attack dan combo tidak memakai stamina.",
+      "lines": [
+        "Serangan mengikuti arah hadap karakter terkini dengan rotasi bebas. Attack dan combo tidak memakai",
+        "stamina."
+      ],
+      "size": 11,
+      "font": "body",
+      "color": [
+        0.9686274509803922,
+        0.9529411764705882,
+        0.9137254901960784
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 15,
+      "rect": [
+        34,
+        809.89,
+        464,
+        819.015
+      ],
+      "text": "THE LOST ISLAND  /  ENEMY ARCHETYPES",
+      "lines": [
+        "THE LOST ISLAND / ENEMY ARCHETYPES"
+      ],
+      "size": 7.3,
+      "font": "bold",
+      "color": [
+        0.34509803921568627,
+        0.4196078431372549,
+        0.42745098039215684
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 15,
+      "rect": [
+        540.276,
+        807.89,
+        565.276,
+        819.14
+      ],
+      "text": "15",
+      "lines": [
+        "15"
+      ],
+      "size": 9,
+      "font": "bold",
+      "color": [
+        0.8862745098039215,
+        0.5607843137254902,
+        0.43529411764705883
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 15,
+      "rect": [
+        38,
+        40,
+        548,
+        51.25
+      ],
+      "text": "ENCOUNTER DESIGN / THREE ROLES",
+      "lines": [
+        "ENCOUNTER DESIGN / THREE ROLES"
+      ],
+      "size": 9,
+      "font": "bold",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.2
+    },
+    {
+      "page": 15,
+      "rect": [
+        38,
+        65,
+        553,
+        115.0
+      ],
+      "text": "Enemy Archetypes",
+      "lines": [
+        "Enemy Archetypes"
+      ],
+      "size": 40,
+      "font": "title",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.08
+    },
+    {
+      "page": 15,
+      "rect": [
+        38,
+        465,
+        557,
+        475.75
+      ],
+      "text": "Tiga peran penjaga kuno pada pulau dengan pola serangan dan telegraph berbeda.",
+      "lines": [
+        "Tiga peran penjaga kuno pada pulau dengan pola serangan dan telegraph berbeda."
+      ],
+      "size": 8.6,
+      "font": "body",
+      "color": [
+        0.34509803921568627,
+        0.4196078431372549,
+        0.42745098039215684
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 15,
+      "rect": [
+        38,
+        514,
+        188,
+        535.25
+      ],
+      "text": "01",
+      "lines": [
+        "01"
+      ],
+      "size": 17,
+      "font": "title",
+      "color": [
+        0.8862745098039215,
+        0.5607843137254902,
+        0.43529411764705883
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 15,
+      "rect": [
+        38,
+        548,
+        191,
+        563.375
+      ],
+      "text": "Standard Melee",
+      "lines": [
+        "Standard Melee"
+      ],
+      "size": 12.3,
+      "font": "bold",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 15,
+      "rect": [
+        38,
+        581,
+        189,
+        638.77
+      ],
+      "text": "Mendekati pemain lalu melakukan combo dua ayunan jarak dekat dengan telegraph jelas.",
+      "lines": [
+        "Mendekati pemain lalu",
+        "melakukan combo dua ayunan",
+        "jarak dekat dengan telegraph",
+        "jelas."
+      ],
+      "size": 10.6,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 15,
+      "rect": [
+        216,
+        514,
+        366,
+        535.25
+      ],
+      "text": "02",
+      "lines": [
+        "02"
+      ],
+      "size": 17,
+      "font": "title",
+      "color": [
+        0.8862745098039215,
+        0.5607843137254902,
+        0.43529411764705883
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 15,
+      "rect": [
+        216,
+        548,
+        369,
+        563.375
+      ],
+      "text": "Heavy Melee",
+      "lines": [
+        "Heavy Melee"
+      ],
+      "size": 12.3,
+      "font": "bold",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 15,
+      "rect": [
+        216,
+        581,
+        367,
+        638.77
+      ],
+      "text": "Bergerak lebih lambat, melakukan pendekatan kuat dan sapuan lebar tertunda dengan recovery panjang.",
+      "lines": [
+        "Bergerak lebih lambat,",
+        "melakukan pendekatan kuat",
+        "dan sapuan lebar tertunda",
+        "dengan recovery panjang."
+      ],
+      "size": 10.6,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 15,
+      "rect": [
+        394,
+        514,
+        544,
+        535.25
+      ],
+      "text": "03",
+      "lines": [
+        "03"
+      ],
+      "size": 17,
+      "font": "title",
+      "color": [
+        0.8862745098039215,
+        0.5607843137254902,
+        0.43529411764705883
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 15,
+      "rect": [
+        394,
+        548,
+        547,
+        563.375
+      ],
+      "text": "Ranged",
+      "lines": [
+        "Ranged"
+      ],
+      "size": 12.3,
+      "font": "bold",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 15,
+      "rect": [
+        394,
+        581,
+        545,
+        653.61
+      ],
+      "text": "Menembakkan semburan proyektil lurus setelah persiapan yang terbaca. Pemain dapat menghindar atau memakai cover.",
+      "lines": [
+        "Menembakkan semburan",
+        "proyektil lurus setelah",
+        "persiapan yang terbaca.",
+        "Pemain dapat menghindar atau",
+        "memakai cover."
+      ],
+      "size": 10.6,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 15,
+      "rect": [
+        38,
+        733,
+        557,
+        760.56
+      ],
+      "text": "Rancangan musuh menghindari proyektil homing; detection, chase/leash, stagger, dan perlindungan cover menjaga keadilan encounter.",
+      "lines": [
+        "Rancangan musuh menghindari proyektil homing; detection, chase/leash, stagger, dan perlindungan cover",
+        "menjaga keadilan encounter."
+      ],
+      "size": 10.4,
+      "font": "body",
+      "color": [
+        0.34509803921568627,
+        0.4196078431372549,
+        0.42745098039215684
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 16,
+      "rect": [
+        34,
+        809.89,
+        464,
+        819.015
+      ],
+      "text": "THE LOST ISLAND  /  RESOURCES & RETRY",
+      "lines": [
+        "THE LOST ISLAND / RESOURCES & RETRY"
+      ],
+      "size": 7.3,
+      "font": "bold",
+      "color": [
+        0.34509803921568627,
+        0.4196078431372549,
+        0.42745098039215684
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 16,
+      "rect": [
+        540.276,
+        807.89,
+        565.276,
+        819.14
+      ],
+      "text": "16",
+      "lines": [
+        "16"
+      ],
+      "size": 9,
+      "font": "bold",
+      "color": [
+        0.8862745098039215,
+        0.5607843137254902,
+        0.43529411764705883
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 16,
+      "rect": [
+        38,
+        40,
+        548,
+        51.25
+      ],
+      "text": "HP / STAMINA / POTION",
+      "lines": [
+        "HP / STAMINA / POTION"
+      ],
+      "size": 9,
+      "font": "bold",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.2
+    },
+    {
+      "page": 16,
+      "rect": [
+        38,
+        65,
+        553,
+        115.0
+      ],
+      "text": "Resources & Retry",
+      "lines": [
+        "Resources & Retry"
+      ],
+      "size": 40,
+      "font": "title",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.08
+    },
+    {
+      "page": 16,
+      "rect": [
+        54,
+        176,
+        271,
+        191.0
+      ],
+      "text": "Block & Dodge",
+      "lines": [
+        "Block & Dodge"
+      ],
+      "size": 12,
+      "font": "bold",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 16,
+      "rect": [
+        54,
+        203,
+        271,
+        260.225
+      ],
+      "text": "Block mengurangi damage dari semua arah dan menguras stamina saat menahan serta saat terkena hit. Dodge memakai biaya tetap dan memberi i-frames singkat.",
+      "lines": [
+        "Block mengurangi damage dari semua arah",
+        "dan menguras stamina saat menahan serta",
+        "saat terkena hit. Dodge memakai biaya tetap",
+        "dan memberi i-frames singkat."
+      ],
+      "size": 10.5,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 16,
+      "rect": [
+        323,
+        176,
+        541,
+        191.0
+      ],
+      "text": "Stamina Recovery",
+      "lines": [
+        "Stamina Recovery"
+      ],
+      "size": 12,
+      "font": "bold",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 16,
+      "rect": [
+        323,
+        203,
+        541,
+        261.86
+      ],
+      "text": "Stamina pulih setelah jeda sejak block atau dodge berhenti. Jika stamina kurang, defense ditolak; movement dan attack tetap tersedia.",
+      "lines": [
+        "Stamina pulih setelah jeda sejak block atau",
+        "dodge berhenti. Jika stamina kurang,",
+        "defense ditolak; movement dan attack tetap",
+        "tersedia."
+      ],
+      "size": 10.8,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 16,
+      "rect": [
+        38,
+        347,
+        557,
+        374.5
+      ],
+      "text": "Potion Use",
+      "lines": [
+        "Potion Use"
+      ],
+      "size": 22,
+      "font": "title",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 16,
+      "rect": [
+        38,
+        387,
+        557,
+        432.36
+      ],
+      "text": "Saat minum, pemain berjalan lebih lambat dan tidak dapat menyerang. Terkena serangan membatalkan animasi. Healing dan konsumsi potion terjadi setelah animasi selesai; pembatalan tidak menghabiskan item.",
+      "lines": [
+        "Saat minum, pemain berjalan lebih lambat dan tidak dapat menyerang. Terkena serangan membatalkan",
+        "animasi. Healing dan konsumsi potion terjadi setelah animasi selesai; pembatalan tidak menghabiskan",
+        "item."
+      ],
+      "size": 11.2,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 16,
+      "rect": [
+        38,
+        480,
+        287,
+        498.75
+      ],
+      "text": "Exploration Respawn",
+      "lines": [
+        "Exploration Respawn"
+      ],
+      "size": 15,
+      "font": "bold",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 16,
+      "rect": [
+        38,
+        514,
+        287,
+        557.74
+      ],
+      "text": "HP kembali penuh di checkpoint. Healing terpakai tidak dikembalikan. Artefak dan puzzle selesai tetap tercatat selama sesi.",
+      "lines": [
+        "HP kembali penuh di checkpoint. Healing terpakai",
+        "tidak dikembalikan. Artefak dan puzzle selesai tetap",
+        "tercatat selama sesi."
+      ],
+      "size": 10.8,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 16,
+      "rect": [
+        307,
+        480,
+        557,
+        498.75
+      ],
+      "text": "Boss Snapshot",
+      "lines": [
+        "Boss Snapshot"
+      ],
+      "size": 15,
+      "font": "bold",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 16,
+      "rect": [
+        307,
+        514,
+        557,
+        557.74
+      ],
+      "text": "HP, stamina, dan jumlah potion kembali ke kondisi sebelum pertarungan pertama. Boss direset; progres pulau tetap tersimpan.",
+      "lines": [
+        "HP, stamina, dan jumlah potion kembali ke kondisi",
+        "sebelum pertarungan pertama. Boss direset;",
+        "progres pulau tetap tersimpan."
+      ],
+      "size": 10.8,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 16,
+      "rect": [
+        90,
+        640,
+        130,
+        676.25
+      ],
+      "text": "5",
+      "lines": [
+        "5"
+      ],
+      "size": 29,
+      "font": "title",
+      "color": [
+        0.9686274509803922,
+        0.9529411764705882,
+        0.9137254901960784
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 16,
+      "rect": [
+        52,
+        710,
+        184,
+        722.875
+      ],
+      "text": "Before Fight",
+      "lines": [
+        "Before Fight"
+      ],
+      "size": 10.3,
+      "font": "bold",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 16,
+      "rect": [
+        285,
+        640,
+        325,
+        676.25
+      ],
+      "text": "2",
+      "lines": [
+        "2"
+      ],
+      "size": 29,
+      "font": "title",
+      "color": [
+        0.9686274509803922,
+        0.9529411764705882,
+        0.9137254901960784
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 16,
+      "rect": [
+        247,
+        710,
+        379,
+        722.875
+      ],
+      "text": "After Use",
+      "lines": [
+        "After Use"
+      ],
+      "size": 10.3,
+      "font": "bold",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 16,
+      "rect": [
+        480,
+        640,
+        520,
+        676.25
+      ],
+      "text": "5",
+      "lines": [
+        "5"
+      ],
+      "size": 29,
+      "font": "title",
+      "color": [
+        0.9686274509803922,
+        0.9529411764705882,
+        0.9137254901960784
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 16,
+      "rect": [
+        442,
+        710,
+        574,
+        722.875
+      ],
+      "text": "After Retry",
+      "lines": [
+        "After Retry"
+      ],
+      "size": 10.3,
+      "font": "bold",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 16,
+      "rect": [
+        38,
+        752,
+        557,
+        776.645
+      ],
+      "text": "Jumlah pada skema merupakan contoh. Snapshot tidak menggandakan item; setelah menang, resource yang tersisa dipertahankan.",
+      "lines": [
+        "Jumlah pada skema merupakan contoh. Snapshot tidak menggandakan item; setelah menang, resource yang tersisa",
+        "dipertahankan."
+      ],
+      "size": 9.3,
+      "font": "body",
+      "color": [
+        0.34509803921568627,
+        0.4196078431372549,
+        0.42745098039215684
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 17,
+      "rect": [
+        34,
+        809.89,
+        464,
+        819.015
+      ],
+      "text": "THE LOST ISLAND  /  THE GATEKEEPER",
+      "lines": [
+        "THE LOST ISLAND / THE GATEKEEPER"
+      ],
+      "size": 7.3,
+      "font": "bold",
+      "color": [
+        0.34509803921568627,
+        0.4196078431372549,
+        0.42745098039215684
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 17,
+      "rect": [
+        540.276,
+        807.89,
+        565.276,
+        819.14
+      ],
+      "text": "17",
+      "lines": [
+        "17"
+      ],
+      "size": 9,
+      "font": "bold",
+      "color": [
+        0.8862745098039215,
+        0.5607843137254902,
+        0.43529411764705883
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 17,
+      "rect": [
+        38,
+        40,
+        548,
+        51.25
+      ],
+      "text": "FINAL ENCOUNTER / LEVEL 1",
+      "lines": [
+        "FINAL ENCOUNTER / LEVEL 1"
+      ],
+      "size": 9,
+      "font": "bold",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.2
+    },
+    {
+      "page": 17,
+      "rect": [
+        38,
+        65,
+        553,
+        117.5
+      ],
+      "text": "The Gatekeeper",
+      "lines": [
+        "The Gatekeeper"
+      ],
+      "size": 42,
+      "font": "title",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.08
+    },
+    {
+      "page": 17,
+      "rect": [
+        38,
+        129,
+        557,
+        143.375
+      ],
+      "text": "Penjaga Gerbang aktif setelah tiga artefak dipasang dan pemain memulai pertarungan.",
+      "lines": [
+        "Penjaga Gerbang aktif setelah tiga artefak dipasang dan pemain memulai pertarungan."
+      ],
+      "size": 11.5,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 17,
+      "rect": [
+        38,
+        479,
+        557,
+        489.75
+      ],
+      "text": "Boss concept; arena rata dan luas, tanpa musuh tambahan.",
+      "lines": [
+        "Boss concept; arena rata dan luas, tanpa musuh tambahan."
+      ],
+      "size": 8.6,
+      "font": "body",
+      "color": [
+        0.34509803921568627,
+        0.4196078431372549,
+        0.42745098039215684
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 17,
+      "rect": [
+        38,
+        516,
+        189,
+        531.0
+      ],
+      "text": "Arm Sweep",
+      "lines": [
+        "Arm Sweep"
+      ],
+      "size": 12,
+      "font": "bold",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 17,
+      "rect": [
+        205,
+        516,
+        557,
+        543.825
+      ],
+      "text": "Lengan ditarik ke belakang sebelum sapuan. Pemain mundur atau dodge keluar jangkauan.",
+      "lines": [
+        "Lengan ditarik ke belakang sebelum sapuan. Pemain mundur atau dodge",
+        "keluar jangkauan."
+      ],
+      "size": 10.5,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 17,
+      "rect": [
+        38,
+        570,
+        189,
+        585.0
+      ],
+      "text": "Ground Slam",
+      "lines": [
+        "Ground Slam"
+      ],
+      "size": 12,
+      "font": "bold",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 17,
+      "rect": [
+        205,
+        570,
+        557,
+        597.825
+      ],
+      "text": "Kedua tangan diangkat; lingkaran menandai area damage. Recovery memberi celah combo tiga hit.",
+      "lines": [
+        "Kedua tangan diangkat; lingkaran menandai area damage. Recovery",
+        "memberi celah combo tiga hit."
+      ],
+      "size": 10.5,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 17,
+      "rect": [
+        38,
+        624,
+        189,
+        639.0
+      ],
+      "text": "Straight Charge",
+      "lines": [
+        "Straight Charge"
+      ],
+      "size": 12,
+      "font": "bold",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 17,
+      "rect": [
+        205,
+        624,
+        557,
+        651.825
+      ],
+      "text": "Badan direndahkan dan garis menunjukkan arah terjangan. Target dikunci menjelang serangan dilepas.",
+      "lines": [
+        "Badan direndahkan dan garis menunjukkan arah terjangan. Target dikunci",
+        "menjelang serangan dilepas."
+      ],
+      "size": 10.5,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 17,
+      "rect": [
+        38,
+        706,
+        287,
+        721.0
+      ],
+      "text": "Phase 1 / HP > 50%",
+      "lines": [
+        "Phase 1 / HP > 50%"
+      ],
+      "size": 12,
+      "font": "bold",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 17,
+      "rect": [
+        38,
+        735,
+        287,
+        761.765
+      ],
+      "text": "Serangan beruntun dengan recovery jelas. Telegraph memberi kesempatan membaca pola.",
+      "lines": [
+        "Serangan beruntun dengan recovery jelas. Telegraph",
+        "memberi kesempatan membaca pola."
+      ],
+      "size": 10.1,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 17,
+      "rect": [
+        307,
+        706,
+        557,
+        721.0
+      ],
+      "text": "Phase 2 / HP ≤ 50%",
+      "lines": [
+        "Phase 2 / HP ≤ 50%"
+      ],
+      "size": 12,
+      "font": "bold",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 17,
+      "rect": [
+        307,
+        735,
+        557,
+        761.765
+      ],
+      "text": "Rangkaian dua hingga tiga serangan dengan variasi timing. Telegraph tetap dipertahankan.",
+      "lines": [
+        "Rangkaian dua hingga tiga serangan dengan variasi",
+        "timing. Telegraph tetap dipertahankan."
+      ],
+      "size": 10.1,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 18,
+      "rect": [
+        34,
+        809.89,
+        464,
+        819.015
+      ],
+      "text": "THE LOST ISLAND  /  ART AUDIO & INTERFACE",
+      "lines": [
+        "THE LOST ISLAND / ART AUDIO & INTERFACE"
+      ],
+      "size": 7.3,
+      "font": "bold",
+      "color": [
+        0.34509803921568627,
+        0.4196078431372549,
+        0.42745098039215684
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 18,
+      "rect": [
+        540.276,
+        807.89,
+        565.276,
+        819.14
+      ],
+      "text": "18",
+      "lines": [
+        "18"
+      ],
+      "size": 9,
+      "font": "bold",
+      "color": [
+        0.8862745098039215,
+        0.5607843137254902,
+        0.43529411764705883
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 18,
+      "rect": [
+        38,
+        40,
+        548,
+        51.25
+      ],
+      "text": "VISUAL DIRECTION / PLAYER FEEDBACK",
+      "lines": [
+        "VISUAL DIRECTION / PLAYER FEEDBACK"
+      ],
+      "size": 9,
+      "font": "bold",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.2
+    },
+    {
+      "page": 18,
+      "rect": [
+        38,
+        65,
+        553,
+        155.87
+      ],
+      "text": "Art, Audio\n& Interface",
+      "lines": [
+        "Art, Audio",
+        "& Interface"
+      ],
+      "size": 39,
+      "font": "title",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.08
+    },
+    {
+      "page": 18,
+      "rect": [
+        428,
+        189,
+        551,
+        201.25
+      ],
+      "text": "Ink",
+      "lines": [
+        "Ink"
+      ],
+      "size": 9.8,
+      "font": "bold",
+      "color": [
+        0.34509803921568627,
+        0.4196078431372549,
+        0.42745098039215684
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 18,
+      "rect": [
+        428,
+        226,
+        551,
+        238.25
+      ],
+      "text": "Sea Teal",
+      "lines": [
+        "Sea Teal"
+      ],
+      "size": 9.8,
+      "font": "bold",
+      "color": [
+        0.34509803921568627,
+        0.4196078431372549,
+        0.42745098039215684
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 18,
+      "rect": [
+        428,
+        263,
+        551,
+        275.25
+      ],
+      "text": "Sage",
+      "lines": [
+        "Sage"
+      ],
+      "size": 9.8,
+      "font": "bold",
+      "color": [
+        0.34509803921568627,
+        0.4196078431372549,
+        0.42745098039215684
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 18,
+      "rect": [
+        428,
+        300,
+        551,
+        312.25
+      ],
+      "text": "Cream",
+      "lines": [
+        "Cream"
+      ],
+      "size": 9.8,
+      "font": "bold",
+      "color": [
+        0.34509803921568627,
+        0.4196078431372549,
+        0.42745098039215684
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 18,
+      "rect": [
+        428,
+        337,
+        551,
+        349.25
+      ],
+      "text": "Coral",
+      "lines": [
+        "Coral"
+      ],
+      "size": 9.8,
+      "font": "bold",
+      "color": [
+        0.34509803921568627,
+        0.4196078431372549,
+        0.42745098039215684
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 18,
+      "rect": [
+        38,
+        388,
+        557,
+        413.0
+      ],
+      "text": "Stylized Low-Poly",
+      "lines": [
+        "Stylized Low-Poly"
+      ],
+      "size": 20,
+      "font": "title",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 18,
+      "rect": [
+        38,
+        426,
+        557,
+        456.21
+      ],
+      "text": "Bentuk medan, landmark, simbol, dan telegraph menyampaikan informasi permainan. Bentuk serta arah tetap terbaca tanpa bergantung pada warna saja.",
+      "lines": [
+        "Bentuk medan, landmark, simbol, dan telegraph menyampaikan informasi permainan. Bentuk serta",
+        "arah tetap terbaca tanpa bergantung pada warna saja."
+      ],
+      "size": 11.4,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 18,
+      "rect": [
+        54,
+        517,
+        270,
+        535.75
+      ],
+      "text": "HUD Elements",
+      "lines": [
+        "HUD Elements"
+      ],
+      "size": 15,
+      "font": "bold",
+      "color": [
+        1.0,
+        0.996078431372549,
+        0.9725490196078431
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 18,
+      "rect": [
+        210,
+        549,
+        268,
+        560.25
+      ],
+      "text": "HP",
+      "lines": [
+        "HP"
+      ],
+      "size": 9,
+      "font": "bold",
+      "color": [
+        1.0,
+        0.996078431372549,
+        0.9725490196078431
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 18,
+      "rect": [
+        180,
+        572,
+        261,
+        583.25
+      ],
+      "text": "Stamina",
+      "lines": [
+        "Stamina"
+      ],
+      "size": 9,
+      "font": "body",
+      "color": [
+        1.0,
+        0.996078431372549,
+        0.9725490196078431
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 18,
+      "rect": [
+        54,
+        608,
+        270,
+        620.5
+      ],
+      "text": "Potion count / 3 Artifact slots",
+      "lines": [
+        "Potion count / 3 Artifact slots"
+      ],
+      "size": 10,
+      "font": "body",
+      "color": [
+        1.0,
+        0.996078431372549,
+        0.9725490196078431
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 18,
+      "rect": [
+        54,
+        643,
+        270,
+        666.85
+      ],
+      "text": "Skema HUD diimplementasikan pada scene utama dengan ikon dan kompas.",
+      "lines": [
+        "Skema HUD diimplementasikan pada scene utama",
+        "dengan ikon dan kompas."
+      ],
+      "size": 9,
+      "font": "body",
+      "color": [
+        0.7176470588235294,
+        0.803921568627451,
+        0.7411764705882353
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 18,
+      "rect": [
+        311,
+        509,
+        557,
+        527.75
+      ],
+      "text": "Audio Production",
+      "lines": [
+        "Audio Production"
+      ],
+      "size": 15,
+      "font": "bold",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 18,
+      "rect": [
+        311,
+        545,
+        557,
+        589.55
+      ],
+      "text": "Audio mencakup ambience hutan dan laut, musik eksplorasi serta boss, dan SFX untuk combat, potion, puzzle, serta gerbang.",
+      "lines": [
+        "Audio mencakup ambience hutan dan laut, musik",
+        "eksplorasi serta boss, dan SFX untuk combat,",
+        "potion, puzzle, serta gerbang."
+      ],
+      "size": 11,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 18,
+      "rect": [
+        311,
+        636,
+        557,
+        663.825
+      ],
+      "text": "Audio memperkuat feedback visual dan dikontrol lewat pengatur volume terpadu.",
+      "lines": [
+        "Audio memperkuat feedback visual dan dikontrol",
+        "lewat pengatur volume terpadu."
+      ],
+      "size": 10.5,
+      "font": "body",
+      "color": [
+        0.34509803921568627,
+        0.4196078431372549,
+        0.42745098039215684
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 18,
+      "rect": [
+        38,
+        735,
+        557,
+        748.125
+      ],
+      "text": "Menu utama, save/continue, pause dengan blur latar, peta pulau (M), dan layar selesai sudah terintegrasi.",
+      "lines": [
+        "Menu utama, save/continue, pause dengan blur latar, peta pulau (M), dan layar selesai sudah terintegrasi."
+      ],
+      "size": 10.5,
+      "font": "body",
+      "color": [
+        0.34509803921568627,
+        0.4196078431372549,
+        0.42745098039215684
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 19,
+      "rect": [
+        34,
+        809.89,
+        464,
+        819.015
+      ],
+      "text": "THE LOST ISLAND  /  TECHNOLOGY & GENERATION",
+      "lines": [
+        "THE LOST ISLAND / TECHNOLOGY & GENERATION"
+      ],
+      "size": 7.3,
+      "font": "bold",
+      "color": [
+        0.7176470588235294,
+        0.803921568627451,
+        0.7411764705882353
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 19,
+      "rect": [
+        540.276,
+        807.89,
+        565.276,
+        819.14
+      ],
+      "text": "19",
+      "lines": [
+        "19"
+      ],
+      "size": 9,
+      "font": "bold",
+      "color": [
+        0.8862745098039215,
+        0.5607843137254902,
+        0.43529411764705883
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 19,
+      "rect": [
+        38,
+        40,
+        548,
+        51.25
+      ],
+      "text": "DEVELOPMENT / TOOLCHAIN",
+      "lines": [
+        "DEVELOPMENT / TOOLCHAIN"
+      ],
+      "size": 9,
+      "font": "bold",
+      "color": [
+        0.7176470588235294,
+        0.803921568627451,
+        0.7411764705882353
+      ],
+      "leading": 1.2
+    },
+    {
+      "page": 19,
+      "rect": [
+        38,
+        65,
+        553,
+        158.2
+      ],
+      "text": "Technology\n& Generation",
+      "lines": [
+        "Technology",
+        "& Generation"
+      ],
+      "size": 40,
+      "font": "title",
+      "color": [
+        0.9686274509803922,
+        0.9529411764705882,
+        0.9137254901960784
+      ],
+      "leading": 1.08
+    },
+    {
+      "page": 19,
+      "rect": [
+        53,
+        207,
+        277,
+        230.75
+      ],
+      "text": "GODOT 4.7.2",
+      "lines": [
+        "GODOT 4.7.2"
+      ],
+      "size": 19,
+      "font": "title",
+      "color": [
+        0.9686274509803922,
+        0.9529411764705882,
+        0.9137254901960784
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 19,
+      "rect": [
+        53,
+        242,
+        277,
+        255.125
+      ],
+      "text": "Standard / GDScript",
+      "lines": [
+        "Standard / GDScript"
+      ],
+      "size": 10.5,
+      "font": "body",
+      "color": [
+        0.9686274509803922,
+        0.9529411764705882,
+        0.9137254901960784
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 19,
+      "rect": [
+        318,
+        207,
+        542,
+        230.75
+      ],
+      "text": "OFFLINE PC",
+      "lines": [
+        "OFFLINE PC"
+      ],
+      "size": 19,
+      "font": "title",
+      "color": [
+        0.9686274509803922,
+        0.9529411764705882,
+        0.9137254901960784
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 19,
+      "rect": [
+        318,
+        242,
+        542,
+        255.125
+      ],
+      "text": "Single-player / Level 1",
+      "lines": [
+        "Single-player / Level 1"
+      ],
+      "size": 10.5,
+      "font": "body",
+      "color": [
+        0.9686274509803922,
+        0.9529411764705882,
+        0.9137254901960784
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 19,
+      "rect": [
+        53,
+        356,
+        186,
+        368.5
+      ],
+      "text": "Seed",
+      "lines": [
+        "Seed"
+      ],
+      "size": 10,
+      "font": "bold",
+      "color": [
+        0.9686274509803922,
+        0.9529411764705882,
+        0.9137254901960784
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 19,
+      "rect": [
+        231,
+        356,
+        364,
+        368.5
+      ],
+      "text": "Terrain Mesh",
+      "lines": [
+        "Terrain Mesh"
+      ],
+      "size": 10,
+      "font": "bold",
+      "color": [
+        0.9686274509803922,
+        0.9529411764705882,
+        0.9137254901960784
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 19,
+      "rect": [
+        409,
+        356,
+        542,
+        368.5
+      ],
+      "text": "Valid Modules",
+      "lines": [
+        "Valid Modules"
+      ],
+      "size": 10,
+      "font": "bold",
+      "color": [
+        0.9686274509803922,
+        0.9529411764705882,
+        0.9137254901960784
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 19,
+      "rect": [
+        53,
+        426,
+        557,
+        439.875
+      ],
+      "text": "Procedural mesh memakai variasi berdasarkan seed yang dapat digunakan ulang untuk debugging.",
+      "lines": [
+        "Procedural mesh memakai variasi berdasarkan seed yang dapat digunakan ulang untuk debugging."
+      ],
+      "size": 11.1,
+      "font": "body",
+      "color": [
+        0.9686274509803922,
+        0.9529411764705882,
+        0.9137254901960784
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 19,
+      "rect": [
+        53,
+        449.875,
+        557,
+        463.75
+      ],
+      "text": "Puzzle, traversal, checkpoint, dan arena boss ditempatkan melalui aturan atau modul terkontrol.",
+      "lines": [
+        "Puzzle, traversal, checkpoint, dan arena boss ditempatkan melalui aturan atau modul terkontrol."
+      ],
+      "size": 11.1,
+      "font": "body",
+      "color": [
+        0.9686274509803922,
+        0.9529411764705882,
+        0.9137254901960784
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 19,
+      "rect": [
+        53,
+        473.75,
+        557,
+        487.625
+      ],
+      "text": "Generation menjaga akses, slope, jarak lompatan, ruang combat, dan solusi puzzle.",
+      "lines": [
+        "Generation menjaga akses, slope, jarak lompatan, ruang combat, dan solusi puzzle."
+      ],
+      "size": 11.1,
+      "font": "body",
+      "color": [
+        0.9686274509803922,
+        0.9529411764705882,
+        0.9137254901960784
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 19,
+      "rect": [
+        53,
+        497.625,
+        557,
+        511.5
+      ],
+      "text": "AI/MCP digunakan saat development. Game pemain berjalan tanpa API atau layanan online.",
+      "lines": [
+        "AI/MCP digunakan saat development. Game pemain berjalan tanpa API atau layanan online."
+      ],
+      "size": 11.1,
+      "font": "body",
+      "color": [
+        0.9686274509803922,
+        0.9529411764705882,
+        0.9137254901960784
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 19,
+      "rect": [
+        38,
+        686,
+        285,
+        704.75
+      ],
+      "text": "Collaboration",
+      "lines": [
+        "Collaboration"
+      ],
+      "size": 15,
+      "font": "bold",
+      "color": [
+        0.7176470588235294,
+        0.803921568627451,
+        0.7411764705882353
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 19,
+      "rect": [
+        38,
+        718,
+        285,
+        745.825
+      ],
+      "text": "Scene, script, resource, dan dokumen disimpan di Git. Cache .godot dan hasil export dikecualikan.",
+      "lines": [
+        "Scene, script, resource, dan dokumen disimpan di",
+        "Git. Cache .godot dan hasil export dikecualikan."
+      ],
+      "size": 10.5,
+      "font": "body",
+      "color": [
+        0.9686274509803922,
+        0.9529411764705882,
+        0.9137254901960784
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 19,
+      "rect": [
+        313,
+        686,
+        557,
+        704.75
+      ],
+      "text": "Windows Export",
+      "lines": [
+        "Windows Export"
+      ],
+      "size": 15,
+      "font": "bold",
+      "color": [
+        0.7176470588235294,
+        0.803921568627451,
+        0.7411764705882353
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 19,
+      "rect": [
+        313,
+        718,
+        557,
+        745.825
+      ],
+      "text": "Preset Windows Desktop 4.7.2 dan build standalone disiapkan untuk pengujian offline.",
+      "lines": [
+        "Preset Windows Desktop 4.7.2 dan build standalone",
+        "disiapkan untuk pengujian offline."
+      ],
+      "size": 10.5,
+      "font": "body",
+      "color": [
+        0.9686274509803922,
+        0.9529411764705882,
+        0.9137254901960784
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 20,
+      "rect": [
+        34,
+        809.89,
+        464,
+        819.015
+      ],
+      "text": "THE LOST ISLAND  /  PRODUCT REQUIREMENTS",
+      "lines": [
+        "THE LOST ISLAND / PRODUCT REQUIREMENTS"
+      ],
+      "size": 7.3,
+      "font": "bold",
+      "color": [
+        0.34509803921568627,
+        0.4196078431372549,
+        0.42745098039215684
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 20,
+      "rect": [
+        540.276,
+        807.89,
+        565.276,
+        819.14
+      ],
+      "text": "20",
+      "lines": [
+        "20"
+      ],
+      "size": 9,
+      "font": "bold",
+      "color": [
+        0.8862745098039215,
+        0.5607843137254902,
+        0.43529411764705883
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 20,
+      "rect": [
+        38,
+        40,
+        548,
+        51.25
+      ],
+      "text": "PRD / ACCEPTANCE CRITERIA",
+      "lines": [
+        "PRD / ACCEPTANCE CRITERIA"
+      ],
+      "size": 9,
+      "font": "bold",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.2
+    },
+    {
+      "page": 20,
+      "rect": [
+        38,
+        65,
+        553,
+        158.2
+      ],
+      "text": "Product\nRequirements",
+      "lines": [
+        "Product",
+        "Requirements"
+      ],
+      "size": 40,
+      "font": "title",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.08
+    },
+    {
+      "page": 20,
+      "rect": [
+        146,
+        198,
+        181,
+        210.5
+      ],
+      "text": "R01",
+      "lines": [
+        "R01"
+      ],
+      "size": 10,
+      "font": "bold",
+      "color": [
+        0.8862745098039215,
+        0.5607843137254902,
+        0.43529411764705883
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 20,
+      "rect": [
+        194,
+        197,
+        557,
+        213.0
+      ],
+      "text": "Movement & Camera",
+      "lines": [
+        "Movement & Camera"
+      ],
+      "size": 12.8,
+      "font": "bold",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 20,
+      "rect": [
+        146,
+        223,
+        557,
+        250.825
+      ],
+      "text": "Movement, jump, mouse-look, scroll zoom, dan peta pulau bekerja bersama; rute wajib dapat dilewati.",
+      "lines": [
+        "Movement, jump, mouse-look, scroll zoom, dan peta pulau bekerja bersama; rute wajib",
+        "dapat dilewati."
+      ],
+      "size": 10.5,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 20,
+      "rect": [
+        146,
+        281,
+        181,
+        293.5
+      ],
+      "text": "R02",
+      "lines": [
+        "R02"
+      ],
+      "size": 10,
+      "font": "bold",
+      "color": [
+        0.8862745098039215,
+        0.5607843137254902,
+        0.43529411764705883
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 20,
+      "rect": [
+        194,
+        280,
+        557,
+        296.0
+      ],
+      "text": "Three Objectives",
+      "lines": [
+        "Three Objectives"
+      ],
+      "size": 12.8,
+      "font": "bold",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 20,
+      "rect": [
+        146,
+        306,
+        557,
+        319.125
+      ],
+      "text": "Dua puzzle dan Jalur Menuju Puncak dapat diselesaikan dalam urutan bebas.",
+      "lines": [
+        "Dua puzzle dan Jalur Menuju Puncak dapat diselesaikan dalam urutan bebas."
+      ],
+      "size": 10.5,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 20,
+      "rect": [
+        146,
+        364,
+        181,
+        376.5
+      ],
+      "text": "R03",
+      "lines": [
+        "R03"
+      ],
+      "size": 10,
+      "font": "bold",
+      "color": [
+        0.8862745098039215,
+        0.5607843137254902,
+        0.43529411764705883
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 20,
+      "rect": [
+        194,
+        363,
+        557,
+        379.0
+      ],
+      "text": "Combat & Resources",
+      "lines": [
+        "Combat & Resources"
+      ],
+      "size": 12.8,
+      "font": "bold",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 20,
+      "rect": [
+        146,
+        389,
+        557,
+        402.125
+      ],
+      "text": "Combo, tiga tipe musuh, block, dodge, stamina, dan potion mengikuti aturan desain.",
+      "lines": [
+        "Combo, tiga tipe musuh, block, dodge, stamina, dan potion mengikuti aturan desain."
+      ],
+      "size": 10.5,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 20,
+      "rect": [
+        146,
+        447,
+        181,
+        459.5
+      ],
+      "text": "R04",
+      "lines": [
+        "R04"
+      ],
+      "size": 10,
+      "font": "bold",
+      "color": [
+        0.8862745098039215,
+        0.5607843137254902,
+        0.43529411764705883
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 20,
+      "rect": [
+        194,
+        446,
+        557,
+        462.0
+      ],
+      "text": "Progress & Retry",
+      "lines": [
+        "Progress & Retry"
+      ],
+      "size": 12.8,
+      "font": "bold",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 20,
+      "rect": [
+        146,
+        472,
+        557,
+        499.825
+      ],
+      "text": "Progres sesi dan simpanan bertahan. Snapshot boss memulihkan resource tanpa menggandakan item.",
+      "lines": [
+        "Progres sesi dan simpanan bertahan. Snapshot boss memulihkan resource tanpa",
+        "menggandakan item."
+      ],
+      "size": 10.5,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 20,
+      "rect": [
+        146,
+        530,
+        181,
+        542.5
+      ],
+      "text": "R05",
+      "lines": [
+        "R05"
+      ],
+      "size": 10,
+      "font": "bold",
+      "color": [
+        0.8862745098039215,
+        0.5607843137254902,
+        0.43529411764705883
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 20,
+      "rect": [
+        194,
+        529,
+        557,
+        545.0
+      ],
+      "text": "Boss & Completion",
+      "lines": [
+        "Boss & Completion"
+      ],
+      "size": 12.8,
+      "font": "bold",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 20,
+      "rect": [
+        146,
+        555,
+        557,
+        582.825
+      ],
+      "text": "Tiga artefak membuka aktivasi boss. Kemenangan membuka gerbang dan penyelesaian Level 1.",
+      "lines": [
+        "Tiga artefak membuka aktivasi boss. Kemenangan membuka gerbang dan",
+        "penyelesaian Level 1."
+      ],
+      "size": 10.5,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 20,
+      "rect": [
+        146,
+        613,
+        181,
+        625.5
+      ],
+      "text": "R06",
+      "lines": [
+        "R06"
+      ],
+      "size": 10,
+      "font": "bold",
+      "color": [
+        0.8862745098039215,
+        0.5607843137254902,
+        0.43529411764705883
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 20,
+      "rect": [
+        194,
+        612,
+        557,
+        628.0
+      ],
+      "text": "Offline Build",
+      "lines": [
+        "Offline Build"
+      ],
+      "size": 12.8,
+      "font": "bold",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 20,
+      "rect": [
+        146,
+        638,
+        557,
+        665.825
+      ],
+      "text": "Build Windows berjalan tanpa Editor, MCP, akun, backend, atau koneksi internet saat bermain.",
+      "lines": [
+        "Build Windows berjalan tanpa Editor, MCP, akun, backend, atau koneksi internet saat",
+        "bermain."
+      ],
+      "size": 10.5,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 20,
+      "rect": [
+        38,
+        731,
+        557,
+        744.0
+      ],
+      "text": "Seluruh kebutuhan diuji melalui regresi skrip, playthrough input nyata, dan pemeriksaan build standalone.",
+      "lines": [
+        "Seluruh kebutuhan diuji melalui regresi skrip, playthrough input nyata, dan pemeriksaan build standalone."
+      ],
+      "size": 10.4,
+      "font": "body",
+      "color": [
+        0.34509803921568627,
+        0.4196078431372549,
+        0.42745098039215684
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 21,
+      "rect": [
+        34,
+        809.89,
+        464,
+        819.015
+      ],
+      "text": "THE LOST ISLAND  /  PRODUCTION ROADMAP",
+      "lines": [
+        "THE LOST ISLAND / PRODUCTION ROADMAP"
+      ],
+      "size": 7.3,
+      "font": "bold",
+      "color": [
+        0.34509803921568627,
+        0.4196078431372549,
+        0.42745098039215684
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 21,
+      "rect": [
+        540.276,
+        807.89,
+        565.276,
+        819.14
+      ],
+      "text": "21",
+      "lines": [
+        "21"
+      ],
+      "size": 9,
+      "font": "bold",
+      "color": [
+        0.8862745098039215,
+        0.5607843137254902,
+        0.43529411764705883
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 21,
+      "rect": [
+        38,
+        40,
+        548,
+        51.25
+      ],
+      "text": "PROPOSED SCHEDULE / FOUR-PERSON TEAM",
+      "lines": [
+        "PROPOSED SCHEDULE / FOUR-PERSON TEAM"
+      ],
+      "size": 9,
+      "font": "bold",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.2
+    },
+    {
+      "page": 21,
+      "rect": [
+        38,
+        65,
+        553,
+        158.2
+      ],
+      "text": "Production\nRoadmap",
+      "lines": [
+        "Production",
+        "Roadmap"
+      ],
+      "size": 40,
+      "font": "title",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.08
+    },
+    {
+      "page": 21,
+      "rect": [
+        38,
+        196,
+        73,
+        219.75
+      ],
+      "text": "01",
+      "lines": [
+        "01"
+      ],
+      "size": 19,
+      "font": "title",
+      "color": [
+        0.8862745098039215,
+        0.5607843137254902,
+        0.43529411764705883
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 21,
+      "rect": [
+        211,
+        196,
+        557,
+        214.75
+      ],
+      "text": "Interaction Prototype",
+      "lines": [
+        "Interaction Prototype"
+      ],
+      "size": 15,
+      "font": "title",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 21,
+      "rect": [
+        211,
+        227,
+        557,
+        255.355
+      ],
+      "text": "Kamera mouse-look, movement, satu enemy, dan combat dasar. Uji konflik input dan keterbacaan.",
+      "lines": [
+        "Kamera mouse-look, movement, satu enemy, dan combat dasar. Uji",
+        "konflik input dan keterbacaan."
+      ],
+      "size": 10.7,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 21,
+      "rect": [
+        38,
+        307,
+        73,
+        330.75
+      ],
+      "text": "02",
+      "lines": [
+        "02"
+      ],
+      "size": 19,
+      "font": "title",
+      "color": [
+        0.8862745098039215,
+        0.5607843137254902,
+        0.43529411764705883
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 21,
+      "rect": [
+        211,
+        307,
+        557,
+        325.75
+      ],
+      "text": "Playable Slice",
+      "lines": [
+        "Playable Slice"
+      ],
+      "size": 15,
+      "font": "title",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 21,
+      "rect": [
+        211,
+        338,
+        557,
+        366.355
+      ],
+      "text": "Tiga objektif, progres artefak, checkpoint, boss, dan ending dalam satu alur yang dapat ditamatkan.",
+      "lines": [
+        "Tiga objektif, progres artefak, checkpoint, boss, dan ending dalam satu",
+        "alur yang dapat ditamatkan."
+      ],
+      "size": 10.7,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 21,
+      "rect": [
+        38,
+        418,
+        73,
+        441.75
+      ],
+      "text": "03",
+      "lines": [
+        "03"
+      ],
+      "size": 19,
+      "font": "title",
+      "color": [
+        0.8862745098039215,
+        0.5607843137254902,
+        0.43529411764705883
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 21,
+      "rect": [
+        211,
+        418,
+        557,
+        436.75
+      ],
+      "text": "Content & Balancing",
+      "lines": [
+        "Content & Balancing"
+      ],
+      "size": 15,
+      "font": "title",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 21,
+      "rect": [
+        211,
+        449,
+        557,
+        477.355
+      ],
+      "text": "Blockout pulau, biome, encounter, potion, snapshot retry, dan validasi generation.",
+      "lines": [
+        "Blockout pulau, biome, encounter, potion, snapshot retry, dan validasi",
+        "generation."
+      ],
+      "size": 10.7,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 21,
+      "rect": [
+        38,
+        529,
+        73,
+        552.75
+      ],
+      "text": "04",
+      "lines": [
+        "04"
+      ],
+      "size": 19,
+      "font": "title",
+      "color": [
+        0.8862745098039215,
+        0.5607843137254902,
+        0.43529411764705883
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 21,
+      "rect": [
+        211,
+        529,
+        557,
+        547.75
+      ],
+      "text": "Polish & Delivery",
+      "lines": [
+        "Polish & Delivery"
+      ],
+      "size": 15,
+      "font": "title",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 21,
+      "rect": [
+        211,
+        560,
+        557,
+        588.355
+      ],
+      "text": "Feedback visual/audio, perbaikan bug, playtest anggota, export Windows, dan dokumentasi final.",
+      "lines": [
+        "Feedback visual/audio, perbaikan bug, playtest anggota, export",
+        "Windows, dan dokumentasi final."
+      ],
+      "size": 10.7,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 21,
+      "rect": [
+        38,
+        673,
+        557,
+        693.0
+      ],
+      "text": "Proposed Responsibilities",
+      "lines": [
+        "Proposed Responsibilities"
+      ],
+      "size": 16,
+      "font": "bold",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 21,
+      "rect": [
+        38,
+        709,
+        557,
+        737.62
+      ],
+      "text": "Player/combat, world/generation, puzzle/progression, serta UI/audio/QA. Penanggung jawab ditentukan bersama untuk pengujian dan penyempurnaan akhir.",
+      "lines": [
+        "Player/combat, world/generation, puzzle/progression, serta UI/audio/QA. Penanggung jawab ditentukan",
+        "bersama untuk pengujian dan penyempurnaan akhir."
+      ],
+      "size": 10.8,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 21,
+      "rect": [
+        38,
+        767,
+        557,
+        778.25
+      ],
+      "text": "Rencana empat tahap pengembangan Level 1; urutan milestone diselaraskan dengan progres tim.",
+      "lines": [
+        "Rencana empat tahap pengembangan Level 1; urutan milestone diselaraskan dengan progres tim."
+      ],
+      "size": 9,
+      "font": "body",
+      "color": [
+        0.34509803921568627,
+        0.4196078431372549,
+        0.42745098039215684
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 22,
+      "rect": [
+        34,
+        809.89,
+        464,
+        819.015
+      ],
+      "text": "THE LOST ISLAND  /  SOURCES & PROJECT STATUS",
+      "lines": [
+        "THE LOST ISLAND / SOURCES & PROJECT STATUS"
+      ],
+      "size": 7.3,
+      "font": "bold",
+      "color": [
+        0.34509803921568627,
+        0.4196078431372549,
+        0.42745098039215684
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 22,
+      "rect": [
+        540.276,
+        807.89,
+        565.276,
+        819.14
+      ],
+      "text": "22",
+      "lines": [
+        "22"
+      ],
+      "size": 9,
+      "font": "bold",
+      "color": [
+        0.8862745098039215,
+        0.5607843137254902,
+        0.43529411764705883
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 22,
+      "rect": [
+        38,
+        40,
+        548,
+        51.25
+      ],
+      "text": "DOCUMENT REVISION / 25 NOVEMBER 2026",
+      "lines": [
+        "DOCUMENT REVISION / 25 NOVEMBER 2026"
+      ],
+      "size": 9,
+      "font": "bold",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.2
+    },
+    {
+      "page": 22,
+      "rect": [
+        38,
+        65,
+        408,
+        155.87
+      ],
+      "text": "Sources &\nProject Status",
+      "lines": [
+        "Sources &",
+        "Project Status"
+      ],
+      "size": 39,
+      "font": "title",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.08
+    },
+    {
+      "page": 22,
+      "rect": [
+        54,
+        207,
+        271,
+        222.0
+      ],
+      "text": "Implemented Slice",
+      "lines": [
+        "Implemented Slice"
+      ],
+      "size": 12,
+      "font": "bold",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 22,
+      "rect": [
+        54,
+        234,
+        271,
+        291.77
+      ],
+      "text": "Pulau prosedural Level 1, menu simpan/lanjutkan, HUD, peta (M), dua puzzle, tiga tipe musuh, dan boss tersedia di Godot 4.7.2.",
+      "lines": [
+        "Pulau prosedural Level 1, menu",
+        "simpan/lanjutkan, HUD, peta (M), dua puzzle,",
+        "tiga tipe musuh, dan boss tersedia di Godot",
+        "4.7.2."
+      ],
+      "size": 10.6,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 22,
+      "rect": [
+        323,
+        207,
+        541,
+        222.0
+      ],
+      "text": "Next Verification",
+      "lines": [
+        "Next Verification"
+      ],
+      "size": 12,
+      "font": "bold",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 22,
+      "rect": [
+        323,
+        234,
+        541,
+        276.92999999999995
+      ],
+      "text": "Playtest lintas perangkat anggota, penyeimbangan akhir audio/visual, serta pengemasan rilis final terus disempurnakan.",
+      "lines": [
+        "Playtest lintas perangkat anggota,",
+        "penyeimbangan akhir audio/visual, serta",
+        "pengemasan rilis final terus disempurnakan."
+      ],
+      "size": 10.6,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 22,
+      "rect": [
+        38,
+        357,
+        557,
+        385.75
+      ],
+      "text": "Sources & Attribution",
+      "lines": [
+        "Sources & Attribution"
+      ],
+      "size": 23,
+      "font": "title",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 22,
+      "rect": [
+        38,
+        405,
+        557,
+        420.0
+      ],
+      "text": "Design Decisions",
+      "lines": [
+        "Design Decisions"
+      ],
+      "size": 12,
+      "font": "bold",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 22,
+      "rect": [
+        38,
+        428.0,
+        557,
+        455.295
+      ],
+      "text": "Isi mengacu pada brainstorming tim dan dokumen konsep repository. Keputusan terbaru menggantikan catatan Unity serta kontrol lama.",
+      "lines": [
+        "Isi mengacu pada brainstorming tim dan dokumen konsep repository. Keputusan terbaru menggantikan catatan",
+        "Unity serta kontrol lama."
+      ],
+      "size": 10.3,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 22,
+      "rect": [
+        38,
+        473.295,
+        557,
+        488.295
+      ],
+      "text": "Visual Assets",
+      "lines": [
+        "Visual Assets"
+      ],
+      "size": 12,
+      "font": "bold",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 22,
+      "rect": [
+        38,
+        496.295,
+        557,
+        523.59
+      ],
+      "text": "Logo FILKOM disediakan tim. Halaman 04–05 memuat screenshot runtime asli Godot 4.7.2; halaman desain memakai ilustrasi konsep.",
+      "lines": [
+        "Logo FILKOM disediakan tim. Halaman 04–05 memuat screenshot runtime asli Godot 4.7.2; halaman desain",
+        "memakai ilustrasi konsep."
+      ],
+      "size": 10.3,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 22,
+      "rect": [
+        38,
+        541.59,
+        557,
+        556.59
+      ],
+      "text": "Development Tools",
+      "lines": [
+        "Development Tools"
+      ],
+      "size": 12,
+      "font": "bold",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 22,
+      "rect": [
+        38,
+        564.59,
+        557,
+        591.885
+      ],
+      "text": "Godot 4.7.2 Standard dan GDScript. Godot Editor MCP dari hybridindie/godot-mcp versi 2026.10.20.1 berlisensi MIT; lihat THIRD_PARTY_NOTICES.md.",
+      "lines": [
+        "Godot 4.7.2 Standard dan GDScript. Godot Editor MCP dari hybridindie/godot-mcp versi 2026.10.20.1 berlisensi",
+        "MIT; lihat THIRD_PARTY_NOTICES.md."
+      ],
+      "size": 10.3,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 22,
+      "rect": [
+        38,
+        609.885,
+        557,
+        624.885
+      ],
+      "text": "Production Assets",
+      "lines": [
+        "Production Assets"
+      ],
+      "size": 12,
+      "font": "bold",
+      "color": [
+        0.19215686274509805,
+        0.4823529411764706,
+        0.4666666666666667
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 22,
+      "rect": [
+        38,
+        632.885,
+        557,
+        660.18
+      ],
+      "text": "KayKit (CC0), Kenney UI/Audio (CC0), Rock Golem (CC0), Crystal iPoly3D (CC0), font Cinzel/Nunito (SIL OFL), dan ikon game-icons.net (CC BY 3.0 / CC0).",
+      "lines": [
+        "KayKit (CC0), Kenney UI/Audio (CC0), Rock Golem (CC0), Crystal iPoly3D (CC0), font Cinzel/Nunito (SIL OFL),",
+        "dan ikon game-icons.net (CC BY 3.0 / CC0)."
+      ],
+      "size": 10.3,
+      "font": "body",
+      "color": [
+        0.12549019607843137,
+        0.20392156862745098,
+        0.23921568627450981
+      ],
+      "leading": 1.4
+    },
+    {
+      "page": 22,
+      "rect": [
+        38,
+        756,
+        557,
+        767.375
+      ],
+      "text": "Repository: github.com/ghazthiskc19/tugas-akhir-komputer-grafis",
+      "lines": [
+        "Repository: github.com/ghazthiskc19/tugas-akhir-komputer-grafis"
+      ],
+      "size": 9.1,
+      "font": "body",
+      "color": [
+        0.34509803921568627,
+        0.4196078431372549,
+        0.42745098039215684
+      ],
+      "leading": 1.4
+    }
+  ]
+}
