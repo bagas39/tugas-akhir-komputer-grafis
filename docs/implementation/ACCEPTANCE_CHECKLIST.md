@@ -14,6 +14,7 @@ Cakupan: tutorial, peta pelayaran, dua pulau, save/Continue, replay, dan tamat k
 
 | Area | Bukti build ini | Batas |
 |---|---|---|
+| Kampanye Windows — seed `42` | EXE berjendela 1280×720, input otomatis tanpa teleport: mulai di menu, tamat tutorial dan Pulau 1, keluar pada peta, buka EXE lagi dari slot QA yang sama, tamat Pulau 2 dan capai `TAMAT`. Continue tengah pulau memulihkan checkpoint dan artefak; replay kedua pulau mempertahankan byte save. Kedua proses exit 0 | Simpanan pengujian terpisah; otomatisasi bukan penilaian kenyamanan pemain |
 | Pulau 1 — jalur, puzzle, shortcut | Playthrough input penuh seed `777` dan mode nonprosedural lulus; Jalur Energi/Pilar Simbol 1.335 cek, Jalan Tengah 22 cek, cover 464 cek, semuanya tanpa gagal | Bukan playthrough setiap seed; fairness clue perlu pemain baru |
 | Pulau 2 — dunia, cover, progres | Playthrough input seed `777` dan mode nonprosedural lulus. Regresi rute/cover/collision 91 cek (fixed, `42`, `777`), regresi pelayaran/Continue/replay 66 cek, tanpa gagal | Rute puzzle tetap authored; render tidak menggantikan uji keterbacaan oleh pemain |
 | HUD dan akses keyboard | Renderer Compatibility, jendela 1280×720 dan 900×540: 208 cek masing-masing, tanpa gagal. Menu, jeda, pengaturan, tutorial dan dua peta diuji; `Esc` menutup Pengaturan sebelum melanjutkan permainan | Keyboard/mouse; belum controller fisik |
