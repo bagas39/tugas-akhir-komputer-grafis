@@ -2,6 +2,7 @@ extends RefCounted
 ## Campaign navigation. Persist a destination before fading; replay never enters the save path.
 
 const SAVE := preload("res://scripts/world/island_save.gd")
+const PROGRESS := preload("res://scripts/world/campaign_progress.gd")
 const UI_THEME := preload("res://scripts/ui/ui_theme.gd")
 const ISLAND_SCENE := "res://scenes/world/island_game.tscn"
 const TUTORIAL_SCENE := "res://scenes/world/beach_tutorial.tscn"
@@ -12,6 +13,7 @@ const QUITTING := &"campaign_quitting"
 
 static func start_tutorial(origin: Node, seed_value: int, procedural: bool, resources: Dictionary) -> bool:
 	var campaign := {"version": SAVE.VERSION, "active_island": 0, "tutorial_step": 0,
+		"completed_island_sessions": {},
 		"island_seed": seed_value, "procedural": procedural, "elapsed_seconds": 0.0,
 		"session": _empty_session(), "player": resources}
 	if is_transitioning(origin) or SAVE.write_save(campaign) != OK:
@@ -52,7 +54,7 @@ static func open_saved(origin: Node, campaign: Dictionary) -> void:
 
 static func open_title(origin: Node) -> void:
 	if not is_transitioning(origin):
-		_queue_scene(origin, func() -> Node: return (load(ISLAND_SCENE) as PackedScene).instantiate(), "Memuat menu utama…")
+		_queue_scene(origin, func() -> Node: return (load(ISLAND_SCENE) as PackedScene).instantiate())
 
 
 static func open_map(origin: Node, campaign: Dictionary, revealed_island := 0) -> void:
@@ -64,7 +66,7 @@ static func _make_map(campaign: Dictionary, revealed_island: int) -> Control:
 	var map: Control = (load(MAP_SCRIPT) as GDScript).new()
 	map.name = "VoyageMap"
 	var statuses := _map_statuses(campaign)
-	var focus := 2 if statuses[1] != "locked" else 1
+	var focus := PROGRESS.highest_unlocked(int(campaign["active_island"]), _is_cleared(campaign["session"]))
 	map.configure(statuses, focus, revealed_island)
 	map.island_requested.connect(_select_island.bind(map, campaign))
 	map.menu_requested.connect(open_title.bind(map))
@@ -96,15 +98,22 @@ static func quit(origin: Node, exit_code := 0) -> void:
 static func _map_statuses(campaign: Dictionary) -> PackedStringArray:
 	var current := int(campaign["active_island"])
 	var cleared := _is_cleared(campaign["session"])
-	if current == 1:
-		return PackedStringArray(["cleared", "ready"]) if cleared else PackedStringArray([
-			"ready" if _at_initial_landing(campaign) else "continue", "locked"])
-	return PackedStringArray(["cleared", "cleared" if cleared else (
-		"ready" if _at_initial_landing(campaign) else "continue")])
+	var highest := PROGRESS.highest_unlocked(current, cleared)
+	var statuses := PackedStringArray()
+	for island in range(PROGRESS.FIRST_ISLAND, PROGRESS.LAST_IMPLEMENTED + 1):
+		if island > highest:
+			statuses.append("locked")
+		elif island < current or (island == current and cleared):
+			statuses.append("cleared")
+		elif island > current or _at_initial_landing(campaign):
+			statuses.append("ready")
+		else:
+			statuses.append("continue")
+	return statuses
 
 
 static func _select_island(island: int, map: Control, campaign: Dictionary) -> void:
-	if is_transitioning(map) or island < 1 or island > 2:
+	if is_transitioning(map) or not PROGRESS.is_implemented(island):
 		return
 	var status := _map_statuses(campaign)[island - 1]
 	if status == "locked":
@@ -113,9 +122,12 @@ static func _select_island(island: int, map: Control, campaign: Dictionary) -> v
 		_open_island(map, campaign, island, false, true)
 		return
 	var next := campaign.duplicate()
-	if island != int(campaign["active_island"]):
+	var current := int(campaign["active_island"])
+	if island != current:
+		var archive: Dictionary = campaign["completed_island_sessions"].duplicate()
+		archive[str(current)] = campaign["session"]
+		next["completed_island_sessions"] = archive
 		next["active_island"] = island
-		next["first_island_session"] = campaign["session"]
 		next["session"] = _empty_session()
 	next["at_voyage_map"] = false
 	if SAVE.write_save(next) != OK:
@@ -177,7 +189,7 @@ static func _replace_scene(origin: Node, make_scene: Callable, loading_text: Str
 	tree.current_scene = next
 	if loading != null:
 		loading.queue_free()
-	UI_THEME.fade_in(tree, UI_THEME.FADE_IN_TIME, 2)
+	UI_THEME.fade_in(tree)
 
 
 static func _show_loading(root: Window, text: String) -> CanvasLayer:

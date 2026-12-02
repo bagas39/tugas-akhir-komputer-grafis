@@ -190,7 +190,7 @@ static func _fade_node(tree: SceneTree) -> ColorRect:
 	tree.root.add_child.call_deferred(_fade_layer)
 	return _fade_rect
 
-static func _fade_to(tree: SceneTree, alpha: float, seconds: float, trans: Tween.TransitionType, ease_type: Tween.EaseType) -> void:
+static func _fade_to(tree: SceneTree, alpha: float, seconds: float, trans: Tween.TransitionType, ease_type: Tween.EaseType) -> Tween:
 	var rect := _fade_node(tree)
 	if _fade_tween != null:
 		_fade_tween.kill()
@@ -201,7 +201,7 @@ static func _fade_to(tree: SceneTree, alpha: float, seconds: float, trans: Tween
 		rect.color.a = alpha
 		_fade_blur.modulate.a = alpha
 		_fade_blur.visible = alpha > 0.0
-		return
+		return null
 	_fade_blur.visible = true
 	_fade_tween = tree.create_tween().set_parallel().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 	_fade_tween.set_trans(trans).set_ease(ease_type)
@@ -211,19 +211,19 @@ static func _fade_to(tree: SceneTree, alpha: float, seconds: float, trans: Tween
 	_fade_tween.chain().tween_callback(func() -> void:
 		if is_instance_valid(blur):
 			blur.visible = alpha > 0.0)
-	await _fade_tween.finished
+	return _fade_tween
 
 ## Eases the screen to black and returns once fully black (immediately when headless). Pair with fade_in.
 static func fade_out(tree: SceneTree, seconds := FADE_OUT_TIME) -> void:
-	await _fade_to(tree, 1.0, seconds, Tween.TRANS_SINE, Tween.EASE_IN)
-
-
-## Eases back from black after `wait_frames` rendered frames (lets a fresh scene settle before it is revealed). Safe to
-## start without awaiting from an object that is about to be freed.
-static func fade_in(tree: SceneTree, seconds := FADE_IN_TIME, wait_frames := 0) -> void:
-	for i in wait_frames:
+	var tween := _fade_to(tree, 1.0, seconds, Tween.TRANS_SINE, Tween.EASE_IN)
+	# A quit may kill the tween; its finished signal is not emitted in that case.
+	while tween != null and tween.is_running():
 		await tree.process_frame
-	await _fade_to(tree, 0.0, seconds, Tween.TRANS_SINE, Tween.EASE_OUT)
+
+
+## Starts the reveal and releases the fade-out click guard immediately. Call only after the new scene is mounted.
+static func fade_in(tree: SceneTree, seconds := FADE_IN_TIME) -> Tween:
+	return _fade_to(tree, 0.0, seconds, Tween.TRANS_SINE, Tween.EASE_OUT)
 
 
 ## Fades `control` in while `content` (default: the control) eases from slightly small to full size. Runs on one reused

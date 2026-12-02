@@ -2,18 +2,18 @@
 
 Proyek: **The Lost Island** · Tim: **Aku Suka Embegeh** · Dibuat: **17 November 2026**.
 
-Bagian **Start Here** melacak kampanye Pantai Latihan + Pulau 1–2. P01–P20 di bawah merekam pekerjaan historis Level 1; kotak lama bukan daftar fitur yang harus dibuat dari nol untuk Pulau 2.
+Bagian **Start Here** melacak kampanye Pantai Latihan + Pulau 1–3. P01–P20 di bawah merekam pekerjaan historis Level 1; kotak lama bukan daftar fitur yang harus dibuat dari nol untuk pulau berikutnya.
 
 ## Start Here
 
 | Informasi | Status kampanye |
 |---|---|
-| Tahap aktif | Kampanye bisa ditamatkan sampai dermaga Pulau 2. [Acceptance kampanye](ACCEPTANCE_CHECKLIST.md#kampanye-pulau-12) memisahkan hasil otomatis, temuan visual, dan sign-off manual. |
-| Pekerjaan berikutnya | Tutup temuan yang menghambat akses/kenyamanan sebelum memperpanjang kampanye; review manual dan persiapan distribusi dicatat terpisah. |
+| Tahap aktif | Kampanye tiga pulau selesai dan paket Windows lulus uji input sampai **TAMAT**, termasuk keluar/buka ulang dan replay. [Acceptance kampanye](ACCEPTANCE_CHECKLIST.md#kampanye-pulau-13) memuat bukti serta batasnya. |
+| Pekerjaan berikutnya | Playtest buta untuk keterbacaan puzzle, navigasi dan kesulitan; penilaian audio, audit aset Gate B/C, gamepad fisik dan komputer anggota lain tetap manual. |
 | Fondasi yang tersedia | Godot 4.7.2 Compatibility, main scene `scenes/world/island_game.tscn`, modul terrain/objective/boss/UI/save/peta, template export resmi terverifikasi |
-| Gameplay | Pantai Latihan → Peta Pelayaran → Pulau 1 → Pulau 2. Pulau 1 memvariasikan layout dan posisi modul; Pulau 2 mempertahankan rute/teka-teki, dengan variasi penempatan musuh dan dekorasi. Keduanya punya tiga artefak, boss dua fase, checkpoint, satu reward opsional, dan dermaga tamat. |
+| Gameplay | Pantai Latihan → Peta Pelayaran → Pulau 1 → Pulau 2 → Pulau 3. Tanjung Mercusuar menambahkan Kebun Cermin, Ruang Pemberat, Punggung Tebing, Penjaga Mercusuar dan aktivasi suar sebelum dermaga terakhir. Pulau 3 mempertahankan rute/solusi; seed memvariasikan dekorasi dan suplai opsional. |
 | Simpan | JSON lokal `user://island_save.json`; Continue melanjutkan latihan, peta, atau checkpoint aktif. Pelayaran membawa resource pemain, progres pulau lama tetap ada; replay tidak menulis simpanan kampanye. |
-| UI dan aset | HUD berlabel, peta lokal (**M**) dan Peta Pelayaran terpisah, menu jeda, pengaturan, Cinzel/Nunito, serta dua varian penjaga berbasis Stan (CC0). Gate B/C penuh tetap menunggu verifikasi per aset; raw Mixamo bukan dependency. |
+| UI dan aset | HUD berlabel, peta lokal (**M**) dan Peta Pelayaran terpisah, menu jeda, pengaturan, Cinzel/Nunito, serta tiga varian penjaga berbasis Stan (CC0). Gate B/C penuh tetap menunggu verifikasi per aset; raw Mixamo bukan dependency. |
 | Verifikasi manual | Gamepad fisik, audio/feel oleh pemain, dan komputer anggota lain belum disetujui. Model kapal karam dan logo runtime bukan syarat gameplay. |
 
 Urutan utama: **asset sample → import audit → player/camera → combat → progress/retry → level blockout → objective/boss → playable level → procedural generation → final art → polish/QA → release**.
@@ -402,7 +402,7 @@ Bagian ini berisi rincian yang belum final pada desain. Isi hasil eksperimen seb
 | D07 | Aggro/leash, stagger, friendly fire, projectile dan navigation pada elevasi | OPEN | — |
 | D08 | Angka balancing, ukuran/coverage modul, seed matrix, mesin/target performa | OPEN | — |
 
-P01–P20 berasal dari scope historis Pulau 1. Kampanye dan save lintas Pulau 1–2 kini ada (lihat Start Here). Pulau 3, multiplayer, player ranged/magic, skill tree, miniboss tambahan dan mapping penuh gamepad tetap di luar scope pekerjaan ini.
+P01–P20 berasal dari scope historis Pulau 1. Kampanye dan save lintas Pulau 1–3 tersedia dalam kode (lihat Start Here); verifikasi rilis tiga pulau sedang berjalan. Multiplayer, player ranged/magic, skill tree, miniboss tambahan dan mapping penuh gamepad tetap di luar scope pekerjaan ini.
 
 ## Team Workstreams
 

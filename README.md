@@ -27,11 +27,19 @@ Setelah Penjaga Gerbang kalah, capai ujung dermaga Pulau 1 dan kembali ke Peta P
 
 Di Pulau 2, atur tekanan di **Rumah Pompa** dan tinggi air di **Katup Pasang**. Panjat **Akuaduk** untuk artefak ketiga dan buka jalur turun yang lebih pendek. **Gudang Pasang** menyimpan satu ramuan opsional. Bawa ketiga artefak ke arena **Penjaga Pasang**, lalu capai dermaga utara untuk menamatkan pulau. **M** menampilkan peta pulau aktif.
 
-Denah kanal dan puzzle Pulau 2 dibuat tetap; mode prosedural menggunakan seed untuk variasi penempatan yang tidak mengubah solusi atau jalur wajib. Pulau 3 belum tersedia.
+Denah kanal dan puzzle Pulau 2 dibuat tetap. Mode prosedural memvariasikan penempatan yang tidak mengubah solusi atau jalur wajib. Capai dermaga setelah mengalahkan Penjaga Pasang untuk membuka Pulau 3.
 
-Penjaga Gerbang dan Penjaga Pasang memakai model batu berbasis [Stan — The Golem](https://shyr.itch.io/stan-the-golem) dengan rig dan pola serangan kampanye yang sama. [Perbandingan kandidat](docs/implementation/BOSS_ASSET_RESEARCH.md).
+Para penjaga pulau memakai model batu berbasis [Stan — The Golem](https://shyr.itch.io/stan-the-golem). Masing-masing punya pola serangan sendiri. [Perbandingan kandidat](docs/implementation/BOSS_ASSET_RESEARCH.md).
 
-**Build Windows kampanye (lokal):** `exports/two-islands-final/the-lost-island.exe`. Lihat [acceptance Pulau 1–2](docs/implementation/ACCEPTANCE_CHECKLIST.md#kampanye-pulau-12) untuk cakupan uji dan batasnya.
+## Pulau 3 — Tanjung Mercusuar
+
+Mercusuar di balik tebing menandai jalan pulang. Arahkan pantulan di **Kebun Cermin**, seimbangkan sisi kiri dan kanan di **Ruang Pemberat**, dan daki **Punggung Tebing** untuk artefak ketiga. Lewati atau lawan penjaga, lalu buka jalan pintas dari atas. Setelah mengalahkan **Penjaga Mercusuar**, nyalakan suarnya sebelum melintas ke dermaga terakhir untuk menamatkan kampanye.
+
+Rute, arena, dan solusi Pulau 3 tetap. Mode prosedural mengubah dekorasi dan posisi suplai opsional. Peta **M** menampilkan objektif, checkpoint, dan status suar.
+
+**Build Windows terbaru:** [Unduh kampanye Pulau 1–3](exports/pulau-1-3-ready.zip). Ekstrak ZIP, lalu buka `the-lost-island.exe`; tidak perlu memasang Godot. [Hasil uji dan batas verifikasi](docs/implementation/ACCEPTANCE_CHECKLIST.md#kampanye-pulau-13).
+
+**Build Windows Pulau 1–2 (historis):** [`exports/pulau-1-2-ready.zip`](exports/pulau-1-2-ready.zip), [hasil uji](docs/implementation/ACCEPTANCE_CHECKLIST.md#kampanye-pulau-12).
 
 ## Pulau 1 — milestone penutup
 
@@ -244,7 +252,7 @@ Checkpoint tidak memberi heal gratis. Respawn memulihkan HP/stamina, mempertahan
 
 **Esc → Pengaturan** menyediakan slider kecepatan gerak/sprint, durasi swing, sensitivitas mouse dan jarak kamera awal. **Terapkan** mengaktifkan sekaligus menyimpan lokal ke `user://control_preferences.cfg`; **Reset Default → Terapkan** mengembalikan default. Nilai swing baru berlaku mulai ayunan berikutnya, bukan memotong ayunan yang sedang berjalan. Scroll masih dapat mengatur jarak saat bermain. Damage/stamina/aturan combo tidak berubah melalui menu ini. [Preview pengaturan](docs/implementation/evidence/preferences-menu.png).
 
-## Memainkan The Lost Island (Level 1)
+## Memainkan The Lost Island (kampanye Pulau 1–3)
 
 Scene permainan penuh adalah **`scenes/world/island_game.tscn`**, yang kini menjadi main scene project (F5 atau `godot --path .`). Dapat juga dijalankan langsung:
 
@@ -280,7 +288,7 @@ Hint kontrol dan prompt `[E]` pada layar dibaca dari input map sehingga mengikut
 
 **Penempatan sisi dan jalur keluar.** Pada layout prosedural, modul Pilar Simbol dan Jalur Energi bertukar sisi barat–timur secara deterministik per seed (agen mengukur 103 bertukar / 97 normal pada 200 seed, tanpa kegagalan generate); rute, viewpoint dan biome mengikuti sisi sebenarnya. Checkpoint memakai offset authored aktual: puncak +(−4, 18), boss +(−10, 12,5). Menutup jendela Godot (tombol X atau Alt+F4) menjalankan jalur simpan-lalu-keluar yang sama dengan menu; pengujian UI-nya masih menunggu.
 
-**Simpan dan lanjutkan.** Progres disimpan lokal di `user://island_save.json`. Di pulau, terdapat autosave dan simpan manual di jeda. Lanjutkan memulihkan checkpoint serta HP/stamina/ramuan; jika boss belum terkalahkan, resource memakai snapshot retry saat altar pertama dipakai. Ulangan pulau yang sudah tamat tidak menulis save kampanye.
+**Simpan dan lanjutkan.** Progres disimpan lokal di `user://island_save.json`. **Lanjutkan dari Simpanan** memulihkan checkpoint dan HP/stamina/ramuan, atau snapshot altar bila boss sudah dimulai tetapi belum kalah. Build ini membaca save v1–v3 dan menulis v4 pada penyimpanan berikutnya; membaca saja tidak mengubah file. Build lama tidak bisa membuka save v4. Progres dan resource saat pelayaran dibawa, tetapi replay tidak menulis save kampanye.
 
 **Umpan balik dan landmark.** Serangan yang mengenai target memunculkan hitmarker dan SFX hit; tiap biome memiliki landmark dan papan petunjuk (sign) agar arah modul terbaca.
 
@@ -288,7 +296,9 @@ Hint kontrol dan prompt `[E]` pada layar dibaca dari input map sehingga mengikut
 
 **Transisi UI.** Latar transparan menu/jeda memakai blur layar yang naik saat dibuka dan turun saat ditutup; panel, teks dan tombol tetap tajam. Perpindahan layar tetap melalui fade hitam, kini disertai blur masuk/keluar. Blur memakai shader canvas Compatibility; mode headless hanya memakai dimmer warna.
 
-**Cakupan level.** Kampanye berjalan dari Pulau 1 ke Pulau 2. Belum ada pemilihan level, perjalanan balik, atau Pulau 3.
+**Peta Pelayaran.** Pulau berikutnya terbuka setelah mencapai dermaga pulau sebelumnya, bukan ketika boss tumbang. Kampanye selesai di dermaga Pulau 3 dengan suar sudah menyala. Semua pulau yang selesai bisa dimainkan ulang.
+
+**Playtest tanpa menyentuh save utama.** Jalankan `godot --path . -- --playtest` atau `the-lost-island.exe -- --playtest`. Mode ini memakai save terpisah; volume dan kontrol tetap memakai preferensi lokal. Lihat [panduan playtest tanpa bocoran](docs/implementation/ACCEPTANCE_CHECKLIST.md#playtest-buta-tiga-pulau).
 
 **Jika mati:** HP/stamina dipulihkan di checkpoint, ramuan yang sudah dipakai tidak kembali, artefak dan puzzle yang selesai tetap, musuh yang kalah tetap kalah. Selama melawan boss, pulihnya HP/stamina/ramuan sama dengan kondisi saat boss pertama kali dibangunkan, dan boss kembali penuh.
 

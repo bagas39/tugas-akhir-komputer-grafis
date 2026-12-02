@@ -81,7 +81,7 @@ func _test_voyage() -> void:
 		return
 	var travel_save := SAVE.read_save()
 	check(travel_save.get("active_island") == 2, "destination committed to disk before fade")
-	check(travel_save.get("first_island_session") == before["session"], "first island progress remains unchanged across voyage")
+	check(travel_save["completed_island_sessions"].get("1") == before["session"], "first island progress remains unchanged across voyage")
 	check(resources_match(travel_save["player"], 63, 52.0, 2), "voyage carries exact player resources")
 	check(second.session.collected_ids.is_empty() and not second.session.puzzle_progress.get(&"symbol_pillars", false) and not second.session.puzzle_progress.get(&"energy_path", false), "new island starts with its own objectives")
 	check(second.player.global_position.distance_to(second.get_world_anchor(&"spawn")) < 0.5, "player first lands at the second dock")
@@ -116,7 +116,7 @@ func _test_voyage() -> void:
 	check(second.save_run(), "progress writes with Pulau 2 active")
 	var previous := SAVE.read_save()
 	var bad := previous.duplicate(true)
-	bad.erase("first_island_session")
+	bad.erase("completed_island_sessions")
 	check(SAVE.write_save(bad) != OK and SAVE.read_save() == previous, "invalid voyage payload cannot replace the last good save")
 	var second_id := second.get_instance_id()
 	second.continue_saved_run()
@@ -124,7 +124,7 @@ func _test_voyage() -> void:
 	if not check(resumed != null and resumed.island_index == 2, "Continue loads the active island rather than Pulau 1"):
 		return
 	check(resumed.session.is_collected(CACHE) and resumed.session.checkpoint_id == &"energy_checkpoint", "Continue preserves Pulau 2 checkpoint and supply")
-	check(SAVE.read_save().get("first_island_session") == before["session"], "Pulau 2 autosave keeps prior-island progress")
+	check(SAVE.read_save()["completed_island_sessions"].get("1") == before["session"], "Pulau 2 autosave keeps prior-island progress")
 	await create_timer(1.0).timeout
 	quiet_enemies()
 	var boss: Node3D = resumed.boss
@@ -146,6 +146,21 @@ func _test_voyage() -> void:
 	check(await use(resumed, arena.altar, ALTAR_OFFSETS), "tidal altar restarts the attempt")
 	boss.get_boss_health().apply_damage(boss.get_boss_health().current_health)
 	check(await until(func(): return boss.get_status().contains("terbuka"), 9.0), "tidal victory fully opens the dock gate")
+	resumed.get_node(^"Camera3D").pause_game()
+	visible_button(resumed, "Kembali ke Peta Pelayaran").pressed.emit()
+	var before_dock := await await_scene(&"VoyageMap")
+	if not check(before_dock != null, "Pulau 2 victory can park on the map without completing the island"):
+		return
+	chart_button(before_dock, "IslandButton3").pressed.emit()
+	var next_action := chart_button(before_dock, "ActionButton")
+	check(next_action.disabled and next_action.text == "Terkunci", "Pulau 3 is locked after victory alone")
+	chart_button(before_dock, "IslandButton2").pressed.emit()
+	next_action.pressed.emit()
+	resumed = await await_replacement(before_dock.get_instance_id())
+	if not check(resumed != null and resumed.island_index == 2, "Continue returns to the approach to the tidal dock"):
+		return
+	boss = resumed.boss
+	check(await until(func(): return boss.get_status().contains("terbuka"), 6.0), "restored victorious save reopens the tidal gate")
 	await frames(4)
 	await teleport(resumed, boss.to_global(Vector3(0, 0.2, -21.0)))
 	check(await until(func(): return resumed.session.puzzle_progress.get(SAVE.KEY_ISLAND_COMPLETED, false), 3.0), "real tidal dock completes the second island")
@@ -154,8 +169,9 @@ func _test_voyage() -> void:
 	check(finished_save.get("active_island") == 2 and finished_save["session"]["puzzle_progress"].get("island_completed", false), "disk preserves second-island completion")
 	visible_button(resumed.presentation, "Kembali ke Peta Pelayaran").pressed.emit()
 	var completed_map := await await_scene(&"VoyageMap")
-	if not check(completed_map != null and completed_map.find_child("TitleLabel", true, false).text == "TAMAT", "completing both islands shows the campaign ending"):
+	if not check(completed_map != null and completed_map.find_child("TitleLabel", true, false).text == "PETA PELAYARAN", "the second dock unlocks the third island, not the final ending"):
 		return
+	check(chart_button(completed_map, "ActionButton").text == "Berlayar", "Pulau 3 is selected and ready after the second dock")
 	var original := FileAccess.get_file_as_bytes(TIDAL_SCRATCH)
 	chart_button(completed_map, "IslandButton1").pressed.emit()
 	var replay_button := chart_button(completed_map, "ActionButton")
@@ -177,7 +193,7 @@ func _test_voyage() -> void:
 	check(visible_button(replay, "Simpan Progres") == null, "replay pause menu never offers save")
 	visible_button(replay, "Kembali ke Peta Pelayaran").pressed.emit()
 	var restored_map := await await_scene(&"VoyageMap")
-	if not check(restored_map != null and restored_map.find_child("TitleLabel", true, false).text == "TAMAT", "replay returns to the original campaign map"):
+	if not check(restored_map != null and restored_map.find_child("TitleLabel", true, false).text == "PETA PELAYARAN", "replay returns to the original campaign map"):
 		return
 	check(FileAccess.get_file_as_bytes(TIDAL_SCRATCH) == original, "leaving replay preserves all campaign progress")
 	var restored_id := restored_map.get_instance_id()
@@ -187,7 +203,7 @@ func _test_voyage() -> void:
 		return
 	visible_button(title.presentation, "Lanjutkan dari Simpanan").pressed.emit()
 	var resumed_map := await await_scene(&"VoyageMap")
-	check(resumed_map != null and resumed_map.find_child("TitleLabel", true, false).text == "TAMAT", "Continue after campaign ending opens the completed map")
+	check(resumed_map != null and chart_button(resumed_map, "ActionButton").text == "Berlayar", "Continue after Pulau 2 leaves the player ready to sail to Pulau 3")
 
 
 func await_scene(scene_name: StringName) -> Node:

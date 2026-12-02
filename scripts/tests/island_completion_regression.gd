@@ -30,7 +30,7 @@ const GAME_SCENE := "res://scenes/world/island_game.tscn"
 const SESSION_SCRIPT := preload("res://scripts/world/session_progress.gd")
 const SAVE := preload("res://scripts/world/island_save.gd")
 const SAVE_SUFFIXES: Array[String] = ["", ".tmp", ".bak"]
-const SCRATCH_SAVE := "user://island_completion_test.json"
+var SCRATCH_SAVE := "user://island_completion_test_%d.json" % OS.get_process_id()
 
 const FOREST := &"forest_artifact"
 const ENERGY := &"energy_artifact"

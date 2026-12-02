@@ -1,5 +1,5 @@
 extends Node3D
-## Island 1 presentation layer: sky, light, fog, shoreline data for the sea shader, drifting clouds and motes, foliage
+## Island presentation layer: sky, light, fog, shoreline data for the sea shader, drifting clouds and motes, foliage
 ## sway and a light detail texture on the terrain. Visual only: no collision, no gameplay state, deterministic per seed.
 ##
 ## Usage (parent, AFTER the terrain exists):
@@ -21,23 +21,25 @@ var _noise_tex: Texture2D
 
 
 ## `rig` = the node that owns WorldEnvironment/KeyLight/Camera3D (the game root).
-func build(rig: Node, terrain: Node3D, tidal := false) -> void:
-	_build_environment(rig, tidal)
-	_build_sun(rig, tidal)
+func build(rig: Node, terrain: Node3D, island := 1) -> void:
+	_build_environment(rig, island)
+	_build_sun(rig, island)
 	var camera := rig.get_node_or_null(^"Camera3D") as Camera3D
 	if camera != null:
 		camera.far = 420.0
 	_build_shore(terrain)
 	_detail_terrain(terrain)
 	_sway_foliage(terrain)
-	if not tidal:
+	if island == 1:
 		_build_canopy_clusters(terrain)
 	_stone_decoration(rig, terrain)
 	_build_motes(rig)
 
 
 # ---- Sky / fog / grade -----------------------------------------------------------------------------------------------
-func _build_environment(rig: Node, tidal: bool) -> void:
+func _build_environment(rig: Node, island: int) -> void:
+	var tidal := island == 2
+	var cape := island == 3
 	var holder := rig.get_node_or_null(^"WorldEnvironment") as WorldEnvironment
 	if holder == null:
 		holder = WorldEnvironment.new()
@@ -45,6 +47,8 @@ func _build_environment(rig: Node, tidal: bool) -> void:
 		rig.add_child(holder)
 	var sky_mat := ShaderMaterial.new()
 	var fog := Color(0.49, 0.68, 0.71) if tidal else FOG_COLOR
+	if cape:
+		fog = Color(0.53, 0.66, 0.77)
 	sky_mat.shader = load(SKY_SHADER) as Shader
 	sky_mat.set_shader_parameter("horizon_color", fog)
 	sky_mat.set_shader_parameter("ground_color", fog)
@@ -57,8 +61,8 @@ func _build_environment(rig: Node, tidal: bool) -> void:
 	env.sky = sky
 	# Flat cool-neutral fill (sky-derived ambient is a strong blue in Compatibility and greys the sand and foliage).
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.9, 0.93, 1.0)
-	env.ambient_light_energy = 0.4
+	env.ambient_light_color = Color(0.8, 0.87, 1.0) if cape else Color(0.9, 0.93, 1.0)
+	env.ambient_light_energy = 0.48 if cape else 0.4
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.tonemap_white = 6.0
@@ -73,13 +77,16 @@ func _build_environment(rig: Node, tidal: bool) -> void:
 	env.fog_density = 1.0
 	env.fog_depth_begin = 27.0 if tidal else 35.0
 	env.fog_depth_end = 109.0 if tidal else 130.0
+	if cape:
+		env.fog_depth_begin = 60.0
+		env.fog_depth_end = 190.0
 	env.fog_depth_curve = 1.5
 	env.fog_sky_affect = 0.0
 	env.fog_aerial_perspective = 0.0
 	env.fog_sun_scatter = 0.0
 	env.adjustment_enabled = true
 	env.adjustment_contrast = 1.08
-	env.adjustment_saturation = 1.04 if tidal else 1.15
+	env.adjustment_saturation = 1.02 if cape else (1.04 if tidal else 1.15)
 	env.glow_enabled = true
 	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SCREEN
 	env.glow_intensity = 0.5
@@ -90,20 +97,21 @@ func _build_environment(rig: Node, tidal: bool) -> void:
 	holder.environment = env
 
 
-func _build_sun(rig: Node, tidal: bool) -> void:
+func _build_sun(rig: Node, island: int) -> void:
 	var sun := rig.get_node_or_null(^"KeyLight") as DirectionalLight3D
 	if sun == null:
 		return
 	# Warm low sun: long readable shadows, cool fill from the sky ambient.
-	sun.rotation_degrees = Vector3(-40.0, -32.0, 0.0)
-	sun.light_color = Color(1.0, 0.93, 0.8)
-	sun.light_energy = 0.6
+	var cape := island == 3
+	sun.rotation_degrees = Vector3(-30.0, -56.0, 0.0) if cape else Vector3(-40.0, -32.0, 0.0)
+	sun.light_color = Color(1.0, 0.83, 0.65) if cape else Color(1.0, 0.93, 0.8)
+	sun.light_energy = 0.68 if cape else 0.6
 	sun.shadow_enabled = true
 	sun.shadow_bias = 0.1
 	sun.shadow_normal_bias = 2.0
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	# In the forest, keep nearby cover and fighters shadowed without redrawing distant foliage in every cascade.
-	sun.directional_shadow_max_distance = 80.0 if tidal else 48.0
+	sun.directional_shadow_max_distance = 80.0 if island == 2 else 48.0
 	sun.directional_shadow_blend_splits = true
 
 

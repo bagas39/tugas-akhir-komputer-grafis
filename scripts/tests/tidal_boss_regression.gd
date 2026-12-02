@@ -37,8 +37,10 @@ func _main() -> void:
 		"collected": {"forest_artifact": "artifact", "energy_artifact": "artifact", "summit_artifact": "artifact"},
 		"killed": [], "puzzle_progress": {},
 	}
-	var saved := {"version": 1, "island_seed": 42, "procedural": false, "elapsed_seconds": 1.0, "active_island": 2,
-		"first_island_session": {}, "session": state, "player": {"hp": 68, "stamina": 49.0, "potions": 2}}
+	var prior := state.duplicate()
+	prior["puzzle_progress"] = {"gatekeeper_defeated": true, "gatekeeper_gate_open": true, "island_completed": true}
+	var saved := {"version": SAVE.VERSION, "island_seed": 42, "procedural": false, "elapsed_seconds": 1.0, "active_island": 2,
+		"completed_island_sessions": {"1": prior}, "session": state, "player": {"hp": 68, "stamina": 49.0, "potions": 2}}
 	game = load_game(saved)
 	await frames(10)
 	quiet_enemies()

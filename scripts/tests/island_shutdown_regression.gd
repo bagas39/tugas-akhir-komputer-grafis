@@ -43,7 +43,7 @@ func _main() -> void:
 	create_timer(30.0, true).timeout.connect(_watchdog)
 	var game: Node = (load(GAME_SCENE) as PackedScene).instantiate()
 	game.island_seed = _seed
-	game.start_in_menu = true
+	game.start_in_menu = _case == "menu"
 	root.add_child(game)
 	current_scene = game
 	await process_frame
@@ -51,25 +51,26 @@ func _main() -> void:
 	var map: Node = ui.get("_map")
 	var effects := root.get_node_or_null(^"CombatVfxHub")
 	_check(effects != null, "real pooled VFX hub was created")
-	_check(map != null, "generated island map was built")
-	var map_texture: WeakRef = weakref(map.get("_texture"))
+	_check((map == null) == (_case == "menu"), "the playable island alone builds an in-game map")
+	var map_texture: WeakRef = weakref(map.get("_texture")) if map != null else null
 	var theme_resource: WeakRef = weakref(UI_THEME.theme())
 	_check(not (ui.get("_cache") as Dictionary).is_empty(), "probe observes a populated audio cache before shutdown")
 	# Prime the persistent fade layer too; this is the same helper used by menu/run transitions.
 	await UI_THEME.fade_out(self, 0.0)
-	await UI_THEME.fade_in(self, 0.0)
+	UI_THEME.fade_in(self, 0.0)
 	await process_frame
 	_check(root.get_node_or_null(^"UiFade") != null, "shared transition layer was created")
-	_check_hint_regions(game, ui)
+	if _case != "menu":
+		_check_hint_regions(game, ui)
 	var fixture := {
 		"version": 1, "island_seed": _seed, "procedural": true,
-		"session": game.session.export_state(),
+		"session": {"checkpoint_id": "", "checkpoint_transform": SAVE.encode_transform(Transform3D.IDENTITY),
+			"collected": {}, "killed": [], "puzzle_progress": {}},
 		"player": {"hp": 61, "stamina": 37.0, "potions": 1},
 	}
 	_check(SAVE.write_save(fixture) == OK, "existing valid disk save fixture was written")
 	var menu_bytes := FileAccess.get_file_as_bytes(_scratch_path)
 	if _case != "menu":
-		ui.begin_play(false)
 		game.player.get_node(^"Health").current_health = 73
 		game.player.stamina = 41.0
 		game.player.potion_count = 2
@@ -101,7 +102,8 @@ func _main() -> void:
 	_check(not is_instance_valid(ui) and not is_instance_valid(map), "presentation and map were freed")
 	_check(not is_instance_valid(effects), "pooled VFX hub was freed")
 	_check(root.get_node_or_null(^"UiFade") == null, "shared fade layer was freed")
-	_check(map_texture.get_ref() == null, "generated map texture was released")
+	if map_texture != null:
+		_check(map_texture.get_ref() == null, "generated map texture was released")
 	_check(theme_resource.get_ref() == null, "cached theme was released")
 	# AudioServer owns its asynchronous playback references; leak-freedom is checked in the verbose engine exit log.
 	_check_real_save()

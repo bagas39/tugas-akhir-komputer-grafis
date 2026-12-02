@@ -1,6 +1,5 @@
 extends Node3D
-## One scene owns one island session. Campaign saves retain the cleared first-island session across voyages.
-const TERRAIN = preload("res://scripts/world/island_terrain.gd")
+## One scene owns one island session. Campaign saves retain earlier cleared sessions across voyages.
 const SESSION = preload("res://scripts/world/session_progress.gd")
 const INTERACTOR = preload("res://scripts/interaction/interactor.gd")
 const PRESENTATION = preload("res://scripts/ui/island_presentation.gd")
@@ -21,8 +20,12 @@ const CAMPAIGN := preload("res://scripts/world/campaign_flow.gd")
 const LANDMARKS = preload("res://scripts/world/island_landmarks.gd")
 const ATMOSPHERE = preload("res://scripts/world/island_atmosphere.gd")
 const PASSAGE = preload("res://scripts/world/central_passage.gd")
-const TIDAL_WORLD := preload("res://scripts/world/tidal_island.gd")
-const TIDAL_TRIALS := preload("res://scripts/objectives/tidal_trials.gd")
+const ISLANDS := {
+	1: {"terrain": "res://scripts/world/island_terrain.gd", "trials": ""},
+	2: {"terrain": "res://scripts/world/tidal_island.gd", "trials": "res://scripts/objectives/tidal_trials.gd"},
+	3: {"terrain": "res://scripts/world/lighthouse_island.gd", "trials": "res://scripts/objectives/lighthouse_trials.gd"},
+}
+const PROGRESS := preload("res://scripts/world/campaign_progress.gd")
 
 @export var island_seed: int = 42
 @export var procedural: bool = true
@@ -30,7 +33,7 @@ const TIDAL_TRIALS := preload("res://scripts/objectives/tidal_trials.gd")
 var island_index := 1
 var show_arrival_intro := false
 var replay_campaign: Dictionary = {}
-var _first_island_session: Dictionary = {}
+var _completed_island_sessions: Dictionary = {}
 var session: Node
 var interactor: Node
 var terrain: Node3D
@@ -56,6 +59,11 @@ func _ready() -> void:
 		qa.name = &"QaCampaign"
 		get_tree().root.add_child.call_deferred(qa)
 		qa.attach.call_deferred(self, args)
+	if args.has("--playtest") and not qa_campaign and not args.has("--qa-playthrough") \
+			and not args.has("--qa-tidal-playthrough") and not args.has("--qa-no-save"):
+		# Manual playtest profile: a private save so the player's real campaign is never read, replaced or cleared.
+		DirAccess.make_dir_recursive_absolute("user://manual_playtest")
+		SAVE.save_path = "user://manual_playtest/island_save.json"
 	var qa_playthrough := not qa_campaign and args.has("--qa-playthrough")
 	var qa_tidal := not qa_campaign and args.has("--qa-tidal-playthrough")
 	_qa_mode = qa_playthrough or qa_tidal or args.has("--qa-no-save")
@@ -72,12 +80,17 @@ func _ready() -> void:
 		island_seed = int(pending_save["island_seed"])
 		procedural = bool(pending_save["procedural"])
 		island_index = int(pending_save.get("active_island", 1))
-		_first_island_session = pending_save.get("first_island_session", {})
+		_completed_island_sessions = pending_save.get("completed_island_sessions", {})
 	for path in ["World", "DummyNear", "DummyFar", "HUD"]:
 		var old := get_node_or_null(path)
 		if old != null:
 			old.free()
-	terrain = TIDAL_WORLD.new() if island_index == 2 else TERRAIN.new()
+	if start_in_menu and pending_save.is_empty() and not is_replay():
+		_build_title()
+		return
+	var definition: Dictionary = ISLANDS[island_index]
+	var world_script := load(definition["terrain"]) as GDScript
+	terrain = world_script.new()
 	terrain.name = "World"
 	terrain.configure(island_seed, procedural)
 	add_child(terrain)
@@ -85,8 +98,8 @@ func _ready() -> void:
 	session = SESSION.new()
 	session.name = "Session"
 	session.player_path = NodePath("../Player")
-	if island_index == 2:
-		session.death_y = TIDAL_WORLD.FALL_Y
+	if island_index != 1:
+		session.death_y = world_script.FALL_Y
 	add_child(session)
 	if not pending_save.is_empty() and not session.import_state(pending_save["session"]):
 		pending_save.clear()
@@ -95,10 +108,11 @@ func _ready() -> void:
 	interactor.name = "Interactor"
 	interactor.player_path = NodePath("../Player")
 	add_child(interactor)
-	objectives = TIDAL_TRIALS.new() if island_index == 2 else Node3D.new()
+	var trial_script: String = definition["trials"]
+	objectives = Node3D.new() if trial_script.is_empty() else (load(trial_script) as GDScript).new()
 	objectives.name = "Objectives"
 	add_child(objectives)
-	if island_index == 2:
+	if not trial_script.is_empty():
 		objectives.build(player, session, terrain.layout["anchors"])
 	else:
 		_add_objective(SYMBOL, "SymbolPillars", get_world_anchor(&"symbol"))
@@ -107,14 +121,21 @@ func _ready() -> void:
 	boss = BOSS.instantiate()
 	boss.name = "BossEncounter"
 	boss.tidal_variant = island_index == 2
+	boss.lighthouse_variant = island_index == 3
 	boss.position = get_world_anchor(&"boss")
 	add_child(boss)
 	boss.setup(player, session)
+	if island_index == 3:
+		terrain.set_beacon_lit(session.puzzle_progress.get(SAVE.KEY_LIGHTHOUSE_BEACON_LIT, false))
+		boss.beacon_lit.connect(_on_beacon_lit)
 	_add_checkpoint(&"camp", "CampCheckpoint", terrain.layout["camp"])
 	_add_checkpoint(&"symbol_checkpoint", "SymbolCheckpoint", get_world_anchor(&"symbol_checkpoint"))
 	_add_checkpoint(&"energy_checkpoint", "EnergyCheckpoint", get_world_anchor(&"energy_checkpoint"))
 	if island_index == 2:
 		_add_checkpoint(&"summit_foot", "AqueductCheckpoint", get_world_anchor(&"foothill_checkpoint"))
+	elif island_index == 3:
+		_add_checkpoint(&"summit_foot", "CliffCheckpoint", get_world_anchor(&"foothill_checkpoint"))
+		_add_checkpoint(&"summit_top", "SummitCheckpoint", get_world_anchor(&"summit_checkpoint"))
 	for config: Dictionary in terrain.layout["potions"]:
 		var potion = POTION.instantiate()
 		potion.pickup_id = config["id"]
@@ -133,7 +154,7 @@ func _ready() -> void:
 	var atmosphere := ATMOSPHERE.new()
 	atmosphere.name = "Atmosphere"
 	add_child(atmosphere)
-	atmosphere.build(self, terrain, island_index == 2)
+	atmosphere.build(self, terrain, island_index)
 	if not pending_save.is_empty():
 		_restore_saved_player()
 	presentation = PRESENTATION.new()
@@ -158,12 +179,26 @@ func _ready() -> void:
 		add_child(runner)
 		runner.attach.call_deferred(self, args)
 
+
+## The opaque title UI does not need the playable world. Player stats still supply new-campaign defaults.
+func _build_title() -> void:
+	presentation = PRESENTATION.new()
+	presentation.name = "Presentation"
+	add_child(presentation)
+	presentation.setup(self, player, null, null, null, 1, false)
+	presentation.set_run_options(island_seed, procedural, 0.0)
+	presentation.show_menu()
+
 func _add_checkpoint(id: StringName, title: String, location: Vector3) -> void:
 	var shrine = CHECKPOINT.instantiate()
 	shrine.name = title
 	shrine.checkpoint_id = id
 	shrine.position = location
 	terrain.add_child(shrine)
+
+func _on_beacon_lit() -> void:
+	terrain.set_beacon_lit(true)
+	save_run()
 
 func _on_island_completed() -> void:
 	session.puzzle_progress[SAVE.KEY_ISLAND_COMPLETED] = true
@@ -227,7 +262,9 @@ func return_to_voyage_map() -> bool:
 	parked["at_voyage_map"] = true
 	if not _qa_mode and SAVE.write_save(parked) != OK:
 		return false
-	var opened := 2 if island_index == 1 and session.puzzle_progress.get(SAVE.KEY_ISLAND_COMPLETED, false) else 0
+	var cleared: bool = session.puzzle_progress.get(SAVE.KEY_ISLAND_COMPLETED, false)
+	var highest := PROGRESS.highest_unlocked(island_index, cleared)
+	var opened := highest if highest > island_index else 0
 	CAMPAIGN.open_map(self, parked, opened)
 	return true
 
@@ -274,7 +311,7 @@ func save_run() -> bool:
 
 func _save_payload() -> Dictionary:
 	return {
-		"version": SAVE.VERSION, "active_island": island_index, "first_island_session": _first_island_session,
+		"version": SAVE.VERSION, "active_island": island_index, "completed_island_sessions": _completed_island_sessions,
 		"island_seed": island_seed, "procedural": procedural,
 		"elapsed_seconds": presentation.get_run_time(),
 		"session": session.export_state(),

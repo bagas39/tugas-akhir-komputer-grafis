@@ -1,12 +1,17 @@
 extends RefCounted
 ## Versioned local campaign save. JSON only (never var_to_str / bytes_to_var / objects from disk).
 ## v1/v2 are already past the tutorial. v3 adds tutorial checkpoints (active_island 0) and a parked voyage map.
+## v4 replaces first_island_session with completed_island_sessions {"1": session, ...} (exactly the cleared prefix
+## of islands before the active one). v1-v3 are migrated in memory only (v2/v3 first_island_session -> "1"); disk is
+## never rewritten until the next save. v1-v3 can never name island 3 as active.
 ## session = SessionProgress.export_state(). On disk island_seed is a decimal string (no float precision loss).
 ## Save policy: always the last checkpoint (never mid-swing); the player is placed at session.checkpoint_transform.
 ## Write safety: tmp file -> rename over the save; the previous valid save is never removed before the replacement
 ## succeeded (fallback keeps it as .bak and restores it on failure). Reads fall back to .bak if the main file is invalid.
 
-const VERSION := 3
+const Campaign := preload("res://scripts/world/campaign_progress.gd")
+
+const VERSION := 4
 const MAX_BYTES := 1048576
 const MAX_DEPTH := 5
 const MAX_ENTRIES := 512
@@ -17,8 +22,12 @@ const KEY_SNAPSHOT := &"gatekeeper_snapshot"
 const KEY_DEFEATED := &"gatekeeper_defeated"
 const KEY_GATE_OPEN := &"gatekeeper_gate_open"
 const KEY_ISLAND_COMPLETED := &"island_completed"
+const KEY_LIGHTHOUSE_BEACON_LIT := &"lighthouse_beacon_lit"
+const KEY_MIRROR_ANGLES := &"lighthouse_mirror_angles"
+const KEY_WEIGHT_SLOTS := &"lighthouse_weight_slots"
+const UNSPECIFIED_ISLAND := -1
 ## Boolean puzzle flags written by the objective modules and the gatekeeper.
-const BOOL_KEYS: Array[StringName] = [&"symbol_pillars", &"energy_path", &"summit_shortcut", KEY_STARTED, KEY_DEFEATED, KEY_GATE_OPEN, KEY_ISLAND_COMPLETED]
+const BOOL_KEYS: Array[StringName] = [&"symbol_pillars", &"energy_path", &"summit_shortcut", KEY_STARTED, KEY_DEFEATED, KEY_GATE_OPEN, KEY_ISLAND_COMPLETED, KEY_LIGHTHOUSE_BEACON_LIT]
 const SOCKET_IDS: Array[StringName] = [&"forest_artifact", &"energy_artifact", &"summit_artifact"]
 const PICKUP_KINDS: Array[StringName] = [&"potion", &"artifact"]
 
@@ -67,11 +76,17 @@ static func write_save(data: Dictionary) -> Error:
 		return ERR_FILE_CORRUPT
 	var err := DirAccess.rename_absolute(_tmp(), save_path)
 	if err != OK and FileAccess.file_exists(save_path):
-		# Rename does not replace here: park the old save as .bak, install the new one, restore the old on failure.
-		err = DirAccess.rename_absolute(save_path, _bak())
+		# Rename does not replace here. A valid old save is parked as .bak (replacing any stale one) and restored on
+		# failure; an invalid main file is worthless, so it is dropped and an existing valid .bak stays the fallback.
+		if _load(save_path).is_empty():
+			err = DirAccess.remove_absolute(save_path)
+		else:
+			if FileAccess.file_exists(_bak()):
+				DirAccess.remove_absolute(_bak())
+			err = DirAccess.rename_absolute(save_path, _bak())
 		if err == OK:
 			err = DirAccess.rename_absolute(_tmp(), save_path)
-			if err != OK:
+			if err != OK and FileAccess.file_exists(_bak()):
 				DirAccess.rename_absolute(_bak(), save_path)
 	if err != OK:
 		DirAccess.remove_absolute(_tmp())
@@ -143,7 +158,7 @@ static func encode_progress(progress: Dictionary) -> Dictionary:
 ## only known keys; flags are bool; sockets = {known artifact id: true}; gatekeeper_started requires a valid
 ## snapshot {hp:int>=1, stamina:float>=0, potions:int>=0}; a snapshot without started or with defeated is rejected
 ## (the gatekeeper erases it on victory). Null on any violation (transactional: caller assigns nothing).
-static func decode_progress(raw: Variant) -> Variant:
+static func decode_progress(raw: Variant, island: int = UNSPECIFIED_ISLAND) -> Variant:
 	if not (raw is Dictionary):
 		return null
 	var out := {}
@@ -170,6 +185,15 @@ static func decode_progress(raw: Variant) -> Variant:
 			if snap == null:
 				return null
 			out[key] = snap
+		elif key == KEY_MIRROR_ANGLES or key == KEY_WEIGHT_SLOTS:
+			# Island-3 partial input state; only the third island (or an island-agnostic runtime import) may carry it.
+			if island != UNSPECIFIED_ISLAND and island != Campaign.LIGHTHOUSE_ISLAND:
+				return null
+			var mirror := key == KEY_MIRROR_ANGLES
+			var parts: Variant = _decode_whole_list(v, 5 if mirror else 4, 3 if mirror else 5, not mirror)
+			if parts == null:
+				return null
+			out[key] = parts
 		else:
 			return null
 	var started: bool = out.get(KEY_STARTED, false)
@@ -180,6 +204,16 @@ static func decode_progress(raw: Variant) -> Variant:
 		return null
 	if out.get(KEY_ISLAND_COMPLETED, false) and (not defeated or not out.get(KEY_GATE_OPEN, false)):
 		return null
+	# Lighthouse beacon: lit only after the boss fell and the gate opened; island 3 cannot complete unless lit;
+	# no other known island has a beacon.
+	var lit: bool = out.get(KEY_LIGHTHOUSE_BEACON_LIT, false)
+	if lit and (not defeated or not out.get(KEY_GATE_OPEN, false)):
+		return null
+	if island != UNSPECIFIED_ISLAND:
+		if lit and island != Campaign.LIGHTHOUSE_ISLAND:
+			return null
+		if island == Campaign.LIGHTHOUSE_ISLAND and out.get(KEY_ISLAND_COMPLETED, false) and not lit:
+			return null
 	return out
 
 
@@ -198,6 +232,41 @@ static func _is_num(v: Variant) -> bool:
 	return (v is float or v is int) and is_finite(float(v))
 
 
+static func _is_whole(v: Variant) -> bool:
+	# Bounded so extreme magnitudes are rejected before any int() cast.
+	return _is_num(v) and absf(float(v)) <= 1000000.0 and float(v) == floorf(float(v))
+
+
+## Array of exactly `count` whole numbers in 0..max_value (optionally pairwise distinct) as ints, else null.
+static func _decode_whole_list(v: Variant, count: int, max_value: int, distinct: bool) -> Variant:
+	if not (v is Array) or v.size() != count:
+		return null
+	var out: Array[int] = []
+	for n in v:
+		if not _is_whole(n) or float(n) < 0.0 or float(n) > float(max_value):
+			return null
+		var i := int(n)
+		if distinct and i in out:
+			return null
+		out.append(i)
+	return out
+
+
+## Decimal text that is exactly str() of an int64 (no "+", no leading zeros, in range); int() would clamp otherwise.
+static func _is_canonical_int(s: String) -> bool:
+	if not s.is_valid_int() or s.length() > 20:
+		return false
+	if s.begins_with("+"):
+		return false
+	var negative := s.begins_with("-")
+	var digits := s.substr(1) if negative else s
+	if digits.length() < 19:
+		return str(int(s)) == s
+	if digits.length() > 19 or digits.begins_with("0"):
+		return false
+	return digits <= ("9223372036854775808" if negative else "9223372036854775807")
+
+
 static func _clean_value(v: Variant, depth: int) -> Variant:
 	if depth > MAX_DEPTH:
 		return null
@@ -208,6 +277,16 @@ static func _clean_value(v: Variant, depth: int) -> Variant:
 			return v if is_finite(v) else null
 		TYPE_STRING, TYPE_STRING_NAME:
 			return String(v)
+		TYPE_ARRAY:
+			if v.size() > MAX_ENTRIES:
+				return null
+			var a := []
+			for item in v:
+				var c: Variant = _clean_value(item, depth + 1)
+				if c == null:
+					return null
+				a.append(c)
+			return a
 		TYPE_DICTIONARY:
 			if v.size() > MAX_ENTRIES:
 				return null
@@ -226,7 +305,9 @@ static func _clean_value(v: Variant, depth: int) -> Variant:
 ## Validates an exported session section; returns decoded runtime values or {} when invalid:
 ## {checkpoint_id:StringName, checkpoint_transform:Transform3D, collected:Dictionary[StringName,StringName],
 ##  killed:Dictionary[StringName,bool], puzzle_progress:Dictionary}
-static func decode_session(raw: Variant) -> Dictionary:
+## `island` (Campaign island index, 0 = tutorial) enables island-specific semantics; UNSPECIFIED_ISLAND checks only
+## island-independent invariants (used by SessionProgress.import_state, which does not know its island).
+static func decode_session(raw: Variant, island: int = UNSPECIFIED_ISLAND) -> Dictionary:
 	if not (raw is Dictionary):
 		return {}
 	for key in ["checkpoint_id", "checkpoint_transform", "collected", "killed", "puzzle_progress"]:
@@ -252,7 +333,7 @@ static func decode_session(raw: Variant) -> Dictionary:
 		if not (id is String) or id.is_empty() or id.length() > 64:
 			return {}
 		killed[StringName(id)] = true
-	var progress: Variant = decode_progress(raw["puzzle_progress"])
+	var progress: Variant = decode_progress(raw["puzzle_progress"], island)
 	if progress == null:
 		return {}
 	return {
@@ -268,37 +349,39 @@ static func _valid_player(p: Variant) -> bool:
 	return p is Dictionary and p.size() == 3 and _decode_snapshot(p) != null
 
 
-## Root with island_seed as int and normalized player numbers, or {} if invalid. Accepts int or decimal-string seed.
+## Root with island_seed as int and normalized player numbers, or {} if invalid. Accepts int or canonical decimal-string seed.
 static func _validate_root(data: Dictionary) -> Dictionary:
 	for key in ["version", "island_seed", "procedural", "session", "player"]:
 		if not data.has(key):
 			return {}
 	var version: Variant = data["version"]
-	if not _is_num(version) or (version != 1 and version != 2 and version != VERSION):
-		return {}
 	var active: Variant = data.get("active_island", 1)
-	var first: Variant = data.get("first_island_session", {})
 	var at_map: Variant = data.get("at_voyage_map", false)
 	var tutorial_step: Variant = data.get("tutorial_step", 0)
-	if not _is_num(active) or (active != 0 and active != 1 and active != 2) or not first is Dictionary or not at_map is bool:
+	if not _is_whole(version) or not _is_whole(active) or not _is_whole(tutorial_step) or not at_map is bool:
 		return {}
-	if not _is_num(tutorial_step) or (tutorial_step != 0 and tutorial_step != 1 and tutorial_step != 2):
-		return {}
-	if (version == 1 and active != 1) or (version < 3 and (active == 0 or at_map)):
-		return {}
-	if (active == 0 and at_map) or (active != 0 and tutorial_step != 0):
-		return {}
-	if active == 2:
-		var cleared := decode_session(first)
-		if cleared.is_empty() or not cleared["puzzle_progress"].get(KEY_ISLAND_COMPLETED, false):
+	# v1-v3 carried one cleared predecessor as first_island_session; it migrates in memory to completed["1"].
+	# v4 carries completed_island_sessions only. The other generation's key is a mismatch, never merged.
+	var completed: Variant = {}
+	if int(version) >= 4:
+		# Omitted = empty (only valid for tutorial/island 1; deeper islands fail the prefix check below).
+		completed = data.get("completed_island_sessions", {})
+		if not completed is Dictionary or data.has("first_island_session"):
 			return {}
-	elif not first.is_empty():
+	else:
+		var first: Variant = data.get("first_island_session", {})
+		if not first is Dictionary or data.has("completed_island_sessions"):
+			return {}
+		completed = {} if first.is_empty() else {"1": first}
+	if not Campaign.identity_valid(int(version), int(active), int(tutorial_step), at_map, VERSION):
+		return {}
+	if not _completed_prefix_valid(completed, int(active)):
 		return {}
 	var seed_raw: Variant = data["island_seed"]
 	var seed_value := 0
 	if seed_raw is int:
 		seed_value = seed_raw
-	elif seed_raw is String and seed_raw.is_valid_int():
+	elif seed_raw is String and _is_canonical_int(seed_raw):
 		seed_value = int(seed_raw)
 	else:
 		return {}
@@ -307,12 +390,12 @@ static func _validate_root(data: Dictionary) -> Dictionary:
 	var elapsed: Variant = data.get("elapsed_seconds", 0.0)
 	if not _is_num(elapsed) or float(elapsed) < 0.0:
 		return {}
-	if decode_session(data["session"]).is_empty() or not _valid_player(data["player"]):
+	if decode_session(data["session"], int(active)).is_empty() or not _valid_player(data["player"]):
 		return {}
 	return {
 		"version": VERSION,
 		"active_island": int(active),
-		"first_island_session": first,
+		"completed_island_sessions": completed,
 		"tutorial_step": int(tutorial_step),
 		"at_voyage_map": at_map,
 		"island_seed": seed_value,
@@ -321,3 +404,19 @@ static func _validate_root(data: Dictionary) -> Dictionary:
 		"session": data["session"],
 		"player": _decode_snapshot(data["player"]),
 	}
+
+
+## Keys must be exactly "1".."active-1" (decimal strings), each a valid cleared session of its own island.
+## Missing, future (>= active), extra or non-canonical keys and uncleared sessions all fail.
+static func _completed_prefix_valid(completed: Dictionary, active: int) -> bool:
+	var expected := Campaign.predecessor_islands(active)
+	if completed.size() != expected.size():
+		return false
+	for island in expected:
+		var key := str(island)
+		if not completed.has(key):
+			return false
+		var decoded := decode_session(completed[key], island)
+		if decoded.is_empty() or not decoded["puzzle_progress"].get(KEY_ISLAND_COMPLETED, false):
+			return false
+	return true

@@ -23,11 +23,16 @@ extends Node3D
 ## Voluntary exit policy (decided here, docs had none): the arena is sealed from activation until death/retry or victory.
 ## There is no abort, no leaving through the barrier and no forfeit command; Esc pauses the tree and nothing else.
 ## A loaded started encounter resumes at the retry entrance using its persisted first-attempt snapshot.
+##
+## Penjaga Mercusuar (Pulau 3, opt-in `lighthouse_variant`): same flow, dark stone with amber glow, sweep / slam / "Jalur Cahaya" (three world-locked
+## lanes of light; the gaps between lanes are the safe space). After victory the gate opens as before, but the dock only completes once the
+## player lights the lantern altar (`beacon_lit`, session flag `lighthouse_beacon_lit`, only usable after the gate finished opening).
 
 signal encounter_started
 signal encounter_won
 signal completed
 signal status_changed
+signal beacon_lit
 
 const Telegraph := preload("res://scripts/boss/boss_telegraph.gd")
 const Vfx := preload("res://scripts/vfx/combat_vfx.gd")
@@ -42,11 +47,12 @@ const KEY_STARTED := &"gatekeeper_started"
 const KEY_SNAPSHOT := &"gatekeeper_snapshot"
 const KEY_DEFEATED := &"gatekeeper_defeated"
 const KEY_GATE_OPEN := &"gatekeeper_gate_open"
+const KEY_BEACON := &"lighthouse_beacon_lit"
 const REQUIRED_ARTIFACTS: Array[StringName] = [&"forest_artifact", &"energy_artifact", &"summit_artifact"]
 
 enum Mode { DORMANT, WAKING, FIGHTING, PLAYER_DOWN, REARMED, WON }
 enum Act { PAUSE, WINDUP, ACTIVE, RECOVERY }
-enum ZoneKind { SECTOR, CIRCLE, LANE }
+enum ZoneKind { SECTOR, CIRCLE, LANE, LANES }
 
 const BOSS_HOME := Vector3(0.0, 0.0, -5.0)
 const BOSS_MAX_Z := 4.5
@@ -119,9 +125,39 @@ const TIDAL_CORE_COPPER := Color(1.0, 0.55, 0.22)
 const TIDAL_DORMANT := Color(0.12, 0.38, 0.34)
 const TIDAL_STONE := Color(0.5, 0.66, 0.6)
 
+## Penjaga Mercusuar. Damage never exceeds Island 1's foundation (24 / 38 / 30). Jalur Cahaya: three parallel lanes of light, `width` m wide, `gap` m
+## between lane centres (phase two: narrower, outward fan of `spread_two` degrees). Each lane is clipped by the world and locked with the telegraph.
+const LIGHTHOUSE_ATTACKS := {
+	&"sweep": {
+		"damage": 22, "windup": 1.0, "lock": 0.62, "active": 0.22, "recovery": 1.1, "hit_at": 0.4,
+		"kind": ZoneKind.SECTOR, "radius": 5.4, "half_arc": 78.0,
+		"windup_clip": GolemAnimations.SWEEP_WINDUP, "strike_clip": GolemAnimations.SWEEP_STRIKE, "recover_clip": GolemAnimations.SWEEP_RECOVER,
+	},
+	&"slam": {
+		"damage": 34, "windup": 1.6, "lock": 0.66, "active": 0.25, "recovery": 2.3, "hit_at": 0.5,
+		"kind": ZoneKind.CIRCLE, "radius": 4.4, "reach": 4.0,
+		"windup_clip": GolemAnimations.SLAM_WINDUP, "strike_clip": GolemAnimations.SLAM_STRIKE, "recover_clip": GolemAnimations.SLAM_RECOVER,
+	},
+	&"beam": {
+		"damage": 28, "windup": 1.4, "lock": 0.68, "active": 0.45, "recovery": 1.9, "hit_at": 0.3,
+		"kind": ZoneKind.LANES, "width": 2.4, "length": 17.0, "gap": 6.2, "gap_two": 5.0, "spread_two": 16.0,
+		"windup_clip": GolemAnimations.SLAM_WINDUP, "strike_clip": GolemAnimations.SLAM_STRIKE, "recover_clip": GolemAnimations.SLAM_RECOVER,
+	},
+}
+const LIGHTHOUSE_BULK := 1.12
+const LIGHTHOUSE_TRACK := Color(1.0, 0.92, 0.5)
+const LIGHTHOUSE_LOCKED := Color(1.0, 0.55, 0.12)
+const LIGHTHOUSE_ACTIVE := Color(1.0, 0.18, 0.08)
+const LIGHTHOUSE_AMBER := Color(1.0, 0.74, 0.26)
+const LIGHTHOUSE_EMBER := Color(1.0, 0.42, 0.1)
+const LIGHTHOUSE_DORMANT := Color(0.32, 0.2, 0.08)
+const LIGHTHOUSE_STONE := Color(0.17, 0.17, 0.2)
+
 @export var max_health := 420
 ## Opt-in Island 2 boss (Penjaga Pasang). Set before add_child; Island 1 leaves it false and is unchanged.
 @export var tidal_variant := false
+## Opt-in Island 3 boss (Penjaga Mercusuar). Set before add_child.
+@export var lighthouse_variant := false
 
 var mode := Mode.DORMANT
 var act := Act.PAUSE
@@ -207,6 +243,10 @@ var _ring_c := Color(1.0, 0.7, 0.3)
 var _bar_fill_one := Color(0.35, 0.85, 1.0)
 var _bar_fill_two := Color(1.0, 0.45, 0.12)
 var _bar_title := "PENJAGA GERBANG"
+var _beacon_lit := false
+var _bulk := 1.0
+var _tgs: Array[Node3D] = []
+var _lane_zones: Array[Dictionary] = []
 
 
 func _ready() -> void:
@@ -227,6 +267,24 @@ func _ready() -> void:
 		_bar_fill_one = Color(0.3, 0.95, 0.8)
 		_bar_fill_two = Color(1.0, 0.55, 0.22)
 		_bar_title = "PENJAGA PASANG"
+	if lighthouse_variant:
+		_attacks = LIGHTHOUSE_ATTACKS
+		_c_track = LIGHTHOUSE_TRACK
+		_c_locked = LIGHTHOUSE_LOCKED
+		_c_active = LIGHTHOUSE_ACTIVE
+		_core_cyan = LIGHTHOUSE_AMBER
+		_core_red = LIGHTHOUSE_EMBER
+		_dormant_color = LIGHTHOUSE_DORMANT
+		_core_color = LIGHTHOUSE_DORMANT
+		_target_color = LIGHTHOUSE_DORMANT
+		_stone_albedo = LIGHTHOUSE_STONE
+		_slash_a = Color(1.0, 0.85, 0.4)
+		_slash_b = Color(1.0, 0.97, 0.75)
+		_ring_c = Color(1.0, 0.6, 0.2)
+		_bar_fill_one = Color(1.0, 0.78, 0.3)
+		_bar_fill_two = Color(1.0, 0.4, 0.1)
+		_bar_title = "PENJAGA MERCUSUAR"
+		_bulk = LIGHTHOUSE_BULK
 	_rng.randomize()
 	_health = get_node("Health")
 	_health.max_health = max_health
@@ -238,12 +296,20 @@ func _ready() -> void:
 	_arena.name = &"Arena"
 	add_child(_arena)
 	_arena.tidal = tidal_variant
+	_arena.lighthouse = lighthouse_variant
 	_arena.build(self)
 	_arena.dock_entered.connect(_on_dock_entered)
 	_arena.gate_opened.connect(_on_gate_opened)
 	_telegraph = Telegraph.new()
 	_telegraph.name = &"Telegraph"
 	add_child(_telegraph)
+	_tgs.append(_telegraph)
+	if lighthouse_variant:
+		for i in 2:
+			var extra := Telegraph.new()
+			extra.name = StringName("TelegraphLane%d" % (i + 1))
+			add_child(extra)
+			_tgs.append(extra)
 	_build_boss()
 	_build_fx()
 	_arena.set_barrier(false)
@@ -275,6 +341,8 @@ func setup(player: Node3D, session: Node) -> void:
 	for id: StringName in _installed:
 		_arena.set_socket_installed(id, true, false)
 	var progress_now: Dictionary = session.puzzle_progress if session != null else {}
+	if lighthouse_variant and progress_now.get(KEY_DEFEATED, false) and progress_now.get(KEY_BEACON, false):
+		_beacon_lit = true
 	if progress_now.get(KEY_DEFEATED, false):
 		_restore_won()
 	elif progress_now.get(KEY_STARTED, false):
@@ -332,6 +400,29 @@ func get_arena() -> Node3D:
 	return _arena
 
 
+
+func get_beacon_console() -> Node3D:
+	return _arena.beacon
+
+
+func is_beacon_lit() -> bool:
+	return _beacon_lit
+
+
+## Parent sync (Continue). Lighting only exists after the boss fell; the caller saves on `beacon_lit` for live lighting.
+func set_beacon_lit(lit: bool) -> void:
+	if not lighthouse_variant or lit == _beacon_lit or (lit and mode != Mode.WON):
+		return
+	_beacon_lit = lit
+	if _session != null:
+		if lit:
+			_session.puzzle_progress[KEY_BEACON] = true
+		else:
+			_session.puzzle_progress.erase(KEY_BEACON)
+	_apply_mode_glow()
+	_refresh_consoles()
+	status_changed.emit()
+
 func get_telegraph() -> Node3D:
 	return _telegraph
 
@@ -361,6 +452,8 @@ func force_attack(kind: StringName, with_chain := false) -> bool:
 
 
 func _boss_name() -> String:
+	if lighthouse_variant:
+		return "Penjaga Mercusuar"
 	return "Penjaga Pasang" if tidal_variant else "Penjaga Gerbang"
 
 
@@ -377,6 +470,10 @@ func get_status() -> String:
 		Mode.REARMED:
 			return "%s siap • percobaan ulang (%d)" % [_boss_name(), attempt]
 		_:
+			if lighthouse_variant:
+				if _beacon_lit:
+					return "Suar menyala • lewati dermaga"
+				return "%s runtuh • nyalakan suar Mercusuar" % _boss_name() if _gate_finished else "%s runtuh • gerbang membuka" % _boss_name()
 			return "%s runtuh • gerbang %s" % [_boss_name(), "terbuka" if _gate_finished else "membuka"]
 
 
@@ -390,12 +487,16 @@ func get_hud_state() -> Dictionary:
 # ---------------------------------------------------------------- console rules (called by gate_console.gd)
 
 func can_use_console(console: Node, _player_node: Node) -> bool:
+	if console.role == &"beacon":
+		return lighthouse_variant and mode == Mode.WON and _gate_finished and not _beacon_lit
 	if console.role == &"socket":
 		return mode == Mode.DORMANT and not _installed.has(console.artifact_id) and _has_artifact(console.artifact_id)
 	return (mode == Mode.DORMANT and _all_installed()) or mode == Mode.REARMED
 
 
 func get_console_prompt(console: Node) -> String:
+	if console.role == &"beacon":
+		return "Nyalakan Suar Mercusuar"
 	if console.role == &"socket":
 		return "Pasang %s" % console.display_name
 	return ("Hadapi %s lagi" if mode == Mode.REARMED else "Bangunkan %s") % _boss_name()
@@ -404,6 +505,18 @@ func get_console_prompt(console: Node) -> String:
 func use_console(console: Node, _player_node: Node) -> bool:
 	if not can_use_console(console, _player_node):
 		return false
+	if console.role == &"beacon":
+		_beacon_lit = true
+		if _session != null:
+			_session.puzzle_progress[KEY_BEACON] = true
+		_apply_mode_glow()
+		_refresh_consoles()
+		Vfx.shake(self, 0.5)
+		beacon_lit.emit()
+		status_changed.emit()
+		if _session != null:
+			_session.status_changed.emit()
+		return true
 	if console.role == &"socket":
 		_installed[console.artifact_id] = true
 		_arena.set_socket_installed(console.artifact_id, true)
@@ -445,6 +558,7 @@ func _refresh_consoles() -> void:
 		elif mode == Mode.REARMED or mode == Mode.WON:
 			text = "%s terpasang" % socket_label if _installed.has(id) else ""
 		_arena.set_socket_text(id, text)
+	_refresh_beacon()
 	match mode:
 		Mode.DORMANT:
 			_arena.set_altar_visible(true)
@@ -587,7 +701,14 @@ func _tick_pause(delta: float) -> void:
 
 func _choose_attack(dist: float) -> StringName:
 	var weights := {&"sweep": 0.0, &"slam": 0.0, &"charge": 0.0}
-	if tidal_variant:
+	if lighthouse_variant:
+		if dist < 5.0:
+			weights = {&"sweep": 50.0, &"slam": 30.0, &"beam": 20.0}
+		elif dist < 7.8:
+			weights = {&"sweep": 0.0, &"slam": 35.0, &"beam": 65.0}
+		else:
+			weights = {&"sweep": 0.0, &"slam": 0.0, &"beam": 100.0}
+	elif tidal_variant:
 		if dist < 5.0:
 			weights = {&"sweep": 55.0, &"slam": 25.0, &"charge": 20.0}
 		elif dist < 7.8:
@@ -629,6 +750,16 @@ func _start_chain(kind: StringName) -> void:
 
 
 func _followup_attack() -> StringName:
+	if lighthouse_variant:
+		var far := _flat_to_player().length()
+		if far >= 7.8:
+			return &"beam"
+		match _attack:
+			&"sweep":
+				return &"slam" if far < 5.0 else &"beam"
+			&"slam":
+				return &"beam"
+		return &"sweep" if far < 5.0 else &"slam"
 	var dist := _flat_to_player().length()
 	if tidal_variant:
 		if _attack == &"slam":
@@ -676,11 +807,11 @@ func _start_attack(kind: StringName) -> void:
 	_charge_traveled = 0.0
 	_zone = {}
 	_play_clip(cfg["windup_clip"], _act_length)
-	_telegraph.set_warning(Telegraph.Warning.TRACKING, _c_track)
+	_tg_warn(Telegraph.Warning.TRACKING, _c_track)
 	_core_boost = 1.5
 	_pulse_speed = 5.0
 	_update_zone(cfg)
-	_telegraph.set_progress(0.0)
+	_tg_progress(0.0)
 	status_changed.emit()
 
 
@@ -693,9 +824,9 @@ func _tick_windup(delta: float) -> void:
 		_update_zone(cfg)
 		if progress >= float(cfg["lock"]):
 			_locked = true
-			_telegraph.set_warning(Telegraph.Warning.LOCKED, _c_locked)
+			_tg_warn(Telegraph.Warning.LOCKED, _c_locked)
 			_core_boost = 3.0
-	_telegraph.set_progress(progress)
+	_tg_progress(progress)
 	if _act_time >= _act_length:
 		_begin_active(cfg)
 
@@ -711,8 +842,8 @@ func _begin_active(cfg: Dictionary) -> void:
 		_vfx_charge_start()
 	else:
 		_play_clip(cfg["strike_clip"], _act_length)
-	_telegraph.set_warning(Telegraph.Warning.ACTIVE, _c_active)
-	_telegraph.set_progress(1.0)
+	_tg_warn(Telegraph.Warning.ACTIVE, _c_active)
+	_tg_progress(1.0)
 	_core_boost = 5.0
 
 
@@ -760,7 +891,7 @@ func _begin_recovery(cfg: Dictionary) -> void:
 	_act_time = 0.0
 	var follows := _chain_index < _chain_length
 	_act_length = _chain_reset_length() if follows else float(cfg["recovery"])
-	_telegraph.clear()
+	_tg_clear()
 	_fx_trail.emitting = false
 	_pulse_speed = 2.0
 	if _attack == &"charge":
@@ -802,6 +933,7 @@ func _update_zone(cfg: Dictionary) -> void:
 	forward.y = 0.0
 	forward = forward.normalized()
 	var yaw := atan2(forward.x, forward.z)
+	_clear_extra_telegraphs()
 	match int(cfg["kind"]):
 		ZoneKind.SECTOR:
 			_zone = _sector_zone(origin, yaw, float(cfg["radius"]), deg_to_rad(float(cfg["half_arc"])))
@@ -809,6 +941,9 @@ func _update_zone(cfg: Dictionary) -> void:
 			_zone = _circle_zone(origin, forward, yaw, float(cfg["reach"]), float(cfg["radius"]))
 		ZoneKind.LANE:
 			_zone = _lane_zone(origin, forward, yaw, float(cfg["width"]), float(cfg["length"]), float(cfg["front"]))
+		ZoneKind.LANES:
+			_lanes_zone(origin, forward, yaw, cfg)
+			return
 	_telegraph.set_zone(_zone["poly"], _zone["origin"], _zone["yaw"], Telegraph.Fill.LANE if int(cfg["kind"]) == ZoneKind.LANE else Telegraph.Fill.RADIAL)
 
 
@@ -856,6 +991,59 @@ func _lane_zone(origin: Vector3, forward: Vector3, yaw: float, width: float, len
 	return {"poly": points, "origin": origin, "yaw": yaw, "dir": forward, "start": origin,
 		"travel": maxf(lane - front, 0.0), "length": lane}
 
+## Jalur Cahaya: centre lane through the boss plus two flank lanes. All lanes are plain world-clipped lane zones, so what is drawn is what hurts.
+func _lanes_zone(origin: Vector3, forward: Vector3, yaw: float, cfg: Dictionary) -> void:
+	var right := forward.cross(Vector3.UP).normalized()
+	var two := _chain_phase == 2
+	var gap := float(cfg["gap_two"] if two else cfg["gap"])
+	var spread := deg_to_rad(float(cfg["spread_two"])) if two else 0.0
+	_lane_zones.clear()
+	for spec: Array in [[0.0, 0.0], [-gap, spread], [gap, -spread]]:
+		var lane_origin: Vector3 = origin + right * float(spec[0])
+		if absf(to_local(lane_origin).x) > Arena.HALF_X - 1.0:
+			continue
+		var angle := float(spec[1])
+		_lane_zones.append(_lane_zone(lane_origin, forward.rotated(Vector3.UP, angle), yaw + angle, float(cfg["width"]), float(cfg["length"]), 0.0))
+	_zone = _lane_zones[0]
+	for i in _tgs.size():
+		if i < _lane_zones.size():
+			var lane: Dictionary = _lane_zones[i]
+			_tgs[i].set_zone(lane["poly"], lane["origin"], lane["yaw"], Telegraph.Fill.LANE)
+		else:
+			_tgs[i].clear()
+
+
+func _clear_extra_telegraphs() -> void:
+	_lane_zones.clear()
+	for i in range(1, _tgs.size()):
+		_tgs[i].clear()
+
+
+func _tg_warn(state: int, color: Color) -> void:
+	for tg in _tgs:
+		tg.set_warning(state, color)
+
+
+func _tg_progress(value: float) -> void:
+	for tg in _tgs:
+		tg.set_progress(value)
+
+
+func _tg_clear() -> void:
+	_lane_zones.clear()
+	for tg in _tgs:
+		tg.clear()
+
+
+func _refresh_beacon() -> void:
+	if not lighthouse_variant:
+		return
+	var text := ""
+	if mode == Mode.WON:
+		text = "Suar menyala" if _beacon_lit else ("Nyalakan Suar Mercusuar" if _gate_finished else "Suar padam")
+	_arena.set_beacon_state(mode == Mode.WON, _beacon_lit, text)
+
+
 
 func _clip(from: Vector3, dir: Vector3, length: float) -> float:
 	_ray.from = from
@@ -869,7 +1057,10 @@ func _clip(from: Vector3, dir: Vector3, length: float) -> float:
 
 
 func _player_in_zone() -> bool:
-	return _telegraph.contains_circle(_player.global_position)
+	for tg in _tgs:
+		if tg.contains_circle(_player.global_position):
+			return true
+	return false
 
 
 func _damage_player(cfg: Dictionary) -> void:
@@ -981,11 +1172,12 @@ func _on_gate_opened() -> void:
 	if _session != null:
 		_session.puzzle_progress[KEY_GATE_OPEN] = true
 		_session.status_changed.emit()
+	_refresh_beacon()
 	status_changed.emit()
 
 
 func _on_dock_entered(body: Node3D) -> void:
-	if body != _player or mode != Mode.WON or not _gate_finished or _completed_emitted:
+	if body != _player or mode != Mode.WON or not _gate_finished or _completed_emitted or (lighthouse_variant and not _beacon_lit):
 		return
 	_completed_emitted = true
 	completed.emit()
@@ -1061,7 +1253,7 @@ func _stop_attack_state() -> void:
 	_act_length = 0.0
 	_hit_resolved = false
 	_zone = {}
-	_telegraph.clear()
+	_tg_clear()
 	_fx_trail.emitting = false
 	_boss.velocity = Vector3.ZERO
 	_pulse_speed = 2.0
@@ -1115,8 +1307,8 @@ func _apply_mode_glow() -> void:
 		Mode.WON:
 			_target_color = Color(0.1, 0.1, 0.1)
 			_target_energy = 0.0
-			rune = Color(0.4, 1.0, 0.6)
-			rune_energy = 1.4
+			rune = LIGHTHOUSE_AMBER if lighthouse_variant else Color(0.4, 1.0, 0.6)
+			rune_energy = (2.4 if _beacon_lit else 0.7) if lighthouse_variant else 1.4
 	_pulse_speed = 2.0 if phase == 1 else 3.0
 	_arena.set_rune(rune, rune_energy)
 	_arena.set_seal_active(mode != Mode.WON or not _gate_finished)
@@ -1211,6 +1403,8 @@ func _attack_label() -> String:
 			return "Hantaman Tanah"
 		&"charge":
 			return "Terjangan"
+		&"beam":
+			return "Jalur Cahaya"
 	return ""
 
 
@@ -1224,10 +1418,10 @@ func _build_boss() -> void:
 	_boss.motion_mode = CharacterBody3D.MOTION_MODE_FLOATING
 	var body_shape := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
-	capsule.radius = 1.3
-	capsule.height = 4.6
+	capsule.radius = 1.3 * _bulk
+	capsule.height = 4.6 * _bulk
 	body_shape.shape = capsule
-	body_shape.position = Vector3(0, 2.3, 0)
+	body_shape.position = Vector3(0, 2.3 * _bulk, 0)
 	_boss.add_child(body_shape)
 	_hurtbox = Area3D.new()
 	_hurtbox.name = &"Hurtbox"
@@ -1237,10 +1431,10 @@ func _build_boss() -> void:
 	_hurtbox.set_meta(&"damageable", NodePath("../../Health"))
 	var hurt_shape := CollisionShape3D.new()
 	var hurt_capsule := CapsuleShape3D.new()
-	hurt_capsule.radius = 1.7
-	hurt_capsule.height = 5.2
+	hurt_capsule.radius = 1.7 * _bulk
+	hurt_capsule.height = 5.2 * _bulk
 	hurt_shape.shape = hurt_capsule
-	hurt_shape.position = Vector3(0, 2.6, 0)
+	hurt_shape.position = Vector3(0, 2.6 * _bulk, 0)
 	_hurtbox.add_child(hurt_shape)
 	_boss.add_child(_hurtbox)
 	_pivot = Node3D.new()
@@ -1248,8 +1442,8 @@ func _build_boss() -> void:
 	_boss.add_child(_pivot)
 	_model = Node3D.new()
 	_model.name = &"Model"
-	_model.scale = Vector3.ONE * GolemAnimations.MODEL_SCALE
-	_model_rest_y = MODEL_FEET_OFFSET * GolemAnimations.MODEL_SCALE
+	_model.scale = Vector3.ONE * GolemAnimations.MODEL_SCALE * _bulk
+	_model_rest_y = MODEL_FEET_OFFSET * GolemAnimations.MODEL_SCALE * _bulk
 	_model.position.y = _model_rest_y
 	_pivot.add_child(_model)
 	var golem := (load(GOLEM_SCENE) as PackedScene).instantiate()
@@ -1341,7 +1535,7 @@ void fragment() {
 	_bar_mat = ShaderMaterial.new()
 	_bar_mat.shader = shader
 	_bar_root.material_override = _bar_mat
-	_bar_root.position = Vector3(0, 6.6, 0)
+	_bar_root.position = Vector3(0, 6.6 * _bulk, 0)
 	_bar_root.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_bar_root.visible = false
 	_bar_root.extra_cull_margin = 10.0
@@ -1380,6 +1574,8 @@ func _vfx_strike(cfg: Dictionary) -> void:
 		Vfx.ring(self, center + Vector3(0.0, 0.14, 0.0), radius * 1.25, _ring_c, 0.6, 0.12)
 		Vfx.burst(self, Vfx.Kind.SMOKE, center + Vector3(0.0, 0.3, 0.0), Vector3.UP, Color(0.6, 0.55, 0.5, 0.7), 1.6)
 		Vfx.shake(self, 0.9, center)
+	elif kind == ZoneKind.LANES:
+		_vfx_lanes()
 
 
 func _vfx_charge_start() -> void:
@@ -1389,6 +1585,33 @@ func _vfx_charge_start() -> void:
 	Vfx.slash(self, origin + Vector3(0.0, 1.2, 0.0), _boss.global_rotation.y, 3.2, 120.0, _slash_a, 0.35, 0.0, false)
 	Vfx.shake(self, 0.55, origin)
 
+
+
+## Light lanes: one translucent column per lane, exactly the lane polygon (width x [-1, length] m) and its fade is the strike.
+func _vfx_lanes() -> void:
+	for lane: Dictionary in _lane_zones:
+		var dir: Vector3 = lane["dir"]
+		var origin: Vector3 = lane["origin"]
+		var length: float = lane["length"] + 1.0
+		var width := float((_attacks[&"beam"] as Dictionary)["width"])
+		var column := MeshInstance3D.new()
+		var box := BoxMesh.new()
+		box.size = Vector3(width, 4.0, length)
+		column.mesh = box
+		var mat := StandardMaterial3D.new()
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mat.albedo_color = Color(1.0, 0.82, 0.35, 0.6)
+		column.material_override = mat
+		column.top_level = true
+		column.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(column)
+		column.global_transform = Transform3D(Basis(Vector3.UP, atan2(dir.x, dir.z)), origin + dir * ((length - 2.0) * 0.5) + Vector3(0, 2.0, 0))
+		var tween := create_tween()
+		tween.tween_property(mat, "albedo_color:a", 0.0, 0.5)
+		tween.tween_callback(column.queue_free)
+		Vfx.ring(self, origin + Vector3(0.0, 0.12, 0.0), 2.0, _ring_c, 0.35, 0.2)
+	Vfx.shake(self, 0.7, _boss.global_position)
 
 func _vfx_core_hit() -> void:
 	if _core_light == null or not _core_light.is_inside_tree():

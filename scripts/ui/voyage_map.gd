@@ -26,22 +26,29 @@ const ROCK := Color("7C8794")
 const RUIN := Color("A89B7E")
 const FOG := Color("AFC0C9")
 
-const ISLAND_NAMES := ["Pulau 1 · Hutan Puncak", "Pulau 2 · Reruntuhan Pasang"]
+const ISLAND_COUNT := 3
+const ISLAND_NAMES := ["Pulau 1 · Hutan Puncak", "Pulau 2 · Reruntuhan Pasang", "Pulau 3 · Tanjung Mercusuar"]
 const ISLAND_BLURBS := [
 	"Hutan lebat, gua energi, dan puncak berbatu. Temukan tiga artefak untuk membuka gerbang menuju dermaga.",
 	"Kanal kuno yang terendam pasang. Atur air, selesaikan teka-teki reruntuhan, dan hadapi penjaganya.",
+	"Tanjung berkabut dengan mercusuar yang padam. Kumpulkan tiga artefak, bangunkan cahayanya, lalu hadapi penjaga di dasar tebing.",
 ]
 ## Map-label split of ISLAND_NAMES (name in Cinzel caps, subtitle below it).
-const ISLAND_TITLES := ["PULAU 1", "PULAU 2"]
-const ISLAND_SUBS := ["Hutan Puncak", "Reruntuhan Pasang"]
+const ISLAND_TITLES := ["PULAU 1", "PULAU 2", "PULAU 3"]
+const ISLAND_SUBS := ["Hutan Puncak", "Reruntuhan Pasang", "Tanjung Mercusuar"]
+const TOWER := Color("E9E4D6")
+const TOWER_BAND := Color("B8473F")
+const CLIFF := Color("5E6B6F")
+const ROUTE_STEPS := 48
+const ROUTE_TRIM := 7
 
-var _statuses := PackedStringArray([STATUS_READY, STATUS_LOCKED])
+var _statuses := PackedStringArray([STATUS_READY, STATUS_LOCKED, STATUS_LOCKED])
 var _selected := 1
 var _reveal_island := 0
 var _reveal_t := 1.0
 var _time := 0.0
 var _hover := 0
-var _centers: Array[Vector2] = [Vector2.ZERO, Vector2.ZERO]
+var _centers: Array[Vector2] = [Vector2.ZERO, Vector2.ZERO, Vector2.ZERO]
 var _radius := 80.0
 var _wave_seeds: Array[Vector2] = []
 var _shapes: Array[PackedVector2Array] = []
@@ -50,10 +57,12 @@ var _reveal_tween: Tween
 var _rings: Array[Dictionary] = []
 var _sea_parallels: Array[PackedVector2Array] = []
 var _sea_meridians: Array[PackedVector2Array] = []
-var _route_pts := PackedVector2Array()
+## One polyline per leg of the route: Pulau 1 -> 2 and Pulau 2 -> 3.
+var _routes: Array[PackedVector2Array] = []
 
 var _island_buttons: Array[Button] = []
 var _panel: PanelContainer
+var _row: BoxContainer
 var _name_label: Label
 var _status_label: Label
 var _blurb_label: Label
@@ -64,11 +73,12 @@ var _title: Label
 var _subtitle: Label
 
 
-## Call before the node enters the tree (or later to refresh). Index 0 = Pulau 1, index 1 = Pulau 2.
+## Call before the node enters the tree (or later to refresh). One status per island, index 0 = Pulau 1 ... index 2 = Pulau 3;
+## missing entries count as locked. focus_island 1..3 selects an island; revealed_island 1..3 plays that island's unlock.
 func configure(statuses: PackedStringArray, focus_island: int, revealed_island: int = 0) -> void:
 	_statuses = _normalize(statuses)
-	_reveal_island = revealed_island if (revealed_island == 1 or revealed_island == 2) and _statuses[revealed_island - 1] != STATUS_LOCKED else 0
-	_selected = focus_island if (focus_island == 1 or focus_island == 2) else _recommended()
+	_reveal_island = revealed_island if (revealed_island >= 1 and revealed_island <= ISLAND_COUNT) and _statuses[revealed_island - 1] != STATUS_LOCKED else 0
+	_selected = focus_island if (focus_island >= 1 and focus_island <= ISLAND_COUNT) else _recommended()
 	if is_node_ready():
 		_refresh()
 		_start_reveal()
@@ -121,25 +131,32 @@ func _process(delta: float) -> void:
 # ---- State -----------------------------------------------------------------------------------------------------
 
 static func _normalize(statuses: PackedStringArray) -> PackedStringArray:
-	var out := PackedStringArray([STATUS_READY, STATUS_LOCKED])
-	for i in mini(statuses.size(), 2):
-		if statuses[i] in [STATUS_LOCKED, STATUS_READY, STATUS_CONTINUE, STATUS_CLEARED]:
-			out[i] = statuses[i]
+	var out := PackedStringArray([STATUS_READY, STATUS_LOCKED, STATUS_LOCKED])
+	for i in ISLAND_COUNT:
+		out[i] = statuses[i] if i < statuses.size() and statuses[i] in [STATUS_LOCKED, STATUS_READY, STATUS_CONTINUE, STATUS_CLEARED] else STATUS_LOCKED
+	if statuses.is_empty():
+		out[0] = STATUS_READY
 	return out
 
 
 func _recommended() -> int:
-	for i in 2:
+	for i in ISLAND_COUNT:
 		if _statuses[i] == STATUS_CONTINUE:
 			return i + 1
-	for i in 2:
+	for i in ISLAND_COUNT:
 		if _statuses[i] == STATUS_READY:
 			return i + 1
-	return 2 if _statuses[1] == STATUS_CLEARED and _statuses[0] == STATUS_CLEARED else 1
+	for i in range(ISLAND_COUNT - 1, -1, -1):
+		if _statuses[i] != STATUS_LOCKED:
+			return i + 1
+	return 1
 
 
-func _both_cleared() -> bool:
-	return _statuses[0] == STATUS_CLEARED and _statuses[1] == STATUS_CLEARED
+func _all_cleared() -> bool:
+	for status in _statuses:
+		if status != STATUS_CLEARED:
+			return false
+	return true
 
 
 func _select(island: int) -> void:
@@ -158,7 +175,7 @@ func _refresh() -> void:
 	_blurb_label.text = ISLAND_BLURBS[idx]
 	match status:
 		STATUS_LOCKED:
-			_status_label.text = "Terkunci — selesaikan Pulau 1 untuk membuka jalur pelayaran."
+			_status_label.text = "Terkunci — selesaikan Pulau %d untuk membuka jalur pelayaran." % idx if idx > 0 else "Terkunci"
 			_action.text = "Terkunci"
 		STATUS_READY:
 			_status_label.text = "Siap dijelajahi"
@@ -171,10 +188,13 @@ func _refresh() -> void:
 			_action.text = "Main Ulang"
 	_status_label.add_theme_color_override(&"font_color", UiTheme.MUTED if status == STATUS_LOCKED else (UiTheme.GOOD if status == STATUS_CLEARED else UiTheme.GOLD))
 	_action.disabled = status == STATUS_LOCKED
-	_title.text = "TAMAT" if _both_cleared() else "PETA PELAYARAN"
-	_subtitle.text = "Dua pulau telah kamu taklukkan. Petualanganmu di kepulauan ini selesai." if _both_cleared() else "Pilih pulau tujuanmu"
-	for i in 2:
-		_island_buttons[i].tooltip_text = "%s — %s" % [ISLAND_NAMES[i], _status_word(_statuses[i])]
+	var done := _all_cleared()
+	_title.text = "TAMAT" if done else "PETA PELAYARAN"
+	_subtitle.text = "Tiga pulau telah kamu taklukkan. Petualanganmu di kepulauan ini selesai." if done else "Pilih pulau tujuanmu"
+	for i in ISLAND_COUNT:
+		var summary := "%s — %s" % [ISLAND_NAMES[i], _status_word(_statuses[i])]
+		_island_buttons[i].tooltip_text = summary
+		_island_buttons[i].accessibility_name = summary
 	_link_focus()
 	queue_redraw()
 
@@ -256,7 +276,7 @@ func _build_ui() -> void:
 	balance.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	top.add_child(balance)
 
-	for i in 2:
+	for i in ISLAND_COUNT:
 		var b := Button.new()
 		b.name = "IslandButton%d" % (i + 1)
 		b.flat = true
@@ -291,13 +311,13 @@ func _build_ui() -> void:
 	_panel.offset_bottom = -20.0
 	_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	add_child(_panel)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override(&"separation", 24)
-	_panel.add_child(row)
+	_row = BoxContainer.new()
+	_row.add_theme_constant_override(&"separation", 12)
+	_panel.add_child(_row)
 	var info := VBoxContainer.new()
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	info.add_theme_constant_override(&"separation", 4)
-	row.add_child(info)
+	_row.add_child(info)
 	_name_label = Label.new()
 	_name_label.name = "IslandNameLabel"
 	_name_label.add_theme_font_override(&"font", UiTheme.title_font())
@@ -331,21 +351,24 @@ func _build_ui() -> void:
 		if not _action.disabled:
 			island_requested.emit(_selected))
 	UiTheme.hover_button(_action)
-	row.add_child(_action)
+	_row.add_child(_action)
 
 
 func _link_focus() -> void:
-	var b1 := _island_buttons[0]
-	var b2 := _island_buttons[1]
-	b1.focus_neighbor_right = b2.get_path()
-	b2.focus_neighbor_left = b1.get_path()
-	b1.focus_neighbor_left = b1.get_path()
-	b2.focus_neighbor_right = b2.get_path()
-	for b in _island_buttons:
+	for i in ISLAND_COUNT:
+		var b := _island_buttons[i]
+		b.focus_neighbor_left = _island_buttons[maxi(i - 1, 0)].get_path()
+		b.focus_neighbor_right = _island_buttons[mini(i + 1, ISLAND_COUNT - 1)].get_path()
 		b.focus_neighbor_bottom = _action.get_path()
 		b.focus_neighbor_top = _menu.get_path()
 	_action.focus_neighbor_top = _island_buttons[_selected - 1].get_path()
 	_menu.focus_neighbor_bottom = _island_buttons[_selected - 1].get_path()
+
+
+## Rows of text under an island label (title, optional subtitle, state word) in pixels below the island's beach ring.
+func _label_height(fs: int) -> float:
+	var rows := 2.0 if size.x >= 700.0 else 1.0
+	return fs + 6.0 + (fs + 4.0) * rows + fs * 0.4 + 4.0
 
 
 func _layout() -> void:
@@ -355,12 +378,16 @@ func _layout() -> void:
 	var h := size.y
 	var top := 92.0
 	var bottom := maxf(top + 120.0, _panel.position.y - 12.0)
-	var band := Vector2(w, bottom - top)
-	_radius = clampf(minf(band.x * 0.12, (band.y - 72.0) * 0.3), 36.0, 112.0)
-	var pad := _radius + 28.0
-	_centers[0] = Vector2(clampf(w * 0.24, pad, w), top + band.y * 0.55)
-	_centers[1] = Vector2(clampf(w * 0.74, pad, w - pad), top + band.y * 0.36)
-	for i in 2:
+	var fs := UiTheme.SIZE_SMALL + (2 if w > 900.0 else 0)
+	var label_h := _label_height(fs)
+	# Islands 1 and 3 sit on the lower row, island 2 on the upper row; the radius leaves room for rings and labels.
+	_radius = clampf(minf(w * 0.105, (bottom - top - label_h) / 3.0), 20.0, 112.0)
+	var pad := _radius * 1.3 + 14.0
+	var low_y := bottom - label_h - _radius * 1.05
+	_centers[0] = Vector2(clampf(w * 0.17, pad, w - pad), low_y)
+	_centers[1] = Vector2(clampf(w * 0.5, pad, w - pad), top + _radius * 1.35)
+	_centers[2] = Vector2(clampf(w * 0.83, pad, w - pad), low_y)
+	for i in ISLAND_COUNT:
 		var b := _island_buttons[i]
 		b.position = _centers[i] - Vector2(_radius, _radius)
 		b.size = Vector2(_radius, _radius) * 2.0
@@ -375,7 +402,7 @@ func _layout() -> void:
 
 func _cache_geometry(w: float, h: float) -> void:
 	_rings.clear()
-	for i in 2:
+	for i in ISLAND_COUNT:
 		var shoal := _scaled(i, 1.22)
 		var beach := _scaled(i, 1.0)
 		var focus := _scaled(i, 1.3)
@@ -396,10 +423,13 @@ func _cache_geometry(w: float, h: float) -> void:
 	for k in 6:
 		var x := w * (0.1 + 0.16 * k)
 		_sea_meridians.append(PackedVector2Array([Vector2(x, 0.0), Vector2(x + 40.0 * sin(k + 1.0), h * 0.5), Vector2(x, h)]))
-	const STEPS := 64
-	_route_pts.resize(STEPS + 1)
-	for n in STEPS + 1:
-		_route_pts[n] = _route_point(float(n) / STEPS)
+	_routes.clear()
+	for leg in ISLAND_COUNT - 1:
+		var pts := PackedVector2Array()
+		pts.resize(ROUTE_STEPS + 1)
+		for n in ROUTE_STEPS + 1:
+			pts[n] = _route_point(leg, float(n) / ROUTE_STEPS)
+		_routes.append(pts)
 
 
 # ---- Drawing ---------------------------------------------------------------------------------------------------
@@ -407,7 +437,7 @@ func _cache_geometry(w: float, h: float) -> void:
 func _build_shapes() -> void:
 	_shapes.clear()
 	var rng := RandomNumberGenerator.new()
-	for i in 2:
+	for i in ISLAND_COUNT:
 		rng.seed = 101 + i * 37
 		var pts := PackedVector2Array()
 		var n := 28
@@ -416,7 +446,7 @@ func _build_shapes() -> void:
 		for k in n:
 			var a := TAU * k / n
 			var r := 0.78 + 0.14 * sin(a * 3.0 + phase1) + 0.08 * sin(a * 5.0 + phase2) + rng.randf_range(-0.04, 0.04)
-			var stretch := Vector2(1.15, 0.78) if i == 0 else Vector2(1.0, 0.85)
+			var stretch: Vector2 = [Vector2(1.15, 0.78), Vector2(1.0, 0.85), Vector2(1.1, 0.8)][i]
 			pts.append(Vector2(cos(a), sin(a)) * r * stretch)
 		_shapes.append(pts)
 
@@ -433,10 +463,13 @@ func _draw() -> void:
 		return
 	_draw_sea()
 	_draw_route()
-	for i in 2:
+	for i in ISLAND_COUNT:
 		_draw_island(i)
 	var compass_s := clampf(size.x * 0.03, 20.0, 34.0)
-	_draw_compass(Vector2(32.0 + compass_s * 1.35, 92.0 + compass_s * 1.5 + 22.0), compass_s)
+	var compass_c := Vector2(32.0 + compass_s * 1.35, 92.0 + compass_s * 1.5 + 22.0)
+	var compass_box := Rect2(compass_c - Vector2(compass_s, compass_s) * 1.8, Vector2(compass_s, compass_s) * 3.6)
+	if not compass_box.intersects(Rect2(_centers[0] - Vector2.ONE * _radius * 1.4, Vector2.ONE * _radius * 2.8)):
+		_draw_compass(compass_c, compass_s)
 	_draw_frame()
 
 
@@ -460,33 +493,40 @@ func _draw_sea() -> void:
 		draw_polyline(PackedVector2Array([p + Vector2(-9, bob), p + Vector2(-3, -3 + bob), p + Vector2(3, bob), p + Vector2(9, -3 + bob)]), wave, 1.5)
 
 
-func _route_point(t: float) -> Vector2:
-	var a := _centers[0]
-	var b := _centers[1]
-	var c := (a + b) * 0.5 + Vector2(0.0, _radius * 1.5)
+func _route_point(leg: int, t: float) -> Vector2:
+	var a := _centers[leg]
+	var b := _centers[leg + 1]
+	# Leave the origin horizontally, arrive vertically: reads as a sea lane between the two rows.
+	var c := Vector2((a.x + b.x) * 0.5, a.y)
 	return a.lerp(c, t).lerp(c.lerp(b, t), t)
 
 
 func _draw_route() -> void:
-	var open := _statuses[1] != STATUS_LOCKED
-	var reveal := _reveal_t if _reveal_island == 2 else 1.0
-	var col := Color(UiTheme.GOLD, 0.9) if open else Color(PARCHMENT, 0.35)
-	var steps := 64
-	var travelled := steps if not open else int(steps * reveal)
-	var i := 4
-	while i < steps - 4:
+	for leg in ISLAND_COUNT - 1:
+		_draw_leg(leg)
+
+
+func _draw_leg(leg: int) -> void:
+	var open := _statuses[leg + 1] != STATUS_LOCKED
+	var reveal := _reveal_t if _reveal_island == leg + 2 else 1.0
+	var pts := _routes[leg]
+	var lit_to := int(ROUTE_STEPS * reveal) if open else 0
+	var i := ROUTE_TRIM
+	while i < ROUTE_STEPS - ROUTE_TRIM:
 		if (i / 3) % 2 == 0:
-			var lit := open and i <= travelled
-			var c := col if lit or not open else Color(PARCHMENT, 0.35)
-			if open and not lit:
+			var c := Color(PARCHMENT, 0.35)
+			var lit := open and i <= lit_to
+			if lit:
+				c = Color(UiTheme.GOLD, 0.9)
+			elif open:
 				c = Color(PARCHMENT, 0.2)
-			draw_line(_route_pts[i], _route_pts[i + 2], c, 3.0 if lit else 2.0, true)
+			draw_line(pts[i], pts[i + 2], c, 3.0 if lit else 2.0, true)
 		i += 1
-	var mid := _route_pts[steps / 2]
 	var ship := UiTheme.icon(&"dock")
 	if ship != null:
+		var mid := pts[ROUTE_STEPS / 2]
 		var s := clampf(_radius * 0.5, 22.0, 44.0)
-		var bob := sin(_time * 1.6) * 2.0
+		var bob := sin(_time * 1.6 + leg) * 2.0
 		draw_texture_rect(ship, Rect2(mid - Vector2(s, s) * 0.5 + Vector2(0, bob), Vector2(s, s)), false, Color(UiTheme.GOLD if open else PARCHMENT, 0.95 if open else 0.45))
 
 
@@ -502,15 +542,18 @@ func _draw_island(i: int) -> void:
 	draw_colored_polygon(ring["shoal"], Color(SEA_LIGHT, 0.5))
 	draw_polyline(ring["shoal_closed"], Color(FOG, 0.25), 1.5)
 	var beach_col := SAND_DARK.lerp(SEA_MID, 0.75) if locked else SAND
-	var land_col := Color("2A3E4A") if locked else (FOREST if i == 0 else Color("5C7A62"))
+	var land_col: Color = Color("2A3E4A") if locked else [FOREST, Color("5C7A62"), CLIFF][i]
 	draw_colored_polygon(ring["beach"], beach_col)
 	draw_colored_polygon(ring["land"], land_col)
 	draw_polyline(ring["beach_closed"], Color(PARCHMENT, 0.55 if not locked else 0.25), 2.0)
 	if not locked:
-		if i == 0:
-			_draw_forest_island(c)
-		else:
-			_draw_ruin_island(c)
+		match i:
+			0:
+				_draw_forest_island(c)
+			1:
+				_draw_ruin_island(c)
+			_:
+				_draw_lighthouse_island(c, status == STATUS_CLEARED)
 	# Cleared: green check ring; continue: campfire spark
 	if status == STATUS_CLEARED:
 		var p := c + Vector2(_radius * 0.8, -_radius * 0.7)
@@ -533,7 +576,7 @@ func _draw_island(i: int) -> void:
 		for k in 14:
 			var a := TAU * k / 14.0 + reveal
 			draw_circle(c + Vector2(cos(a), sin(a)) * _radius * (0.9 + reveal * 1.4), 3.0 * (1.0 - reveal) + 1.0, g)
-	if _reveal_island == i + 1 and reveal >= 1.0 or (status != STATUS_LOCKED and _both_cleared()):
+	if _reveal_island == i + 1 and reveal >= 1.0 or (status != STATUS_LOCKED and _all_cleared()):
 		var glow := 0.5 + 0.5 * sin(_time * 2.0 + i)
 		draw_arc(c, _radius * 1.3, 0.0, TAU, 64, Color(UiTheme.GOLD, 0.25 + 0.25 * glow), 3.0, true)
 	if focused:
@@ -541,7 +584,7 @@ func _draw_island(i: int) -> void:
 		var focus_col := Color(UiTheme.GOLD, 0.75 + 0.25 * pulse) if _island_buttons[i].has_focus() or _selected == i + 1 else Color(UiTheme.TEXT, 0.6)
 		draw_polyline(_rings[i]["focus_closed"], focus_col, 3.0, true)
 	_draw_label(i)
-	if _both_cleared():
+	if _all_cleared():
 		_draw_sparkles(c)
 
 
@@ -554,6 +597,8 @@ func _draw_label(i: int) -> void:
 	var tw := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs + 2).x
 	var sw := font.get_string_size(sub, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	var locked := _statuses[i] == STATUS_LOCKED
+	var half := maxf(tw, sw if size.x >= 700.0 else 0.0) * 0.5 + 14.0
+	c.x = clampf(c.x, half, maxf(half, size.x - half))
 	draw_string_outline(font, c - Vector2(tw * 0.5, 0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs + 2, 5, Color(0.02, 0.05, 0.08, 0.9))
 	draw_string(font, c - Vector2(tw * 0.5, 0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs + 2, UiTheme.MUTED if locked else UiTheme.GOLD)
 	var y := fs + 4.0
@@ -600,6 +645,26 @@ func _draw_ruin_island(c: Vector2) -> void:
 		draw_rect(Rect2(c + Vector2(x - r * 0.09, -hgt * 0.6 - 4.0), Vector2(r * 0.18, 5.0)), RUIN.lightened(0.15))
 	# Tide canal
 	draw_polyline(PackedVector2Array([c + Vector2(-r * 0.55, r * 0.3), c + Vector2(-r * 0.2, r * 0.18), c + Vector2(r * 0.2, r * 0.34), c + Vector2(r * 0.55, r * 0.22)]), Color("5FB6C9"), 4.0, true)
+
+
+
+func _draw_lighthouse_island(c: Vector2, lit: bool) -> void:
+	var r := _radius
+	# Cliff shelf, tower on top; cleared = lantern burning with a beam sweeping over the sea.
+	draw_colored_polygon(PackedVector2Array([c + Vector2(-r * 0.6, r * 0.35), c + Vector2(-r * 0.3, r * 0.05), c + Vector2(r * 0.35, r * 0.0), c + Vector2(r * 0.6, r * 0.35)]), ROCK.darkened(0.25))
+	var base := c + Vector2(0.0, r * 0.05)
+	var tw := r * 0.13
+	var th := r * 0.7
+	draw_colored_polygon(PackedVector2Array([base + Vector2(-tw * 1.3, 0.0), base + Vector2(-tw * 0.8, -th), base + Vector2(tw * 0.8, -th), base + Vector2(tw * 1.3, 0.0)]), TOWER)
+	draw_colored_polygon(PackedVector2Array([base + Vector2(-tw * 1.08, -th * 0.38), base + Vector2(-tw * 0.95, -th * 0.62), base + Vector2(tw * 0.95, -th * 0.62), base + Vector2(tw * 1.08, -th * 0.38)]), TOWER_BAND)
+	var lamp := base + Vector2(0.0, -th - tw * 0.7)
+	draw_rect(Rect2(lamp - Vector2(tw * 0.8, tw * 0.7), Vector2(tw * 1.6, tw * 1.4)), UiTheme.GOLD if lit else Color("3A4650"))
+	draw_colored_polygon(PackedVector2Array([lamp + Vector2(-tw * 1.1, -tw * 0.7), lamp + Vector2(0.0, -tw * 1.9), lamp + Vector2(tw * 1.1, -tw * 0.7)]), TOWER_BAND)
+	if lit:
+		var sweep := 0.5 + 0.5 * sin(_time * 1.2)
+		var reach := r * (0.9 + 0.2 * sweep)
+		draw_colored_polygon(PackedVector2Array([lamp, lamp + Vector2(-reach, -reach * 0.22), lamp + Vector2(-reach, reach * 0.1)]), Color(UiTheme.GOLD, 0.22))
+		draw_colored_polygon(PackedVector2Array([lamp, lamp + Vector2(reach, -reach * 0.22), lamp + Vector2(reach, reach * 0.1)]), Color(UiTheme.GOLD, 0.22))
 
 
 func _draw_fog(c: Vector2, amount: float) -> void:

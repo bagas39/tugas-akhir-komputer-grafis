@@ -85,7 +85,7 @@ const HINTS := {
 	&"hit": "Klik kiri untuk menyerang papan. Klik berturut-turut menyambung kombo 3 serangan.",
 	&"block": "Tahan klik kanan untuk memblok: damage turun, tetapi stamina terkuras.",
 	&"dodge": "Tekan Alt untuk berguling menghindar (25 stamina, kebal sesaat).",
-	&"enemy": "Garis kuning = peringatan serangan. Blok atau hindar, lalu balas saat ia pulih.",
+	&"enemy": "Penjaga mengangkat senjata lalu menyerang: tanda peringatan muncul sebelum pukulan. Blok atau hindar, lalu balas saat ia pulih.",
 }
 const CONTROLS := [
 	"W A S D gerak  •  Mouse kamera  •  Scroll zoom  •  Shift lari  •  Esc jeda",
@@ -577,7 +577,7 @@ func _build_section0() -> void:
 	ring.scale.y = 0.15
 	flag.add_child(ring)
 	_label3d(flag, "TUJUAN", Vector3(0.0, 4.6, 0.0), 48, GOLD)
-	_build_gate(0, "GERBANG 1\nSelesaikan Bagian 1")
+	_build_gate(0, "GERBANG 1 TERKUNCI\nSelesaikan semua langkah wajib Bagian 1")
 
 
 func _build_section1() -> void:
@@ -627,7 +627,7 @@ func _build_section1() -> void:
 	potion_pickup.position = POTION_POS
 	world.add_child(potion_pickup)
 	_label3d(world, "RAMUAN (opsional)", Vector3(POTION_POS.x, 2.4, POTION_POS.z), 36, GOLD)
-	_build_gate(1, "GERBANG 2\nSelesaikan Bagian 2")
+	_build_gate(1, "GERBANG 2 TERKUNCI\nSelesaikan semua langkah wajib Bagian 2")
 
 
 func _build_section2() -> void:

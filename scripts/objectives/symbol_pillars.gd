@@ -209,7 +209,7 @@ func _refresh_compass() -> void:
 		return
 	var collected: bool = _session != null and _session.is_collected(ARTIFACT_ID)
 	_compass.set_meta(&"done", collected)
-	_compass.set_meta(&"hint", "Segel terbuka - ambil artefak di tengah reruntuhan" if _solved else "Temukan lima ukiran relasional di sekitar pilar")
+	_compass.set_meta(&"hint", "Segel terbuka - ambil artefak di tengah reruntuhan" if _solved else "Baca lima ukiran batu di sekitar pilar: tiap ukiran menyebut simbol mana yang lebih dulu")
 
 
 func _process(delta: float) -> void:
@@ -369,8 +369,8 @@ func _build_stele() -> void:
 	Kit.box_body(stele, "Slab", Vector3(0, 1.25, 0), Vector3(3.6, 2.5, 0.5), stone)
 	Kit.box_mesh(stele, "Cap", Vector3(0, 2.55, 0), Vector3(3.9, 0.2, 0.7), stone)
 	Kit.box_mesh(stele, "Panel", Vector3(0, 1.45, 0.26), Vector3(3.2, 1.55, 0.04), dark)
-	Kit.label(stele, "CARI 5 UKIRAN. SUSUNAN MENYAMBUNG.", Vector3(0, 2.05, 0.3), 24, 0.006, Color(1.0, 0.9, 0.55))
-	Kit.label(stele, "Tekan pilar menurut hubungan sebelum/sesudah.\nSalah: rangkaian reset dan segel terkunci 2,5 detik.", Vector3(0, 1.48, 0.3), 17, 0.005, Color(0.85, 0.85, 0.8))
+	Kit.label(stele, "CARI 5 UKIRAN BATU.\nSUSUNAN MENYAMBUNG.", Vector3(0, 2.05, 0.3), 24, 0.006, Color(1.0, 0.9, 0.55))
+	Kit.label(stele, "Tekan pilar sesuai urutan: simbol yang\ndisebut \"sebelum\" ditekan lebih dulu.\nSalah: rangkaian reset, segel terkunci 2,5 detik.", Vector3(0, 1.48, 0.3), 17, 0.005, Color(0.85, 0.85, 0.8))
 	for i in CLUE_LINKS.size():
 		var link: Vector2i = CLUE_LINKS[i]
 		var text := "%s harus sebelum %s" % [SYMBOL_NAMES[link.x], SYMBOL_NAMES[link.y]]
@@ -390,8 +390,8 @@ func _build_stele() -> void:
 			_say(text, Color(1.0, 0.9, 0.55))
 			Kit.play(self, Kit.SFX_TICK)
 			return true
-	var relief_interactable := Kit.interactable(stele, "ReliefInteract", Vector3(0, 0.0, 1.3), "Baca relief: cari 5 ukiran relasional", 1.4)
+	var relief_interactable := Kit.interactable(stele, "ReliefInteract", Vector3(0, 0.0, 1.3), "Baca relief: cari 5 ukiran batu", 1.4)
 	relief_interactable.interact_callable = func(_p: Node) -> bool:
 		Kit.play(self, Kit.SFX_TICK)
-		_say("Temukan lima ukiran: setiap simbol sebelum simbol berikutnya.", Color(1.0, 0.9, 0.55))
+		_say("Temukan lima ukiran batu: tiap ukiran menyebut simbol mana yang ditekan lebih dulu.", Color(1.0, 0.9, 0.55))
 		return true

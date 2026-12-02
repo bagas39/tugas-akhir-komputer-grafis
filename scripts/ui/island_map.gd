@@ -71,6 +71,28 @@ const SAVE_NAMES_2 := {
 	&"summit_foot": "Kaki Akuaduk", &"summit_top": "Akuaduk", &"gatekeeper_gate": "Arena Penjaga",
 }
 
+## Pulau 3 (Tanjung Mercusuar). Same artifact flags; the beacon flag lives in puzzle_progress and unlocks the dock.
+const OBJECTIVES_3 := [
+	[&"symbol", "Kebun Cermin", &"artifact_forest", &"forest_artifact"],
+	[&"energy", "Ruang Pemberat", &"artifact_energy", &"energy_artifact"],
+	[&"summit", "Punggung Tebing", &"artifact_summit", &"summit_artifact"],
+	[&"boss", "Penjaga Mercusuar", &"boss", &"gatekeeper_defeated"],
+	[&"beacon", "Api Mercusuar", &"objective", &"lighthouse_beacon_lit"],
+	[&"dock_end", "Dermaga", &"dock", &"lighthouse_beacon_lit"],
+	[&"lighthouse_cache", "Gudang Mercusuar", &"potion", &"lighthouse_cache"],
+]
+const SHORT_NAMES_3 := {
+	&"spawn": "Awal", &"symbol": "Cermin", &"energy": "Pemberat", &"summit": "Tebing", &"boss": "Penjaga",
+	&"beacon": "Api", &"dock_end": "Dermaga", &"camp": "Kemah",
+	&"lighthouse_cache": "Gudang",
+}
+const SAVE_NAMES_3 := {
+	&"camp": "Perkemahan", &"symbol_checkpoint": "Kebun Cermin", &"energy_checkpoint": "Ruang Pemberat",
+	&"summit_foot": "Kaki Tebing", &"summit_top": "Punggung Tebing", &"gatekeeper_gate": "Arena Penjaga",
+}
+const BEACON_FLAG := &"lighthouse_beacon_lit"
+const HEADING_MIN_HEIGHT := 675.0
+
 var _terrain: Node3D
 var _island_index := 1
 var _objectives: Array = OBJECTIVES
@@ -99,6 +121,7 @@ var _terrain_rect: TextureRect
 var _pulse: Control
 var _legend: Control
 var _notes: Label
+var _headings: Array[Label] = []
 
 var _title: Label
 var _hint: Label
@@ -120,7 +143,10 @@ func _init() -> void:
 func setup(terrain: Node3D, player: Node3D, session: Node, island_index := 1) -> void:
 	_terrain = terrain
 	_island_index = island_index
-	if island_index >= 2:
+	if island_index >= 3:
+		_objectives = OBJECTIVES_3
+		_short_names = SHORT_NAMES_3
+	elif island_index >= 2:
 		_objectives = OBJECTIVES_2
 		_short_names = SHORT_NAMES_2
 	_player = player
@@ -229,7 +255,7 @@ func _build_ui() -> void:
 	_chip.set_border_width_all(1)
 	_chip.set_corner_radius_all(5)
 	_title = Label.new()
-	_title.text = "PETA PULAU" if _island_index < 2 else "PETA PULAU 2 · RERUNTUHAN PASANG"
+	_title.text = "PETA PULAU" if _island_index < 2 else ("PETA PULAU 2 · RERUNTUHAN PASANG" if _island_index == 2 else "PETA PULAU 3 · TANJUNG MERCUSUAR")
 	_title.add_theme_font_override(&"font", UiTheme.title_font())
 	_title.add_theme_font_size_override(&"font_size", UiTheme.SIZE_HEADING)
 	_title.add_theme_color_override(&"font_color", UiTheme.GOLD)
@@ -271,15 +297,19 @@ func _build_ui() -> void:
 	_seed_label = _make_label("", UiTheme.SIZE_SMALL, UiTheme.MUTED)
 	_seed_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(_seed_label)
-	box.add_child(UiTheme.divider(12.0))
+	box.add_child(UiTheme.divider(4.0 if _island_index >= 3 else 12.0))
+	if _island_index >= 3:
+		box.add_child(_make_heading("TUJUAN"))
 	for entry in _objectives:
 		box.add_child(_make_row(entry[0], entry[1], entry[2]))
-	box.add_child(UiTheme.divider(12.0))
+	box.add_child(UiTheme.divider(4.0 if _island_index >= 3 else 12.0))
 	box.add_child(_make_row(&"camp", "Perkemahan", &"checkpoint"))
 	box.add_child(_make_row(&"save", "Titik simpan aktif", &"save"))
-	box.add_child(UiTheme.divider(12.0))
+	box.add_child(UiTheme.divider(4.0 if _island_index >= 3 else 12.0))
+	if _island_index >= 3:
+		box.add_child(_make_heading("TANDA PETA"))
 	_legend = Control.new()
-	_legend.custom_minimum_size = Vector2(0.0, 92.0)
+	_legend.custom_minimum_size = Vector2(0.0, 92.0 if _island_index < 3 else 113.0)
 	_legend.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_legend.draw.connect(_draw_legend)
 	box.add_child(_legend)
@@ -288,7 +318,9 @@ func _build_ui() -> void:
 	_notes.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_notes.custom_minimum_size.x = 120.0
 	box.add_child(_notes)
-	if _island_index >= 2:
+	if _island_index >= 3:
+		_seed_label.text = "Tanjung Mercusuar"
+	elif _island_index >= 2:
 		_seed_label.text = "Reruntuhan Pasang"
 	else:
 		_seed_label.text = "Seed: %d (%s)" % [_terrain.get(&"requested_seed"), "acak" if _terrain.get(&"procedural") else "tetap"]
@@ -304,6 +336,14 @@ func _make_label(text: String, font_size: int, color: Color) -> Label:
 	label.text = text
 	label.add_theme_font_size_override(&"font_size", font_size)
 	label.add_theme_color_override(&"font_color", color)
+	return label
+
+
+## Gold small-caps section heading used by the Tanjung Mercusuar legend; hidden when the window is too short for it.
+func _make_heading(text: String) -> Label:
+	var label := _make_label(text, LABEL_SIZE, UiTheme.GOLD)
+	label.add_theme_font_override(&"font", UiTheme.title_font())
+	_headings.append(label)
 	return label
 
 
@@ -350,6 +390,8 @@ func _relayout() -> void:
 	_panel.size = Vector2(panel_w, s.y - TOP_BAR - MARGIN)
 	var avail := Vector2(s.x - panel_w - MARGIN * 3.0, s.y - TOP_BAR - MARGIN)
 	_notes.visible = s.y >= 675.0
+	for heading in _headings:
+		heading.visible = s.y >= HEADING_MIN_HEIGHT
 	var side := maxf(minf(avail.x, avail.y), 64.0)
 	_map_rect = Rect2(Vector2(MARGIN + (avail.x - side) * 0.5, TOP_BAR + (avail.y - side) * 0.5), Vector2(side, side))
 	_terrain_rect.position = _map_rect.position
@@ -394,14 +436,22 @@ func _refresh() -> void:
 	for entry in _objectives:
 		var key: StringName = entry[0]
 		var flag: StringName = entry[3]
-		var finished: bool = defeated if flag == KEY_DEFEATED else collected.has(flag)
+		var finished: bool
+		if flag == KEY_DEFEATED:
+			finished = defeated
+		elif flag == BEACON_FLAG:
+			finished = progress.get(BEACON_FLAG, false) == true
+		else:
+			finished = collected.has(flag)
 		_done[key] = finished
 		var detail: String
 		if key == &"boss":
 			detail = "Dikalahkan" if finished else "Artefak %d/3" % got
+		elif key == &"beacon":
+			detail = "Menyala" if finished else ("Siap dinyalakan" if defeated else "Padam")
 		elif key == &"dock_end":
 			detail = "Tamat" if progress.get(SAVE.KEY_ISLAND_COMPLETED, false) else ("Terbuka" if finished else "Terkunci")
-		elif key == &"viewpoint" or key == &"tidal_cache":
+		elif key == &"viewpoint" or key == &"tidal_cache" or key == &"lighthouse_cache":
 			detail = "Ramuan diambil" if finished else "Suplai opsional"
 		else:
 			detail = "Selesai" if finished else "Belum selesai"
@@ -410,7 +460,7 @@ func _refresh() -> void:
 	_set_row(&"camp", false, "Titik pemulihan", _player_pos.distance_to(_camp) if _player_valid else -1.0)
 	var save_detail := "Belum ada"
 	if _checkpoint_valid:
-		var names := SAVE_NAMES_2 if _island_index >= 2 else SAVE_NAMES
+		var names := SAVE_NAMES_3 if _island_index >= 3 else (SAVE_NAMES_2 if _island_index >= 2 else SAVE_NAMES)
 		save_detail = names.get(_session.checkpoint_id, "Titik awal")
 	_set_row(&"save", false, save_detail, _player_pos.distance_to(_checkpoint_pos) if _player_valid and _checkpoint_valid else -1.0)
 
@@ -707,6 +757,12 @@ func _draw_legend() -> void:
 	y += step
 	_legend.draw_arc(Vector2(24.0, y), 8.0, 0.0, TAU, 20, UiTheme.GOLD, 2.0, true)
 	_legend.draw_string(font, Vector2(tx + 8.0, y + 5.0), "Titik simpan aktif", HORIZONTAL_ALIGNMENT_LEFT, w - tx, LABEL_SIZE, UiTheme.TEXT)
+	if _island_index >= 3:
+		y += step
+		# Lighthouse beam mark: a gold wedge fanning out from the lamp.
+		_legend.draw_colored_polygon(PackedVector2Array([Vector2(14.0, y), Vector2(36.0, y - 7.0), Vector2(36.0, y + 7.0)]), Color(UiTheme.GOLD, 0.45))
+		_legend.draw_circle(Vector2(14.0, y), 3.0, UiTheme.GOLD)
+		_legend.draw_string(font, Vector2(tx + 8.0, y + 5.0), "Cahaya mercusuar", HORIZONTAL_ALIGNMENT_LEFT, w - tx, LABEL_SIZE, UiTheme.TEXT)
 
 
 func _draw_compass_and_scale(ppm: float) -> void:

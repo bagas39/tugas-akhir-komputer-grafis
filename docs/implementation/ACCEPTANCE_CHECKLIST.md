@@ -8,19 +8,71 @@ Centang skenario hanya setelah semua pemeriksaan di baris tersebut lolos. Catat 
 
 Pure logic yang berisiko, seperti konektivitas panel, progress IDs, damage deduplication, dan snapshot restore, layak diberi automated tests saat sistemnya dibuat. Keterbacaan kamera, timing combat, animasi, dan kualitas audio tetap memerlukan pengujian saat dimainkan.
 
+## Kampanye Pulau 1–3
+
+Tanjung Mercusuar menutup kampanye setelah tiga artefak, Penjaga Mercusuar, aktivasi suar, lalu dermaga terakhir. Pulau berikutnya terbuka di dermaga sebelumnya, bukan saat boss kalah. Save v4 mempertahankan progres setiap pulau selesai; v1–v3 dimigrasi di memori tanpa menulis ulang saat dibuka.
+
+Paket Windows lokal: [`exports/pulau-1-3-ready.zip`](../../exports/pulau-1-3-ready.zip). SHA-256 ZIP `762d4dbc5a57d851dad23bc04d36b4a2661e85d55ece8cc6eeac1de8061d4fb8`; SHA-256 EXE `19fb0c9dec1f94fb199707e133552856dfdaf311b92452f2ee38d64fa6e050d6`. ZIP berisi 32 file: EXE, petunjuk, identitas build, atribusi, 23 lisensi, 4 preview dan profil render. CRC ZIP, PNG dan kesamaan byte EXE setelah ekstraksi ke folder berspasi telah diperiksa.
+
+| Area | Hasil verifikasi terarah | Batas |
+|---|---|---|
+| Save v4 | 261 cek, 0 gagal: migrasi, arsip dua pulau, seed int64, backup dan validasi input puzzle | Build lama tidak membaca save v4 |
+| Puzzle Pulau 3 | 135 cek, 0 gagal: pantulan cermin, torsi pemberat, solusi dan pemulihan input parsial | Keterbacaan petunjuk perlu pemain baru |
+| Penjaga Mercusuar | 158 cek, 0 gagal: area tiga lajur, lock, block/dodge, dua fase dan snapshot retry | Harness state, bukan penilaian rasa combat |
+| Pelayaran dan ending | Pulau 3: 34 cek, 0 gagal; Pulau 1–2: 71 cek, 0 gagal. Save lama, kegagalan tulis, Continue, input parsial, suar dan dermaga diuji melalui modul produksi | Fixture memakai teleport untuk menyiapkan posisi; bukan bukti traversal |
+| HUD dan peta | 289 cek, 0 gagal per resolusi 1280×720 dan 900×540; preview render diperiksa. Peta pelayaran tiga pulau lulus regresi | Keyboard/mouse, bukan gamepad fisik |
+| Rute Pulau 3 | 402 cek, 0 gagal: fixed, seed `42`/`777`, determinisme, dua jurang, penghalang shortcut, gerbang keluar puncak dan pemulihan save | Walker fisika dan probe; input pemain diuji terpisah |
+| Input Pulau 3 | Input otomatis tanpa teleport: dua puzzle, dua lompatan, tiga artefak, shortcut, boss dua fase, suar dan dermaga. PASS 132,8 s simulasi, 0 mati, boss percobaan pertama | Fixture mulai langsung di Pulau 3; bukan alur tiga pulau dari menu |
+| Render Pulau 3 | RX 5500M, Compatibility/VSync, 1280×720, 60 frame per area: median 16,58–16,70 ms pada tujuh lokasi, termasuk dua encounter aktif. Waktu pembuatan dunia 2.075,3 ms. Cutaway pagar diperiksa pada screenshot puncak | Wall-clock, bukan GPU time; sampel singkat dan satu mesin |
+| Kampanye Windows lengkap | EXE dari ZIP, folder berspasi, seed `42`, jendela 1280×720: tutorial → Pulau 1 → Pulau 2 → keluar dari peta (439,1 s simulasi); proses baru pada slot yang sama → Pulau 3 → **TAMAT** dan replay ketiga pulau (164,8 s). Kedua proses PASS/exit 0; resource dan progres dibawa, save tidak berubah oleh replay | Jendela QA dijaga di foreground; input bot tanpa teleport. Satu PC, bukan sign-off kenyamanan pemain |
+
+Simpanan utama, sidecar dan preferensi kontrol tetap identik byte demi byte setelah seluruh uji paket. Log lokal: `tmp/cape-verification/windows-final-to-map3.log` dan `windows-final-resumed.log`; screenshot tamat dari renderer diperiksa.
+
+### Playtest buta tiga pulau
+
+Jalankan `the-lost-island.exe -- --playtest` untuk slot terpisah dari simpanan utama. Preferensi kontrol dan volume tetap memakai pengaturan lokal.
+
+1. Mulai dari tutorial tanpa memberi urutan solusi. Catat titik pertama pemain kehilangan arah atau tidak memahami interaksi.
+2. Periksa bahwa Pulau 2/3 tetap terkunci sebelum dermaga sebelumnya, lalu terbuka sesudahnya. Keluar dari peta dan gunakan **Lanjutkan dari Simpanan** sekali setelah membuka game lagi.
+3. Di Tanjung Mercusuar, nilai petunjuk cermin/pemberat, visibilitas bibir lompatan, jalur pulang dan telegraph boss dengan maupun tanpa suara.
+4. Setelah boss, pastikan tujuan menyalakan suar terbaca sebelum dermaga terakhir; peta akhir harus menampilkan **TAMAT**. Replay tidak boleh mengubah simpanan kampanye.
+5. Catat resolusi, perangkat, area, harapan pemain dan kejadian aktual. Audio/feel, controller fisik, audit aset Gate B/C dan komputer anggota lain tetap gate manual.
+
 ## Kampanye Pulau 1–2
 
-Cakupan: tutorial, peta pelayaran, dua pulau, save/Continue, replay, dan tamat kampanye. Pergi ke dermaga, bukan hanya membunuh boss, adalah syarat penyelesaian tiap pulau. Pulau 3 tidak termasuk cakupan verifikasi ini.
+Cakupan historis paket dua pulau: tutorial, peta pelayaran, save/Continue dan replay. Pergi ke dermaga, bukan hanya membunuh boss, adalah syarat penyelesaian tiap pulau. Hasil di bagian ini mendahului penambahan Pulau 3; judul akhir Pulau 2 dan batas format save di bawah bukan perilaku build tiga pulau.
+
+Build Windows lokal: [`exports/pulau-1-2-ready.zip`](../../exports/pulau-1-2-ready.zip), SHA-256 `f5bd54de7ede9447c1c5767c333b0e594c410974c286d9025429dc048f6d55e8`. ZIP memuat EXE, petunjuk, atribusi dan 23 file lisensi, 4 preview, serta profil render. Isi ZIP dan SHA-256 EXE setelah ekstraksi diverifikasi.
 
 | Area | Bukti build ini | Batas |
 |---|---|---|
-| Kampanye Windows — seed `42` | EXE berjendela 1280×720, input otomatis tanpa teleport: mulai di menu, tamat tutorial dan Pulau 1, keluar pada peta, buka EXE lagi dari slot QA yang sama, tamat Pulau 2 dan capai `TAMAT`. Continue tengah pulau memulihkan checkpoint dan artefak; replay kedua pulau mempertahankan byte save. Kedua proses exit 0 | Simpanan pengujian terpisah; otomatisasi bukan penilaian kenyamanan pemain |
-| Pulau 1 — jalur, puzzle, shortcut | Playthrough input penuh seed `777` dan mode nonprosedural lulus; Jalur Energi/Pilar Simbol 1.335 cek, Jalan Tengah 22 cek, cover 464 cek, semuanya tanpa gagal | Bukan playthrough setiap seed; fairness clue perlu pemain baru |
-| Pulau 2 — dunia, cover, progres | Playthrough input seed `777` dan mode nonprosedural lulus. Regresi rute/cover/collision 91 cek (fixed, `42`, `777`), regresi pelayaran/Continue/replay 66 cek, tanpa gagal | Rute puzzle tetap authored; render tidak menggantikan uji keterbacaan oleh pemain |
-| HUD dan akses keyboard | Renderer Compatibility, jendela 1280×720 dan 900×540: 208 cek masing-masing, tanpa gagal. Menu, jeda, pengaturan, tutorial dan dua peta diuji; `Esc` menutup Pengaturan sebelum melanjutkan permainan | Keyboard/mouse; belum controller fisik |
-| Telegraph dan retry | Kamera pemain memperlihatkan penanda serangan di kedua arena. Regresi Penjaga Gerbang 122 cek; Penjaga Pasang 383 cek, termasuk area damage vs tanda, lock, block/dodge, dua fase dan retry; 0 gagal. Tiga retry tambahan per boss: jumlah node tetap dan 0 orphan. `combat_edge`, `enemy_pattern` dan shutdown jendela lulus | Snapshot terarah, bukan uji beban berjam-jam |
-| Performa 720p | Radeon RX 5500M, Compatibility, VSync, seed `42`: 26 lokasi diprofilkan; pengukuran ulang area prioritas setelah optimasi: Pulau 1 median 16,59–18,96 ms; Pulau 2 16,68–16,82 ms. Buat scene sekitar 6,6 s / 3,5 s. Pulau 1 bayangan 80→48 m turun 723→567 draw call di encounter heavy pada A/B tanpa VSync | Target 16,7 ms tidak tercapai di semua area; waktu adalah wall-clock, bukan GPU time. Memori engine/OS terpisah, hanya satu mesin |
+| Kampanye Windows — seed `42` | EXE dari ZIP diekstrak ke folder berspasi. Input otomatis di jendela 1280×720, tanpa teleport: tutorial → Pulau 1 → keluar dari peta (238,6 s simulasi); buka EXE lagi di slot yang sama → Pulau 2 → `TAMAT` (162,5 s). Continue memulihkan checkpoint dan artefak; replay kedua pulau tidak mengubah byte save. Kedua proses exit 0, tanpa klik ulang | Simpanan dan pengaturan utama tetap identik. Uji pada satu PC; bot bukan penilaian kenyamanan pemain |
+| Pulau 1 — jalur, puzzle, shortcut | Jalur Energi/Pilar Simbol 1.335 cek tanpa gagal pada build ini. Playthrough penuh seed `777` dan mode nonprosedural, Jalan Tengah 22 cek, serta cover 464 cek lulus pada build sebelumnya | Bukan playthrough setiap seed; fairness clue perlu pemain baru |
+| Pulau 2 — dunia, cover, progres | Playthrough input seed `777` dan mode nonprosedural lulus pada build sebelumnya. Pada build ini, regresi pelayaran/Continue/replay 66 cek tanpa gagal. Regresi rute/cover/collision sebelumnya: 91 cek (fixed, `42`, `777`) | Rute puzzle tetap authored; render tidak menggantikan uji keterbacaan oleh pemain |
+| HUD, klik pertama dan akses keyboard | Compatibility, 1280×720 dan 900×540: 201 cek per resolusi tanpa gagal. Menu, jeda, pengaturan, tutorial dan dua peta diuji. Regresi klik pertama dari judul ke peta: 6 cek tanpa gagal; tes yang sama memunculkan masalah sebelum perbaikan | Keyboard/mouse; belum controller fisik |
+| Telegraph dan retry | Render saat ini memperlihatkan telegraph di encounter aktif. Regresi boss sebelumnya: Penjaga Gerbang 122 cek, Penjaga Pasang 383 cek; keduanya lolos cek area damage, lock, block/dodge, dua fase dan retry. Tiga retry tambahan per boss: jumlah node tetap dan 0 orphan | Snapshot terarah, bukan uji beban berjam-jam atau penilaian timing oleh pemain |
+| Performa 720p | RX 5500M, Compatibility, VSync, seed `42`, 240 frame per lokasi. Pulau 1 heavy 16,66 ms median (p95 17,37), ranged 16,67 ms (p95 17,14); Pulau 2 lock 16,66 ms (p95 17,17), sluice 16,70 ms (p95 17,33). Menu judul headless 461 ms pada probe dengan beban paralel; membangun pulau pada probe pembanding 4.375 ms. Profil render terpisah mengukur pembuatan Pulau 1 2,82 s / Pulau 2 1,49 s | Wall-clock, bukan GPU time. Satu mesin; pengukuran ulang enam lokasi, bukan semua 26 lokasi historis |
+| Format save dan shutdown | v1/v2 tetap bisa dibuka, v3 tetap dipakai. Regresi save 137 cek (migrasi, seed int64 dan backup rusak), tutorial 24, keluar dari judul 28, dari jeda 38 dan dari peta dalam pulau 38; semua tanpa gagal | Pulau 3 masih ditolak sebagai pulau aktif. Format penyimpanan untuk kampanye yang lebih panjang belum dibuat |
 | Manual / distribusi | Belum ada penilaian rasa kontrol/kesulitan, mix audio, perangkat gamepad fisik, verifikasi per aset Gate B/C atau PC anggota lain | Jangan menandai gate manual sebagai lulus dari hasil bot |
+
+### Playtest buta sebelum mengerjakan Pulau 3
+
+Berikan ZIP ke pemain yang belum melihat solusi. Dari PowerShell di folder hasil ekstrak, jalankan:
+
+```powershell
+.\the-lost-island.exe -- --playtest
+```
+
+Ini memakai slot `user://manual_playtest/island_save.json`, terpisah dari save utama. Jangan beri petunjuk selain cara membuka game. Atur ulang volume/kontrol ke nilai pemain setelah pengujian jika nilainya diubah; preferensi tidak diisolasi.
+
+1. **Tutorial → peta.** Mulai petualangan. Catat bila langkah wajib, gerbang berikutnya, atau aksi pada peta tidak terbaca tanpa bantuan.
+2. **Kedua pulau.** Catat area dan waktu saat pertama kali buntu: mencari jalur, membaca papan, mengetahui apa yang berubah setelah interaksi, atau menemukan jalan pulang. Jangan berikan urutan solusi.
+3. **Kedua boss.** Pada percobaan pertama, catat serangan yang tidak terlihat dari kamera normal dan apakah pemain paham kapan harus menghindar atau memblokir. Ulangi satu percobaan dengan suara game dimatikan lewat mixer Windows, lalu nilai sumber serta arah serangan dari tanda visual.
+4. **Pergantian pulau dan save.** Catat apakah peta menjelaskan Pulau 2 masih terkunci sebelum menyelesaikan Pulau 1 di dermaga dan terbuka setelahnya. Tutup game ketika di peta, buka kembali dengan `--playtest`, lalu pilih **Lanjutkan dari Simpanan** sekali. Setelah Pulau 2, pastikan peta menampilkan `TAMAT` dan kedua pulau bisa diulang.
+5. **Pendengaran dan perangkat.** Dengan audio aktif, catat efek yang tertutup musik atau bunyi pecah saat pindah konteks. Catat resolusi, perangkat input dan nama area untuk tiap temuan. Uji stik kanan bila kontroler tersedia; aksi lain belum dipetakan ke kontroler.
+
+Simpan catatan `area / apa yang pemain harapkan / apa yang terjadi`, beserta resolusi dan perangkat. Jangan menandai playtest selesai dari regresi otomatis.
+
 
 ## Input, Camera & Combat
 

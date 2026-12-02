@@ -6,7 +6,7 @@ extends SceneTree
 ## Engine flags worth knowing: --disable-vsync (uncapped; shows headroom, otherwise frames are quantised to the refresh rate).
 ##
 ## User args after `--` (all optional except --qa-no-save, which is mandatory so no real save is ever written):
-##   --islands=1,2        islands to visit              --seed=42            island seed (default 42)
+##   --islands=1,2,3      islands to visit              --seed=42            island seed (default 42)
 ##   --procedural=1|0     procedural vs baseline layout --frames=240         measured frames per area
 ##   --settle=90          min frames after teleport     --areas=a,b          only these area names
 ##   --shots              PNG of the real viewport at each area       --out=<dir>  default res://tmp/closure-profile
@@ -44,6 +44,9 @@ const STOPS: Array[Array] = [
 	[&"encounter_heavy", &"encounter_heavy", Vector3.ZERO],
 	[&"encounter_ranged", &"encounter_ranged", Vector3.ZERO],
 	[&"encounter_spur", &"encounter_spur", Vector3.ZERO],
+	[&"encounter_gate", &"encounter_gate", Vector3.ZERO],
+	[&"encounter_ridge", &"encounter_ridge", Vector3.ZERO],
+	[&"encounter_cove", &"encounter_cove", Vector3.ZERO],
 	[&"symbol", &"symbol", Vector3(0, 0, 6)],
 	[&"energy", &"energy", Vector3(0, 0, 6)],
 	[&"viewpoint", &"viewpoint", Vector3.ZERO],
@@ -51,6 +54,7 @@ const STOPS: Array[Array] = [
 	[&"summit", &"summit", Vector3(0, 0, 6)],
 	[&"boss_checkpoint", &"boss_checkpoint", Vector3.ZERO],
 	[&"boss_arena", &"boss", Vector3(0, 0, 12)],
+	[&"beacon", &"beacon", Vector3(0, 0, 4)],
 ]
 
 var _out_dir := "res://tmp/closure-profile"
@@ -90,7 +94,7 @@ func _run() -> void:
 	_tag = _arg("tag", "")
 	_only = _arg("areas", "").split(",", false)
 	_ab = _arg("ab", "").split(",", false)
-	var islands := _arg("islands", "1,2").split(",", false)
+	var islands := _arg("islands", "1,2,3").split(",", false)
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(_out_dir))
 	paused = false
 	for i in 20:

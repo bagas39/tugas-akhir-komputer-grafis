@@ -13,8 +13,10 @@ func _main() -> void:
 	SAVE.save_path = _scratch
 	_suite = "UI"
 	await _test_tutorial()
+	await _test_title()
 	await _test_island(1)
 	await _test_island(2)
+	await _test_island(3)
 	await _test_chart()
 	await shutdown_cleanly()
 	UI.release_resources()
@@ -43,10 +45,9 @@ func _test_tutorial() -> void:
 		await end_game(scene)
 
 
-func _test_island(index: int) -> void:
-	_suite = "Pulau %d" % index
+func _test_title() -> void:
+	_suite = "Menu utama"
 	var scene: Node = (load(GAME_SCENE) as PackedScene).instantiate()
-	scene.island_index = index
 	root.add_child(scene)
 	var ui: Node = scene.presentation
 	await create_timer(0.35).timeout
@@ -56,14 +57,23 @@ func _test_island(index: int) -> void:
 	check(menu_focus is Button and ui.is_ancestor_of(menu_focus), "the title menu opens with a focused button for keyboard play")
 	var menu_checks := ui.find_children("*", "CheckBox", true, false)
 	check(not menu_checks.is_empty() and (menu_checks[0] as Control).focus_mode == Control.FOCUS_ALL, "the procedural toggle is keyboard reachable")
-	if index == 1:
-		await _shot("menu")
-	ui.begin_play(true)
+	await _shot("menu")
+	await end_game(scene)
+
+
+func _test_island(index: int) -> void:
+	_suite = "Pulau %d" % index
+	var scene: Node = (load(GAME_SCENE) as PackedScene).instantiate()
+	scene.island_index = index
+	scene.start_in_menu = false
+	scene.show_arrival_intro = true
+	root.add_child(scene)
+	var ui: Node = scene.presentation
 	await create_timer(0.35).timeout
 	_screen("intro", ui)
-	_expect_text(ui, ["Mulai Menjelajah", "KAPAL KARAM" if index == 1 else "RERUNTUHAN PASANG"])
-	if index == 2:
-		await _shot("intro-2")
+	_expect_text(ui, ["Mulai Menjelajah", ["KAPAL KARAM", "RERUNTUHAN PASANG", "TANJUNG MERCUSUAR"][index - 1]])
+	if index >= 2:
+		await _shot("intro-%d" % index)
 	visible_button(ui, "Mulai Menjelajah").pressed.emit()
 	await create_timer(0.9).timeout
 	await _focus_play(scene)
@@ -91,7 +101,11 @@ func _test_island(index: int) -> void:
 	check(map.is_visible_in_tree() and paused, "M opens the navigation map")
 	_screen("island map", map)
 	check(root.get_visible_rect().encloses((map.get_node(^"MapLegendPanel") as Control).get_global_rect()), "the map legend frame fits the window")
-	_expect_text(map, ["Tutup", "Perkemahan", "Rumah Pompa" if index == 2 else "Pilar Simbol"])
+	_expect_text(map, ["Tutup", "Perkemahan", ["Pilar Simbol", "Rumah Pompa", "Kebun Cermin"][index - 1]])
+	if index == 3:
+		_expect_text(map, ["Ruang Pemberat", "Punggung Tebing", "Penjaga Mercusuar", "Api Mercusuar", "Dermaga"])
+		if root.get_visible_rect().size.y >= 675.0:
+			_expect_text(map, ["TUJUAN", "TANDA PETA"])
 	await _shot("map-%d" % index)
 	_key(KEY_ESCAPE)
 	await create_timer(0.4).timeout
@@ -140,41 +154,50 @@ func _test_island(index: int) -> void:
 	check(await until(func(): return boss.phase == 2, 6.0), "boss reaches phase two")
 	await frames(10)
 	_screen("boss", field_root)
-	_expect_text(field_root, ["Fase 2", "Nyawa 203/420", "Penjaga Pasang" if index == 2 else "Penjaga Gerbang"])
+	_expect_text(field_root, ["Fase 2", "Nyawa 203/420", ["Penjaga Gerbang", "Penjaga Pasang", "Penjaga Mercusuar"][index - 1]])
 	check(not vitals.get_global_rect().intersects((field_root.find_child("BossVitals", true, false) as Control).get_global_rect()), "boss panel doesn't overlap vitals")
 	await _shot("boss-%d" % index)
 
 	scene.player.get_health().apply_damage(10000)
-	await frames(6)
+	var dead_panel := ui.get(&"_dead_panel") as Control
+	check(await until(func(): return dead_panel.is_visible_in_tree(), 1.5), "respawn panel appears while the player is down")
 	_screen("respawn", field_root)
 	_expect_text(field_root, ["KAU TUMBANG", "Kembali ke titik simpan"])
 	if index == 1:
 		await _shot("respawn")
 	check(await until(func(): return not scene.player.is_dead(), 6.0), "respawn leaves the HUD ready again")
+	if index == 3:
+		# Boss falls -> beacon -> dock. Flags are set as fixture state; the compass must follow the exact order.
+		scene.session.puzzle_progress[&"gatekeeper_defeated"] = true
+		ui.call(&"_refresh_targets")
+		check(ui.get(&"_targets").size() == 1 and ui.get(&"_targets")[0]["label"] == "Api Mercusuar", "after the boss the only goal is the beacon")
+		scene.session.puzzle_progress[&"lighthouse_beacon_lit"] = true
+		ui.call(&"_refresh_targets")
+		check(ui.get(&"_targets").size() == 1 and ui.get(&"_targets")[0]["label"] == "Dermaga", "once the beacon burns the only goal is the dock")
 	ui.show_completion(false)
 	await create_timer(0.8).timeout
 	_screen("outro", ui)
 	_expect_text(ui, ["PULAU %d SELESAI" % index, "Kembali ke Peta Pelayaran", "Waktu", "Artefak"])
-	if index == 2:
-		await _shot("outro-2")
+	if index >= 2:
+		await _shot("outro-%d" % index)
 	await end_game(scene)
 
 
 func _test_chart() -> void:
 	_suite = "Peta Pelayaran"
 	var chart := CHART.new()
-	chart.configure(PackedStringArray(["ready", "locked"]), 2)
+	chart.configure(PackedStringArray(["ready", "locked", "locked"]), 2)
 	root.add_child(chart)
 	await create_timer(0.3).timeout
 	_screen("locked", chart)
 	_expect_text(chart, ["PETA PELAYARAN", "Terkunci", "Reruntuhan Pasang"])
 	await _shot("voyage-locked")
-	chart.configure(PackedStringArray(["cleared", "ready"]), 2, 2)
+	chart.configure(PackedStringArray(["cleared", "cleared", "ready"]), 3, 3)
 	await create_timer(2.4).timeout
 	_screen("unlock", chart)
-	_expect_text(chart, ["Berlayar", "Reruntuhan Pasang"])
+	_expect_text(chart, ["Berlayar", "Tanjung Mercusuar"])
 	await _shot("voyage-open")
-	chart.configure(PackedStringArray(["cleared", "cleared"]), 2)
+	chart.configure(PackedStringArray(["cleared", "cleared", "cleared"]), 3)
 	await frames(4)
 	_screen("cleared", chart)
 	_expect_text(chart, ["TAMAT", "Main Ulang"])

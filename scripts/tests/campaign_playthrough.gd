@@ -1,6 +1,7 @@
-extends "res://scripts/tests/tidal_playthrough.gd"
-## Continuous campaign input QA: main menu -> Pantai Latihan -> Peta -> Pulau 1 -> dock -> Peta -> Pulau 2 -> final chart, with
-## save reinstatement. Same input-only rules as the island bots it extends (real InputEvents, no teleports, no state writes);
+extends "res://scripts/tests/lighthouse_playthrough.gd"
+## Continuous campaign input QA: main menu -> Pantai Latihan -> Peta -> Pulau 1 -> dock -> Peta -> Pulau 2 -> dock -> Peta -> Pulau 3
+## (Tanjung Mercusuar: lantern altar, then dock) -> final chart (TAMAT), with save reinstatement. Same input-only rules as the
+## island bots it extends (real InputEvents, no teleports, no state writes);
 ## menus, charts and pause panels are driven with real mouse clicks on the visible buttons. The bot only READS state.
 ##
 ## Entry: island_game._ready() constructs this node when `--qa-campaign` is present (before the title reads its save state),
@@ -9,13 +10,13 @@ extends "res://scripts/tests/tidal_playthrough.gd"
 ##   godot --headless --fixed-fps 60 --path . -- --qa-campaign --qa-campaign-slot=x --qa-campaign-resume
 ## Flags: --qa-campaign-slot=<[A-Za-z0-9_-]{1,40}> private scratch under user://qa_campaign/<slot>/ (default run-<pid>-<unix>)
 ##   --qa-campaign-resume      keep the slot; start from the main menu with Lanjutkan dari Simpanan (needs an explicit slot)
-##   --qa-campaign-stop=tutorial|map1|map2|final   park there through the real UI (Keluar) and keep the slot
+##   --qa-campaign-stop=tutorial|map1|map2|map3|final   park there through the real UI (Keluar) and keep the slot
 ##   --qa-campaign-keep        keep the slot at exit; --qa-campaign-no-midrun skips the mid-island chart round trips
 ##   --qa-campaign-procedural=true|false  sets the menu checkbox; also --shots, --attempts=N, --seed=N (menu seed)
 ## IslandSave.save_path points at the scratch slot for the whole process; the real user://island_save.json is never touched.
 ## Refuses (exit 2) with --qa-no-save, --qa-playthrough, --qa-tidal-playthrough, --qa-baseline or a bad slot/stop.
 ## Exit 0 = pass (RESULT PASS line in the log), 1 = failure. Log + screenshots: res://tmp/closure-campaign/ (editor) or
-## user://closure-campaign/ (export). Charts reached: map1 (after the tutorial), map2 (after Pulau 1), final (after Pulau 2).
+## user://closure-campaign/ (export). Charts reached: map1 (after the tutorial), map2 (after Pulau 1), map3 (after Pulau 2), final = TAMAT (after Pulau 3; Main Ulang on all three islands must leave the save bytes untouched).
 
 const SAVE := preload("res://scripts/world/island_save.gd")
 const FLOW := preload("res://scripts/world/campaign_flow.gd")
@@ -23,7 +24,7 @@ const C_EDITOR_OUT_DIR := "res://tmp/closure-campaign/"
 const C_EXPORT_OUT_DIR := "user://closure-campaign/"
 const SCRATCH_ROOT := "user://qa_campaign/"
 const CONFLICTS: Array[String] = ["--qa-no-save", "--qa-playthrough", "--qa-tidal-playthrough", "--qa-baseline"]
-const STOPS: Array[String] = ["", "tutorial", "map1", "map2", "final"]
+const STOPS: Array[String] = ["", "tutorial", "map1", "map2", "map3", "final"]
 const BTN_NEW := "Mulai Petualangan"
 const BTN_CONTINUE := "Lanjutkan dari Simpanan"
 const BTN_INTRO := "Mulai Menjelajah"
@@ -89,7 +90,7 @@ func _init() -> void:
 		if pattern.search(_slot) == null:
 			_config_error = "bad --qa-campaign-slot '%s' (use 1-40 of A-Z a-z 0-9 _ -)" % _slot
 		elif not STOPS.has(_stop_at):
-			_config_error = "bad --qa-campaign-stop '%s' (tutorial|map1|map2|final)" % _stop_at
+			_config_error = "bad --qa-campaign-stop '%s' (tutorial|map1|map2|map3|final)" % _stop_at
 		elif _resume and not slot_given:
 			_config_error = "--qa-campaign-resume needs an explicit --qa-campaign-slot"
 		elif _procedural != "" and _procedural != "true" and _procedural != "false":
@@ -571,19 +572,31 @@ func _phase_map() -> void:
 	var active := int(save["active_island"])
 	var current: Dictionary = save["session"]
 	var done_now := _cleared(current)
-	if active == 2 and done_now:
+	if active == 3 and done_now:
 		_chart = "final"
+	elif active == 2 and done_now:
+		_chart = "map3"
 	elif active == 1 and done_now:
 		_chart = "map2"
 	elif active == 1 and _initial(current):
 		_chart = "map1"
 	else:
 		_chart = "midrun"
-	var island_wanted := 2 if (active == 2 or _chart == "map2") else 1
+	var island_wanted := 3 if (active == 3 or _chart == "map3") else (2 if (active == 2 or _chart == "map2") else 1)
 	if not bool(save["at_voyage_map"]) or int(save["tutorial_step"]) != 0:
 		await _fail("chart %s but save is not parked at the map (at_voyage_map=%s tutorial_step=%s)" % [_chart, save["at_voyage_map"], save["tutorial_step"]])
-	if _chart == "final" and not _cleared(save["first_island_session"]):
-		await _fail("final chart but the cleared Pulau 1 session is not retained in the save")
+	var completed: Variant = save.get("completed_island_sessions")
+	if not completed is Dictionary or save.has("first_island_session"):
+		await _fail("save is not canonical v4: completed_island_sessions missing or first_island_session present")
+	var want_done := {"map1": [], "map2": [], "map3": ["1"], "final": ["1", "2"]}
+	if _chart != "midrun":
+		var keys: Array = (completed as Dictionary).keys()
+		keys.sort()
+		if keys != want_done[_chart]:
+			await _fail("chart %s: completed_island_sessions keys %s, expected %s" % [_chart, keys, want_done[_chart]])
+		for key: String in want_done[_chart]:
+			if not _cleared((completed as Dictionary)[key]):
+				await _fail("chart %s: completed_island_sessions[%s] is not a cleared session" % [_chart, key])
 	var title := map.find_child("TitleLabel", true, false) as Label
 	var wanted_title := "TAMAT" if _chart == "final" else "PETA PELAYARAN"
 	if title == null or title.text != wanted_title:
@@ -624,24 +637,21 @@ func _roundtrip() -> void:
 	await _press_change(BTN_CONTINUE)
 
 
-## Final chart: round trip, Main Ulang on both islands (replay must leave the save bytes untouched), then park.
+## Final chart: round trip, Main Ulang on all three islands (each replay must leave the save bytes untouched), then park.
 func _final_chart(map: Node) -> void:
-	match _final_state:
-		0:
-			_final_state = 1
-			await _roundtrip()
-		1:
-			_final_state = 2
-			_replay_bytes = FileAccess.get_file_as_bytes(SAVE.save_path)
-			await _open_replay(map, 1)
-		2:
-			await _expect_save_unchanged()
-			_final_state = 3
-			_replay_bytes = FileAccess.get_file_as_bytes(SAVE.save_path)
-			await _open_replay(map, 2)
-		_:
-			await _expect_save_unchanged()
-			await _park_at_title()
+	if _final_state == 0:
+		_final_state = 1
+		await _roundtrip()
+		return
+	if _final_state > 1:
+		await _expect_save_unchanged()
+	if _final_state > 3:
+		await _park_at_title()
+		return
+	var island := _final_state
+	_final_state += 1
+	_replay_bytes = FileAccess.get_file_as_bytes(SAVE.save_path)
+	await _open_replay(map, island)
 
 
 func _open_replay(map: Node, island: int) -> void:
@@ -733,13 +743,17 @@ func _phase_island() -> void:
 
 
 func _island_steps() -> Array:
+	if _island == 3:
+		return [_stage_mirror_garden, "midrun", _stage_weight_room, _stage_cliff_ridge, _stage_lighthouse_boss]
 	if _island == 2:
 		return [_stage_pump_house, "midrun", _stage_valve_array, _stage_aqueduct, _stage_tidal_boss]
 	return [_stage_spawn_potion, _stage_symbol_puzzle, "midrun", _stage_energy_puzzle, _stage_summit, _stage_boss]
 
 
 func _bind() -> void:
-	if _island == 2:
+	if _island == 3:
+		await _bind_lighthouse()
+	elif _island == 2:
 		await super._bind()
 	else:
 		await _bind_first()
@@ -830,7 +844,13 @@ func _island_ending() -> void:
 			await _fail("gate never finished opening after the boss fell")
 		await _step()
 	await _shot("12-gate-open")
-	await _walk_to(boss.to_global(Vector3(0, 0, -10.0)), 1.5, false)
+	if _island == 3:
+		var status: String = boss.get_status().to_lower()
+		if not status.contains("nyalakan suar mercusuar"):
+			await _fail("after the gate opened the boss status is '%s', expected the lantern prompt" % boss.get_status())
+		await _stage_beacon()
+	else:
+		await _walk_to(boss.to_global(Vector3(0, 0, -10.0)), 1.5, false)
 	var dock := boss.to_global(Vector3(0, 0, -21.5))
 	var frames := 0
 	while not _completed:
@@ -857,6 +877,8 @@ func _island_ending() -> void:
 
 
 func _check_ending() -> String:
+	if _island == 3:
+		return _check_lighthouse_ending()
 	if _island == 2:
 		return super._check_ending()
 	if not bool(session.puzzle_progress.get(&"island_completed", false)):
@@ -871,6 +893,8 @@ func _check_ending() -> String:
 
 
 func _attack_cfg(kind: StringName) -> Dictionary:
+	if _island == 3:
+		return _lighthouse_attack_cfg(kind)
 	if _island == 2:
 		return super._attack_cfg(kind)
 	return ENC.ATTACKS[kind] if ENC.ATTACKS.has(kind) else {}
@@ -911,6 +935,7 @@ func _click(control: Control) -> void:
 	motion.position = position
 	motion.global_position = position
 	Input.parse_input_event(motion)
+	Input.flush_buffered_events()
 	await _tick()
 	var down := InputEventMouseButton.new()
 	down.button_index = MOUSE_BUTTON_LEFT
@@ -919,6 +944,7 @@ func _click(control: Control) -> void:
 	down.global_position = position
 	down.button_mask = MOUSE_BUTTON_MASK_LEFT
 	Input.parse_input_event(down)
+	Input.flush_buffered_events()
 	await _tick()
 	var up := InputEventMouseButton.new()
 	up.button_index = MOUSE_BUTTON_LEFT
@@ -927,6 +953,7 @@ func _click(control: Control) -> void:
 	up.global_position = position
 	up.button_mask = 0
 	Input.parse_input_event(up)
+	Input.flush_buffered_events()
 	await _tick()
 
 
@@ -948,20 +975,19 @@ func _tap_key(code: Key) -> void:
 ## old scene is freed by the navigation.
 func _press_change(text: String) -> void:
 	var old_id := get_tree().current_scene.get_instance_id()
-	for attempt in 3:
-		var button := await _wait_button(text, 10.0)
-		if button == null:
-			await _fail("button '%s' not found or disabled" % text)
-		_unbind()
-		_say("click '%s'" % text)
-		await _click(button)
-		for i in 60 * 8:
-			var scene := get_tree().current_scene
-			if scene != null and scene.get_instance_id() != old_id:
-				return
-			await _tick()
-		_say("click on '%s' had no effect (attempt %d)" % [text, attempt + 1])
-	await _fail("button '%s' never navigated" % text)
+	var button := await _wait_button(text, 10.0)
+	if button == null:
+		await _fail("button '%s' not found or disabled" % text)
+		return
+	_unbind()
+	_say("click '%s'" % text)
+	await _click(button)
+	for i in 60 * 8:
+		var scene := get_tree().current_scene
+		if scene != null and scene.get_instance_id() != old_id:
+			return
+		await _tick()
+	await _fail("first click on '%s' did not navigate" % text)
 
 
 # ======================================================================================================================

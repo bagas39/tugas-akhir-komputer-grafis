@@ -1,5 +1,14 @@
 # Session handoff — 22 November 2026
 
+## Kampanye Pulau 1–3 — Tanjung Mercusuar
+
+- Kampanye: Pantai Latihan → Pulau 1 → Reruntuhan Pasang → Tanjung Mercusuar. Pulau berikutnya terbuka setelah dermaga sebelumnya. Pulau 3 selesai setelah Penjaga Mercusuar kalah, suar dinyalakan melalui **E**, lalu pemain mencapai dermaga terakhir.
+- Pulau 3: Kebun Cermin (pantulan cahaya), Ruang Pemberat (keseimbangan torsi), Punggung Tebing (dua lompatan dan shortcut bertuas), suplai opsional Gudang Mercusuar. Rute/solusi tetap; seed mengubah dekorasi dan suplai opsional.
+- Save v4 menyimpan arsip progres tiap pulau selesai, checkpoint aktif, resource dan retry boss. Save v1–v3 tetap dapat dibuka tanpa ditulis ulang saat pembacaan; penyimpanan berikutnya memakai v4. Build lama tidak membaca v4. Orientasi cermin dan posisi pemberat yang belum selesai juga dipulihkan.
+- Penjaga Mercusuar memakai pola tiga lajur cahaya dengan celah aman dan perubahan pada fase kedua. Telegraph, lock, area damage, block/dodge dan snapshot retry diperiksa melalui regresi terarah.
+- Status verifikasi dan batas manual terkini: [Acceptance kampanye tiga pulau](ACCEPTANCE_CHECKLIST.md#kampanye-pulau-13). Bagian bertanggal lebih lama di bawah dipertahankan sebagai riwayat, bukan status build terbaru.
+- Paket lokal terbaru: `exports/pulau-1-3-ready.zip`. EXE hasil ekstraksi lulus alur input tutorial sampai TAMAT dengan satu restart proses, lalu replay ketiga pulau tanpa perubahan byte save kampanye. Save dan preferensi utama tidak berubah. Bukti ini tidak menggantikan playtest manusia atau pengujian di PC lain.
+
 ## Kampanye Pulau 1–2 — Reruntuhan Pasang
 
 - Pelayaran dibuka oleh penyelesaian dermaga Pulau 1, bukan sekadar kematian boss. Save tujuan ditulis sebelum perpindahan; jika gagal, pemain tetap di layar tamat Pulau 1 dan bisa mencoba lagi. Save v1 otomatis dimuat sebagai Pulau 1.

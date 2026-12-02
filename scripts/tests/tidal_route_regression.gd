@@ -55,8 +55,10 @@ func _load(spec: Array) -> void:
 		"checkpoint_id": "", "checkpoint_transform": SAVE.encode_transform(Transform3D(Basis.IDENTITY, Vector3(0, 0.1, 77))),
 		"collected": {}, "killed": [], "puzzle_progress": {},
 	}
-	var saved := {"version": 1, "island_seed": spec[0], "procedural": spec[1], "elapsed_seconds": 1.0, "active_island": 2,
-		"first_island_session": {}, "session": state, "player": {"hp": 100, "stamina": 50.0, "potions": 2}}
+	var prior := state.duplicate()
+	prior["puzzle_progress"] = {"gatekeeper_defeated": true, "gatekeeper_gate_open": true, "island_completed": true}
+	var saved := {"version": SAVE.VERSION, "island_seed": spec[0], "procedural": spec[1], "elapsed_seconds": 1.0, "active_island": 2,
+		"completed_island_sessions": {"1": prior}, "session": state, "player": {"hp": 100, "stamina": 50.0, "potions": 2}}
 	game = load_game(saved)
 	await frames(10)
 	quiet_enemies()

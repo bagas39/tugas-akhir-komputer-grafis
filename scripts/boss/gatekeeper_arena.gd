@@ -18,6 +18,9 @@ const GATE_H := 5.8
 const DOCK_END := -27.0
 const RETRY_POINT := Vector3(0.0, 0.1, 13.5)
 const ALTAR_POS := Vector3(0.0, 0.0, 5.5)
+## Lantern altar of the Mercusuar variant (local metres, in front of the north gate). Interactable only after the boss falls.
+const BEACON_POS := Vector3(0.0, 0.0, -10.5)
+const LIGHTHOUSE_AMBER := Color(1.0, 0.74, 0.26)
 const SOCKETS := [
 	{"id": &"forest_artifact", "name": "Artefak Hutan", "label": "Simbol", "pos": Vector3(-6.0, 0.0, 11.5), "color": Color(0.35, 1.0, 0.45)},
 	{"id": &"summit_artifact", "name": "Artefak Puncak", "label": "Puncak", "pos": Vector3(0.0, 0.0, 9.0), "color": Color(1.0, 0.85, 0.35)},
@@ -31,11 +34,24 @@ const TIDAL_SOCKET_TEXT := {
 	&"energy_artifact": {"name": "Artefak Katup Pasang", "label": "Katup Pasang"},
 	&"summit_artifact": {"name": "Artefak Akuaduk", "label": "Akuaduk"},
 }
+## Pulau 3 display text per artifact id (ids and save data are unchanged).
+const LIGHTHOUSE_SOCKET_TEXT := {
+	&"forest_artifact": {"name": "Artefak Kebun Cermin", "label": "Kebun Cermin"},
+	&"energy_artifact": {"name": "Artefak Ruang Pemberat", "label": "Ruang Pemberat"},
+	&"summit_artifact": {"name": "Artefak Punggung Tebing", "label": "Punggung Tebing"},
+}
 const BEAM_SHADER := preload("res://shaders/island/landmark_beam.gdshader")
 
 var consoles: Dictionary = {}
 ## Island 2 palette (pale green stone, copper seal). Set by the encounter before build().
 var tidal := false
+## Island 3 palette (dark basalt, amber lantern). Set by the encounter before build().
+var lighthouse := false
+var beacon: Node3D
+var _beacon_body: StaticBody3D
+var _beacon_lens_mat: StandardMaterial3D
+var _beacon_light: OmniLight3D
+var _beacon_label: Label3D
 var altar: Node3D
 var gate_body: StaticBody3D
 var barrier_body: StaticBody3D
@@ -66,19 +82,27 @@ static var _model_cache: Dictionary = {}
 
 
 func socket_name(data: Dictionary) -> String:
+	if lighthouse:
+		return LIGHTHOUSE_SOCKET_TEXT[data["id"]]["name"]
 	return TIDAL_SOCKET_TEXT[data["id"]]["name"] if tidal else data["name"]
 
 
 func socket_label(data: Dictionary) -> String:
+	if lighthouse:
+		return LIGHTHOUSE_SOCKET_TEXT[data["id"]]["label"]
 	return TIDAL_SOCKET_TEXT[data["id"]]["label"] if tidal else data["label"]
 
 
 func build(encounter: Node) -> void:
-	_stone = _std(Color(0.5, 0.68, 0.62) if tidal else Color(0.55, 0.58, 0.63), 0.95)
-	_dark = _std(Color(0.3, 0.45, 0.43) if tidal else Color(0.34, 0.36, 0.4), 0.95)
-	_rune_mat = _glow(Color(0.3, 0.85, 1.0), 0.4)
+	_stone = _std(Color(0.3, 0.3, 0.34) if lighthouse else (Color(0.5, 0.68, 0.62) if tidal else Color(0.55, 0.58, 0.63)), 0.95)
+	_dark = _std(Color(0.15, 0.16, 0.19) if lighthouse else (Color(0.3, 0.45, 0.43) if tidal else Color(0.34, 0.36, 0.4)), 0.95)
+	_rune_mat = _glow(LIGHTHOUSE_AMBER if lighthouse else Color(0.3, 0.85, 1.0), 0.4)
+	if lighthouse:
+		_rune_color = LIGHTHOUSE_AMBER
 	if tidal:
 		_seal_color = Color(0.9, 0.52, 0.25)
+	if lighthouse:
+		_seal_color = LIGHTHOUSE_AMBER
 	_seal_mat = _gate_material(_seal_color, Vector2(GATE_HALF * 2, GATE_H), 1.0)
 	_barrier_mat = _gate_material(Color(0.3, 0.85, 1.0), Vector2(ENTRANCE_HALF * 2, 6.0), 0.0)
 	_build_floor()
@@ -91,6 +115,8 @@ func build(encounter: Node) -> void:
 	for data: Dictionary in SOCKETS:
 		_build_socket(data, encounter)
 	_build_dressing()
+	if lighthouse:
+		_build_beacon(encounter)
 	var retry := Marker3D.new()
 	retry.name = &"RetryPoint"
 	retry.position = RETRY_POINT
@@ -179,7 +205,8 @@ func set_socket_text(id: StringName, text: String) -> void:
 
 func set_altar_state(ready: bool, text: String) -> void:
 	_altar_label.text = text
-	var color := Color(0.3, 0.85, 1.0) if ready else Color(0.25, 0.2, 0.2)
+	var color := LIGHTHOUSE_AMBER if lighthouse else Color(0.3, 0.85, 1.0)
+	color = color if ready else Color(0.25, 0.2, 0.2)
 	_altar_core_mat.albedo_color = color
 	_altar_core_mat.emission = color
 	_altar_core_mat.emission_energy_multiplier = 2.6 if ready else 0.15
@@ -197,6 +224,73 @@ func set_altar_visible(shown: bool) -> void:
 
 func retry_point_global() -> Vector3:
 	return to_global(RETRY_POINT)
+
+
+## Shows/hides the lantern altar and mirrors its state: dark lens until lit, then amber lens, light and a beam into the sky.
+func set_beacon_state(shown: bool, lit: bool, text: String) -> void:
+	if beacon == null:
+		return
+	beacon.visible = shown
+	_beacon_body.get_child(0).set_deferred(&"disabled", not shown)
+	if not shown:
+		beacon.remove_from_group(&"interactable")
+	elif not beacon.is_in_group(&"interactable"):
+		beacon.add_to_group(&"interactable")
+	_beacon_label.text = text
+	var color := LIGHTHOUSE_AMBER if lit else Color(0.16, 0.14, 0.12)
+	_beacon_lens_mat.albedo_color = color
+	_beacon_lens_mat.emission = color
+	_beacon_lens_mat.emission_energy_multiplier = 4.0 if lit else 0.1
+	_beacon_light.light_energy = 3.0 if lit else 0.0
+
+
+func beacon_point_global() -> Vector3:
+	return to_global(BEACON_POS)
+
+
+func _build_beacon(encounter: Node) -> void:
+	var node := CONSOLE.new()
+	node.name = &"BeaconAltar"
+	node.role = &"beacon"
+	node.display_name = "Suar Mercusuar"
+	node.focus_height = 1.5
+	node.encounter = encounter
+	node.position = BEACON_POS
+	beacon = node
+	add_child(beacon)
+	_beacon_body = StaticBody3D.new()
+	_beacon_body.collision_layer = 1
+	var shape := CollisionShape3D.new()
+	var cylinder := CylinderShape3D.new()
+	cylinder.radius = 1.0
+	cylinder.height = 1.1
+	shape.shape = cylinder
+	shape.position = Vector3(0, 0.55, 0)
+	shape.disabled = true
+	_beacon_body.add_child(shape)
+	beacon.add_child(_beacon_body)
+	_cyl(beacon, Vector3.ZERO, 0.95, 1.1, _dark, false)
+	_cyl(beacon, Vector3(0, 1.1, 0), 0.7, 0.18, _stone, false)
+	_beacon_lens_mat = _glow(Color(0.16, 0.14, 0.12), 0.1)
+	var lens := MeshInstance3D.new()
+	lens.name = &"BeaconLens"
+	var gem := SphereMesh.new()
+	gem.radius = 0.5
+	gem.height = 1.0
+	gem.radial_segments = 12
+	gem.rings = 6
+	lens.mesh = gem
+	lens.material_override = _beacon_lens_mat
+	lens.position = Vector3(0, 1.85, 0)
+	beacon.add_child(lens)
+	_beacon_light = OmniLight3D.new()
+	_beacon_light.light_color = LIGHTHOUSE_AMBER
+	_beacon_light.omni_range = 8.0
+	_beacon_light.light_energy = 0.0
+	_beacon_light.position = Vector3(0, 1.85, 0)
+	beacon.add_child(_beacon_light)
+	_beacon_label = _label(beacon, Vector3(0, 3.2, 0))
+	set_beacon_state(false, false, "")
 
 
 # ---------------------------------------------------------------- construction

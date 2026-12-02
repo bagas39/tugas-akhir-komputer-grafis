@@ -4,6 +4,7 @@ extends SceneTree
 ## Exit 0 = all checks passed. Uses a private save path; the real user save is never touched.
 
 const IslandSave := preload("res://scripts/world/island_save.gd")
+const Campaign := preload("res://scripts/world/campaign_progress.gd")
 const SessionScript := preload("res://scripts/world/session_progress.gd")
 const TEST_PATH := "user://island_save_regression.json"
 
@@ -11,8 +12,8 @@ var _checks := 0
 var _failures := 0
 var _suites_done := 0
 ## A script error aborts a suite function silently (exit stays 0), so every suite must reach its end marker.
-const EXPECTED_SUITES := 5
-const MIN_CHECKS := 86
+const EXPECTED_SUITES := 7
+const MIN_CHECKS := 175
 
 
 func _initialize() -> void:
@@ -23,7 +24,9 @@ func _initialize() -> void:
 	_test_malformed_transaction()
 	_test_prior_save_and_corruption()
 	_test_voyage_migration()
+	_test_campaign_identity()
 	_test_killed_enemy_applied()
+	_test_v4_chain()
 	IslandSave.clear_save()
 	IslandSave.save_path = original_path
 	check(_suites_done == EXPECTED_SUITES, "all %d suites completed (got %d)" % [EXPECTED_SUITES, _suites_done])
@@ -187,11 +190,13 @@ func _test_voyage_migration() -> void:
 	_raw_write(TEST_PATH, JSON.stringify(payload))
 	var loaded := IslandSave.read_save()
 	check(loaded.get("active_island") == 2 and not loaded.get("at_voyage_map", true), "v2 resumes the active island and skips tutorial")
-	check(IslandSave.decode_session(loaded.get("first_island_session")) == IslandSave.decode_session(cleared), "v2 retains the completed first island")
+	check(IslandSave.decode_session(loaded.get("completed_island_sessions", {}).get("1")) == IslandSave.decode_session(cleared), "v2 first_island_session migrates to completed \"1\"")
+	check(not loaded.has("first_island_session") and loaded.get("version") == 4, "migrated root is v4 shape")
+	check(FileAccess.get_file_as_string(TEST_PATH).contains("first_island_session"), "loading a v2 file never rewrites it")
 	var tutorial := loaded.duplicate()
 	tutorial["active_island"] = 0
 	tutorial["tutorial_step"] = 2
-	tutorial["first_island_session"] = {}
+	tutorial["completed_island_sessions"] = {}
 	check(IslandSave.write_save(tutorial) == OK and IslandSave.read_save().get("tutorial_step") == 2, "tutorial checkpoint persists")
 	var previous := IslandSave.read_save()
 	tutorial["at_voyage_map"] = true
@@ -199,6 +204,87 @@ func _test_voyage_migration() -> void:
 	tutorial["at_voyage_map"] = false
 	tutorial["tutorial_step"] = 3
 	check(IslandSave.write_save(tutorial) != OK and IslandSave.read_save() == previous, "out-of-range tutorial checkpoint preserves the previous save")
+	_suites_done += 1
+
+
+func _test_campaign_identity() -> void:
+	var session := _boss_session()
+	var base := _root(session.export_state())
+	base["island_seed"] = "42"
+	session.free()
+	var cleared := base["session"].duplicate(true) as Dictionary
+	cleared["puzzle_progress"].erase("gatekeeper_snapshot")
+	for k in ["gatekeeper_defeated", "gatekeeper_gate_open", "island_completed"]:
+		cleared["puzzle_progress"][k] = true
+	IslandSave.clear_save()
+
+	# v1 (no campaign fields) migrates in memory to the current shape.
+	_raw_write(TEST_PATH, JSON.stringify(base))
+	var v1 := IslandSave.read_save()
+	check(v1.get("version") == IslandSave.VERSION and v1.get("active_island") == 1 and not v1.get("at_voyage_map", true), "v1 migrates to island 1, not parked")
+	# v2 completed Pulau 2 stays resumable.
+	var v2 := base.duplicate(true)
+	v2["version"] = 2
+	v2["active_island"] = 2
+	v2["first_island_session"] = cleared
+	v2["session"]["puzzle_progress"]["island_completed"] = false
+	_raw_write(TEST_PATH, JSON.stringify(v2))
+	check(IslandSave.read_save().get("active_island") == 2, "v2 active island 2 with cleared predecessor loads")
+	# v3 parked map after clearing island 1, and parked on island 2.
+	var parked := base.duplicate(true)
+	parked["version"] = 3
+	parked["active_island"] = 1
+	parked["at_voyage_map"] = true
+	parked["session"] = cleared
+	_raw_write(TEST_PATH, JSON.stringify(parked))
+	check(IslandSave.read_save().get("at_voyage_map") == true, "v3 parked map on island 1 loads")
+	check(Campaign.highest_unlocked(1, true) == 2 and Campaign.highest_unlocked(2, true) == 3 and Campaign.highest_unlocked(3, true) == 3, "unlock stops at the last implemented island")
+	check(Campaign.highest_unlocked(0, false) == 0 and Campaign.highest_unlocked(1, false) == 1, "uncleared island unlocks nothing")
+	parked["active_island"] = 2
+	parked["first_island_session"] = cleared
+	check(IslandSave.write_save(parked) == OK and IslandSave.read_save().get("at_voyage_map") == true, "v3 parked on island 2 round-trips")
+
+	# Unimplemented / inconsistent identities never load, and never replace a valid save.
+	var previous := IslandSave.read_save()
+	var rejects := {}
+	rejects["active 3 (no content)"] = _mutate(parked, func(d): d["active_island"] = 3)
+	rejects["v2 active 3"] = _mutate(parked, func(d): d["version"] = 2; d["at_voyage_map"] = false; d["active_island"] = 3)
+	rejects["active 2 without predecessor"] = _mutate(parked, func(d): d["first_island_session"] = {})
+	rejects["active 2 uncleared predecessor"] = _mutate(parked, func(d): d["first_island_session"] = base["session"])
+	rejects["active 1 with predecessor"] = _mutate(parked, func(d): d["active_island"] = 1)
+	rejects["fractional active"] = _mutate(parked, func(d): d["active_island"] = 1.5)
+	rejects["fractional version"] = _mutate(parked, func(d): d["version"] = 2.5)
+	rejects["seed overflow"] = _mutate(parked, func(d): d["island_seed"] = "99999999999999999999")
+	rejects["seed non-canonical"] = _mutate(parked, func(d): d["island_seed"] = "+5")
+	rejects["seed float"] = _mutate(parked, func(d): d["island_seed"] = 1.5)
+	rejects["seed plus 19 chars"] = _mutate(parked, func(d): d["island_seed"] = "+123456789012345678")
+	rejects["seed int64 max + 1"] = _mutate(parked, func(d): d["island_seed"] = "9223372036854775808")
+	rejects["seed int64 min - 1"] = _mutate(parked, func(d): d["island_seed"] = "-9223372036854775809")
+	rejects["seed leading zero 19"] = _mutate(parked, func(d): d["island_seed"] = "0123456789012345678")
+	rejects["seed minus zero"] = _mutate(parked, func(d): d["island_seed"] = "-0")
+	rejects["extreme active"] = _mutate(parked, func(d): d["active_island"] = 1e300)
+	rejects["extreme version"] = _mutate(parked, func(d): d["version"] = 1e300)
+	rejects["extreme tutorial"] = _mutate(parked, func(d): d["tutorial_step"] = -1e300)
+	for label in rejects:
+		check(IslandSave.write_save(rejects[label]) == ERR_INVALID_DATA, "write refuses: " + label)
+		check(IslandSave.read_save() == previous, "previous save intact after: " + label)
+	check(Campaign.is_implemented(3) and not Campaign.is_implemented(4) and not Campaign.is_valid_active(4), "island 3 is the last implemented island")
+
+	for edge in ["9223372036854775807", "-9223372036854775808", "-1", "0", "42"]:
+		var edge_save := parked.duplicate(true)
+		edge_save["island_seed"] = edge
+		check(IslandSave.write_save(edge_save) == OK and IslandSave.read_save()["island_seed"] == int(edge), "seed boundary accepted exactly: " + edge)
+
+	# Corrupt main + stale valid .bak: a new save must still install and clear the .bak.
+	var out := previous.duplicate()
+	out["island_seed"] = str(previous["island_seed"])
+	_raw_write(TEST_PATH, "garbage")
+	_raw_write(TEST_PATH + ".bak", JSON.stringify(out))
+	var next := parked.duplicate(true)
+	next["island_seed"] = 123
+	check(IslandSave.write_save(next) == OK, "write succeeds over corrupt main with stale .bak")
+	check(IslandSave.read_save().get("island_seed") == 123 and not FileAccess.file_exists(TEST_PATH + ".bak"), "new save installed, .bak cleared")
+	IslandSave.clear_save()
 	_suites_done += 1
 
 
@@ -217,6 +303,126 @@ func _test_killed_enemy_applied() -> void:
 	alive.free()
 	s.free()
 	_suites_done += 1
+
+
+func _cleared_state(lit: bool) -> Dictionary:
+	var s := _boss_session()
+	var d: Dictionary = s.export_state()
+	s.free()
+	d["puzzle_progress"].erase("gatekeeper_snapshot")
+	for k in ["gatekeeper_defeated", "gatekeeper_gate_open", "island_completed"]:
+		d["puzzle_progress"][k] = true
+	if lit:
+		d["puzzle_progress"]["lighthouse_beacon_lit"] = true
+	return d
+
+
+func _test_v4_chain() -> void:
+	IslandSave.clear_save()
+	var active := _boss_session_state()
+	var root := {"version": 4, "island_seed": "42", "procedural": true, "active_island": 3, "tutorial_step": 0,
+		"at_voyage_map": false, "completed_island_sessions": {"1": _cleared_state(false), "2": _cleared_state(false)},
+		"session": active, "player": {"hp": 70, "stamina": 45.5, "potions": 5}}
+	check(IslandSave.write_save(root) == OK, "v4 active island 3 with cleared 1,2 writes")
+	var good := IslandSave.read_save()
+	check(good.get("version") == 4 and good.get("active_island") == 3 and good["completed_island_sessions"].keys() == ["1", "2"], "v4 round-trips string-keyed chain")
+	check(Campaign.predecessor_islands(3) == [1, 2] and Campaign.predecessor_islands(1).is_empty(), "predecessor prefix helper")
+	# Beacon semantics.
+	var lit_active := _mutate(root, func(d): d["session"] = _cleared_state(true))
+	check(IslandSave.write_save(lit_active) == OK, "island 3 cleared + lit writes")
+	good = IslandSave.read_save()
+	var rejects := {}
+	rejects["island 3 completed unlit"] = _mutate(root, func(d): d["session"] = _cleared_state(false))
+	rejects["lit before boss defeated"] = _mutate(root, func(d): d["session"]["puzzle_progress"]["lighthouse_beacon_lit"] = true)
+	rejects["lit without gate open"] = _mutate(root, func(d): d["session"] = _cleared_state(true); d["session"]["puzzle_progress"].erase("gatekeeper_gate_open"); d["session"]["puzzle_progress"]["island_completed"] = false)
+	rejects["lit not bool"] = _mutate(root, func(d): d["session"] = _cleared_state(true); d["session"]["puzzle_progress"]["lighthouse_beacon_lit"] = 1)
+	rejects["lit on island 2"] = _mutate(root, func(d): d["active_island"] = 2; d["completed_island_sessions"].erase("2"); d["session"] = _cleared_state(true))
+	rejects["completed 2 lit (past island)"] = _mutate(root, func(d): d["completed_island_sessions"]["2"] = _cleared_state(true))
+	rejects["completed 3 unlit in prefix"] = _mutate(root, func(d): d["active_island"] = 3; d["completed_island_sessions"]["3"] = _cleared_state(false))
+	rejects["missing area 2"] = _mutate(root, func(d): d["completed_island_sessions"].erase("2"))
+	rejects["missing area 1"] = _mutate(root, func(d): d["completed_island_sessions"].erase("1"))
+	rejects["future area 3 for active 3"] = _mutate(root, func(d): d["completed_island_sessions"]["3"] = _cleared_state(true))
+	rejects["uncleared area 2"] = _mutate(root, func(d): d["completed_island_sessions"]["2"] = _boss_session_state())
+	rejects["int key"] = _mutate(root, func(d): d["completed_island_sessions"] = {1: _cleared_state(false), 2: _cleared_state(false)})
+	rejects["non-canonical key"] = _mutate(root, func(d): d["completed_island_sessions"]["02"] = d["completed_island_sessions"]["2"]; d["completed_island_sessions"].erase("2"))
+	rejects["completed not dict"] = _mutate(root, func(d): d["completed_island_sessions"] = [])
+	rejects["active 3 omitted completed"] = _mutate(root, func(d): d.erase("completed_island_sessions"))
+	rejects["v4 with legacy first key"] = _mutate(root, func(d): d["first_island_session"] = _cleared_state(false))
+	rejects["active 1 with completed"] = _mutate(root, func(d): d["active_island"] = 1)
+	rejects["active 4"] = _mutate(root, func(d): d["active_island"] = 4)
+	rejects["v3 active 3"] = _mutate(root, func(d): d["version"] = 3; d.erase("completed_island_sessions"); d["first_island_session"] = _cleared_state(false))
+	rejects["v2 active 3"] = _mutate(root, func(d): d["version"] = 2; d.erase("completed_island_sessions"); d["first_island_session"] = _cleared_state(false))
+	rejects["v1 active 3"] = _mutate(root, func(d): d["version"] = 1; d.erase("completed_island_sessions"))
+	rejects["v3 with completed key"] = _mutate(root, func(d): d["version"] = 3; d["active_island"] = 2; d["completed_island_sessions"].erase("2"))
+	rejects["future version 5"] = _mutate(root, func(d): d["version"] = 5)
+	for label in rejects:
+		check(IslandSave.write_save(rejects[label]) == ERR_INVALID_DATA, "v4 write refuses: " + label)
+		check(IslandSave.read_save() == good, "previous save intact after: " + label)
+		if label == "int key":
+			continue # JSON.stringify turns int keys into valid string keys; only the in-memory guard applies
+		# A corrupt/invalid payload written straight to disk never overrides the valid .bak either.
+		_raw_write(TEST_PATH, JSON.stringify(rejects[label]))
+		var out := good.duplicate()
+		out["island_seed"] = str(good["island_seed"])
+		_raw_write(TEST_PATH + ".bak", JSON.stringify(out))
+		check(IslandSave.read_save() == good, "invalid main falls back to valid .bak: " + label)
+		IslandSave.clear_save()
+		check(IslandSave.write_save(good) == OK, "restore good save after: " + label)
+	# v2 fixture migration to chain "1", island 3 later parked on the map after clearing.
+	var v2 := {"version": 2, "island_seed": "42", "procedural": true, "active_island": 2, "first_island_session": _cleared_state(false),
+		"session": active, "player": {"hp": 70, "stamina": 45.5, "potions": 5}}
+	_raw_write(TEST_PATH, JSON.stringify(v2))
+	var mig := IslandSave.read_save()
+	check(mig.get("version") == 4 and mig["completed_island_sessions"].keys() == ["1"] and mig["island_seed"] == 42, "v2 -> completed \"1\" with exact seed")
+	var v3 := v2.duplicate(true)
+	v3["version"] = 3
+	_raw_write(TEST_PATH, JSON.stringify(v3))
+	check(IslandSave.read_save()["completed_island_sessions"].keys() == ["1"], "v3 first_island_session -> completed \"1\"")
+	var v4_omit := {"version": 4, "island_seed": "7", "procedural": true, "active_island": 1,
+		"session": active, "player": {"hp": 70, "stamina": 45.5, "potions": 5}}
+	check(IslandSave.write_save(v4_omit) == OK and IslandSave.read_save()["completed_island_sessions"].is_empty(), "v4 island 1 may omit the empty chain")
+	# Island-3 partial input state.
+	var partial := _mutate(root, func(d): d["session"]["puzzle_progress"]["lighthouse_mirror_angles"] = [0, 1, 2, 3, 0]; d["session"]["puzzle_progress"]["lighthouse_weight_slots"] = [5, 0, 3, 1])
+	check(IslandSave.write_save(partial) == OK, "island 3 partial mirror/weight state writes")
+	var dec := IslandSave.decode_session(IslandSave.read_save()["session"], 3)
+	check(dec["puzzle_progress"][&"lighthouse_mirror_angles"] == [0, 1, 2, 3, 0] and dec["puzzle_progress"][&"lighthouse_weight_slots"] == [5, 0, 3, 1], "partial state round-trips")
+	var floats := {"lighthouse_mirror_angles": [0.0, 1.0, 2.0, 3.0, 1.0], "lighthouse_weight_slots": [2.0, 4.0, 0.0, 5.0]}
+	var norm: Variant = IslandSave.decode_progress(floats, 3)
+	check(norm != null and typeof(norm[&"lighthouse_mirror_angles"][0]) == TYPE_INT and typeof(norm[&"lighthouse_weight_slots"][3]) == TYPE_INT, "loaded values normalize to ints")
+	check(IslandSave.decode_progress(floats) != null, "island-agnostic runtime import accepts partial state")
+	var bad := {
+		"mirror short": {"lighthouse_mirror_angles": [0, 1, 2, 3]},
+		"mirror long": {"lighthouse_mirror_angles": [0, 1, 2, 3, 0, 1]},
+		"mirror out of range": {"lighthouse_mirror_angles": [0, 1, 2, 4, 0]},
+		"mirror negative": {"lighthouse_mirror_angles": [0, 1, 2, -1, 0]},
+		"mirror fractional": {"lighthouse_mirror_angles": [0, 1, 2, 1.5, 0]},
+		"mirror string": {"lighthouse_mirror_angles": [0, 1, 2, "1", 0]},
+		"mirror not array": {"lighthouse_mirror_angles": 3},
+		"weights short": {"lighthouse_weight_slots": [0, 1, 2]},
+		"weights long": {"lighthouse_weight_slots": [0, 1, 2, 3, 4]},
+		"weights duplicate": {"lighthouse_weight_slots": [0, 1, 1, 2]},
+		"weights out of range": {"lighthouse_weight_slots": [0, 1, 2, 6]},
+		"weights fractional": {"lighthouse_weight_slots": [0, 1, 2, 2.5]},
+		"weights nan": {"lighthouse_weight_slots": [0, 1, 2, NAN]},
+	}
+	for label in bad:
+		check(IslandSave.decode_progress(bad[label], 3) == null, "island 3 rejects: " + label)
+	for legacy in [0, 1, 2]:
+		check(IslandSave.decode_progress({"lighthouse_mirror_angles": [0, 1, 2, 3, 0]}, legacy) == null, "island %d rejects mirror angles" % legacy)
+		check(IslandSave.decode_progress({"lighthouse_weight_slots": [0, 1, 2, 3]}, legacy) == null, "island %d rejects weight slots" % legacy)
+	var legacy_save := _mutate(root, func(d): d["active_island"] = 2; d["completed_island_sessions"].erase("2"); d["session"]["puzzle_progress"]["lighthouse_weight_slots"] = [0, 1, 2, 3])
+	check(IslandSave.write_save(legacy_save) == ERR_INVALID_DATA, "island 2 save with weight slots refused")
+	var enc: Dictionary = IslandSave.encode_progress({&"lighthouse_mirror_angles": [1, 2, 3, 0, 1]})
+	check(enc.get("lighthouse_mirror_angles") == [1, 2, 3, 0, 1], "encode_progress keeps arrays")
+	IslandSave.clear_save()
+	_suites_done += 1
+
+
+func _boss_session_state() -> Dictionary:
+	var s := _boss_session()
+	var d: Dictionary = s.export_state()
+	s.free()
+	return d
 
 
 func _raw_write(path: String, text: String) -> void:
