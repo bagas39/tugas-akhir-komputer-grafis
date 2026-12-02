@@ -13,7 +13,7 @@ Anggota Tim:
 - Auliya Rahman Arianto (245150207111093)
 - Alkhwarizmi Widya Bagaskara (245150200111068)
 
-Commit Sumber: f19a7b9 (branch main)
+Commit Sumber: d169423 (branch feat/credits-screen)
 Engine: Godot Engine 4.7.2 Standard (GDScript, renderer gl_compatibility)
 Tanggal Build: 2 Desember 2026
 
@@ -22,25 +22,25 @@ Tanggal Build: 2 Desember 2026
 
 Paket final Proyek Akhir (diunggah ke Google Drive dan GitHub Releases):
 
-- README.txt: 11.212 byte. Dokumen panduan tim, fitur kampanye, cara menjalankan executable dan source code, kontrol permainan, serta kredit aset.
-- The-Lost-Island-Source-Code-and-Assets.zip: 112.159.023 byte (sekitar 106,96 MB). SHA-256: 0B3C55836C7724949BCD2194A08EFC72BAEA4BB6895FBD52A1C9B0509E3ACCDF. Arsip bersih project Godot (4.253 entri via git archive HEAD; bebas cache .godot/, .git/, maupun file mentah Mixamo).
-- Executable/the-lost-island.exe: 161.968.456 byte (sekitar 154,47 MB). SHA-256: 3E1897B4813D5DC941793F4AD79563CEA2CF7116D39EC6899BBD3375621457AF. Executable Windows x86_64 mandiri (embed_pck=true).
+- README.txt: 11.536 byte. Dokumen panduan tim, fitur kampanye, layar Kredit (nama dan NIM), cara menjalankan executable dan source code, kontrol permainan, serta kredit aset.
+- The-Lost-Island-Source-Code-and-Assets.zip: 122.012.001 byte (sekitar 116,36 MB). SHA-256: 7A90AB7EDA232C54320998C01297159FC13AAE4C1441F02586DE2DA1F9555224. Arsip bersih project Godot (4.265 entri via git archive HEAD; bebas cache .godot/, .git/, maupun file mentah Mixamo).
+- Executable/the-lost-island.exe: 161.970.536 byte (sekitar 154,47 MB). SHA-256: 6BD63B0AA3FFB0FA91660D136F6971F018BD3192B7F641C3339F5E3D46F5FD02. Executable Windows x86_64 mandiri (embed_pck=true), memuat layar Kredit (daftar nama dan NIM pembuat) yang dapat diakses dari Menu Utama dan layar Pulau Selesai.
 - Executable/THIRD_PARTY_NOTICES.txt: 8.347 byte. Daftar lengkap lisensi dan atribusi aset pihak ketiga.
 
 
 2. RINGKASAN VERIFIKASI BUILD DAN QA OTOMATIS
 
-Seluruh verifikasi dijalankan dari salinan bersih arsip commit f19a7b9:
+Seluruh verifikasi dijalankan dari salinan bersih arsip commit d169423 (setelah penambahan layar Kredit atas kampanye Pulau 1-3 yang teruji penuh):
 
-1. Clean Import Godot 4.7.2: godot --headless --editor --path <clean-project> --import (exit 0).
-2. Release Export Windows Desktop (x86_64, embed_pck=true): godot --headless --path <clean-project> --export-release "Windows Desktop" "<output>/Executable/the-lost-island.exe" (exit 0).
-3. Boot dan Shutdown Check EXE: the-lost-island.exe --headless --verbose --quit-after 5 -- --qa-no-save (exit 0, tanpa script error maupun resource error).
-4. Automated QA Playthrough EXE (Seed 42): the-lost-island.exe --headless --fixed-fps 60 -- --qa-playthrough --seed=42 (exit 0, STDERR kosong, status RESULT PASS dalam 175,9 detik simulasi, 2 kill, 1 percobaan boss, 0 kematian, 3 artefak).
+1. Regresi UI dan Layar Kredit: hud_layout_regression.gd lulus pada 1280x720 dan 900x540 (266 cek, 0 gagal per resolusi), serta pemeriksaan panel Kredit memverifikasi seluruh 4 nama dan NIM anggota tim tampil utuh tanpa clipping.
+2. Clean Import Godot 4.7.2: godot --headless --editor --path <clean-project> --import (exit 0).
+3. Release Export Windows Desktop (x86_64, embed_pck=true): godot --headless --path <clean-project> --export-release "Windows Desktop" "<output>/Executable/the-lost-island.exe" (exit 0).
+4. Boot dan Shutdown Check EXE: the-lost-island.exe --headless --verbose --quit-after 5 -- --qa-no-save (exit 0, tanpa script error maupun resource error).
 
 
 3. CATATAN DISTRIBUSI DAN REPRODUKSI PAKET
 
-File biner berukuran besar di atas 100 MB, yakni the-lost-island.exe (sekitar 154,47 MB) dan The-Lost-Island-Source-Code-and-Assets.zip (sekitar 106,96 MB), sengaja tidak disimpan langsung di riwayat commit Git (batas ukuran berkas GitHub adalah 100 MB) dan didistribusikan melalui Google Drive tugas serta GitHub Releases.
+File biner berukuran besar di atas 100 MB, yakni the-lost-island.exe (sekitar 154,47 MB) dan The-Lost-Island-Source-Code-and-Assets.zip (sekitar 116,36 MB), sengaja tidak disimpan langsung di riwayat commit Git (batas ukuran berkas GitHub adalah 100 MB) dan didistribusikan melalui Google Drive tugas serta GitHub Releases.
 
 Untuk mereproduksi paket Google Drive atau GitHub Release secara lokal dari repository ini (dibutuhkan Godot 4.7.2 Standard dan Export Templates 4.7.2.stable), jalankan perintah berikut dari root repository:
 

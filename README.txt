@@ -17,7 +17,7 @@ Anggota Tim:
 - Alkhwarizmi Widya Bagaskara (NIM: 245150200111068)
 
 Engine: Godot Engine 4.7.2 Standard (GDScript, renderer gl_compatibility)
-Commit Sumber: f19a7b9 (branch main)
+Commit Sumber: d169423 (branch feat/credits-screen)
 Tanggal Build: 2 Desember 2026
 
 
@@ -29,13 +29,13 @@ Folder paket final ini berisi tiga komponen utama sesuai ketentuan tugas:
 Dokumen panduan penggunaan aplikasi, cara membuka project sumber, daftar kontrol permainan, ringkasan teknik komputer grafis yang diterapkan, dan kredit aset.
 
 2. The-Lost-Island-Source-Code-and-Assets.zip
-Arsip lengkap project Godot berisi source code GDScript, scene (.tscn), 16 custom shader (.gdshader), aset 3D, audio, font, UI, ikon, konfigurasi import/export, dan dokumentasi proyek. Arsip dibuat langsung dari commit f19a7b9 tanpa menyertakan folder cache (.godot/), cache Git (.git/), maupun file mentah Mixamo.
-- Ukuran file: 112.159.023 byte (sekitar 106,96 MB)
-- SHA-256: 0B3C55836C7724949BCD2194A08EFC72BAEA4BB6895FBD52A1C9B0509E3ACCDF
+Arsip lengkap project Godot berisi source code GDScript, scene (.tscn), 16 custom shader (.gdshader), aset 3D, audio, font, UI, ikon, konfigurasi import/export, dan dokumentasi proyek. Arsip dibuat langsung dari commit d169423 tanpa menyertakan folder cache (.godot/), cache Git (.git/), maupun file mentah Mixamo.
+- Ukuran file: 122.012.001 byte (sekitar 116,36 MB)
+- SHA-256: 7A90AB7EDA232C54320998C01297159FC13AAE4C1441F02586DE2DA1F9555224
 
 3. Folder Executable
 Berisi dua berkas berikut:
-- the-lost-island.exe: Build Windows x86_64 mandiri (PCK tertanam di dalam executable, dapat langsung dijalankan tanpa instalasi Godot Engine, Python, ataupun koneksi internet). Ukuran 161.968.456 byte (sekitar 154,47 MB), SHA-256: 3E1897B4813D5DC941793F4AD79563CEA2CF7116D39EC6899BBD3375621457AF.
+- the-lost-island.exe: Build Windows x86_64 mandiri (PCK tertanam di dalam executable, dapat langsung dijalankan tanpa instalasi Godot Engine, Python, ataupun koneksi internet). Ukuran 161.970.536 byte (sekitar 154,47 MB), SHA-256: 6BD63B0AA3FFB0FA91660D136F6971F018BD3192B7F641C3339F5E3D46F5FD02.
 - THIRD_PARTY_NOTICES.txt: Daftar lengkap atribusi dan lisensi aset pihak ketiga yang digunakan dalam aplikasi.
 
 
@@ -49,6 +49,7 @@ Alur Kampanye (Tutorial dan 3 Pulau):
 - Pulau 1 (Hutan Puncak): Pulau prosedural berbenih seluas 250 x 250 meter dengan tiga bioma (Grassland, Forest, Rocky Highlands), teka-teki Pilar Simbol (6 pilar), Jalur Energi (4 hingga 5 panel), jalur pendakian dengan shortcut tengah, tiga artefak, serta pertarungan boss Penjaga Gerbang.
 - Pulau 2 (Reruntuhan Pasang): Pulau kanal terendam dengan teka-teki Rumah Pompa, Katup Pasang, lintasan Akuaduk beserta shortcut, suplai opsional Gudang Pasang, dan boss Penjaga Pasang.
 - Pulau 3 (Tanjung Mercusuar): Tanjung basalt berkabut dengan teka-teki Kebun Cermin (pantulan cahaya), Ruang Pemberat (keseimbangan torsi), Punggung Tebing, boss Penjaga Mercusuar (serangan 3 lajur cahaya dan 2 fase), aktivasi suar mercusuar dengan tombol E, hingga mencapai dermaga terakhir (TAMAT).
+- Layar Kredit (Nama dan NIM Pembuat): Dapat diakses langsung oleh pengguna melalui tombol Kredit pada Menu Utama maupun layar Pulau Selesai, menampilkan nama tim, daftar nama lengkap beserta NIM keempat pembuat aplikasi, informasi mata kuliah dan dosen pengampu, serta ringkasan atribusi aset pihak ketiga.
 
 Sistem Progres, Save, dan Retry:
 - Progres disimpan otomatis ke berkas JSON lokal versi 4 setiap 5 detik dan pada setiap pencapaian milestone (serta dapat disimpan manual lewat menu jeda Esc). Format v4 mendukung migrasi otomatis dari save versi v1 sampai v3.
