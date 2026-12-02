@@ -134,7 +134,7 @@ Cache `.godot/` dan build `exports/` tidak disimpan di Git. File sumber seperti 
 
 Kampanye tiga pulau sudah diimplementasikan. Uji input otomatis pada build Windows telah mencapai **TAMAT**, termasuk keluar/buka ulang, Continue, dan replay tanpa perubahan byte save kampanye. Regresi terarah mencakup save, puzzle, rute/collision, boss, dan HUD.
 
-**Batas verifikasi:** penilaian rasa kontrol, kesulitan, keterbacaan puzzle, dan mix audio masih memerlukan playtest manusia. Gamepad fisik, audit visual aset menyeluruh, dan pengujian pada PC anggota lain belum dinyatakan lulus. Hasil serta cakupan tiap build tercatat di [Acceptance Checklist](docs/implementation/ACCEPTANCE_CHECKLIST.md#kampanye-pulau-13).
+**Cakupan & batas verifikasi:** build rilis dan arsip source code telah diuji pada dua komputer Windows anggota tim (ekstrak arsip bersih, import/export Godot 4.7.2, playthrough otomatis seed `42`, serta jalankan `the-lost-island.exe` langsung di desktop). Penilaian rasa kontrol, kesulitan, keterbacaan puzzle Pulau 1–3 secara penuh, mix audio subjektif, gamepad fisik, dan audit visual aset menyeluruh (Gate B/C) tetap memerlukan playtest manusia. Hasil serta cakupan tiap build tercatat di [Acceptance Checklist](docs/implementation/ACCEPTANCE_CHECKLIST.md#kampanye-pulau-13).
 
 ## Panduan tim
 

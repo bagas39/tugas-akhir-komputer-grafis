@@ -9,12 +9,12 @@ Bagian **Start Here** melacak kampanye Pantai Latihan + Pulau 1–3. P01–P20 d
 | Informasi | Status kampanye |
 |---|---|
 | Tahap aktif | Kampanye tiga pulau selesai dan paket Windows lulus uji input sampai **TAMAT**, termasuk keluar/buka ulang dan replay. [Acceptance kampanye](ACCEPTANCE_CHECKLIST.md#kampanye-pulau-13) memuat bukti serta batasnya. |
-| Pekerjaan berikutnya | Playtest buta untuk keterbacaan puzzle, navigasi dan kesulitan; penilaian audio, audit aset Gate B/C, gamepad fisik dan komputer anggota lain tetap manual. |
+| Pekerjaan berikutnya | Playtest buta penuh Pulau 1–3 untuk keterbacaan puzzle, navigasi, dan kesulitan; penilaian audio subjektif, audit aset Gate B/C, dan gamepad fisik tetap manual (uji build/jalan desktop pada PC anggota ke-2 sudah lolos). |
 | Fondasi yang tersedia | Godot 4.7.2 Compatibility, main scene `scenes/world/island_game.tscn`, modul terrain/objective/boss/UI/save/peta, template export resmi terverifikasi |
 | Gameplay | Pantai Latihan → Peta Pelayaran → Pulau 1 → Pulau 2 → Pulau 3. Tanjung Mercusuar menambahkan Kebun Cermin, Ruang Pemberat, Punggung Tebing, Penjaga Mercusuar dan aktivasi suar sebelum dermaga terakhir. Pulau 3 mempertahankan rute/solusi; seed memvariasikan dekorasi dan suplai opsional. |
 | Simpan | JSON lokal `user://island_save.json`; Continue melanjutkan latihan, peta, atau checkpoint aktif. Pelayaran membawa resource pemain, progres pulau lama tetap ada; replay tidak menulis simpanan kampanye. |
 | UI dan aset | HUD berlabel, peta lokal (**M**) dan Peta Pelayaran terpisah, menu jeda, pengaturan, Cinzel/Nunito, serta tiga varian penjaga berbasis Stan (CC0). Gate B/C penuh tetap menunggu verifikasi per aset; raw Mixamo bukan dependency. |
-| Verifikasi manual | Gamepad fisik, audio/feel oleh pemain, dan komputer anggota lain belum disetujui. Model kapal karam dan logo runtime bukan syarat gameplay. |
+| Verifikasi manual | Uji build bersih dan jalan desktop pada PC anggota ke-2 sudah lolos; blind playtest penuh 3 pulau, audit audio/feel oleh pemain, gamepad fisik, dan Gate B/C masih terbuka. Model kapal karam dan logo runtime bukan syarat gameplay. |
 
 Urutan utama: **asset sample → import audit → player/camera → combat → progress/retry → level blockout → objective/boss → playable level → procedural generation → final art → polish/QA → release**.
 
