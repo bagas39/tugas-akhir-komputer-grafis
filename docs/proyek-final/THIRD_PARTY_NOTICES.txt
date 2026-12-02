@@ -1,0 +1,56 @@
+CATATAN LISENSI DAN ATRIBUSI PIHAK KETIGA — THE LOST ISLAND
+
+Dokumen ini merangkum seluruh lisensi dan atribusi perangkat lunak serta aset pihak ketiga yang digunakan pada proyek dan build executable The Lost Island. Rincian arsip unduhan dan hash sumber juga tercatat di docs/implementation/ASSET_DOWNLOADS.md pada repository proyek.
+
+1. GODOT ENGINE DAN ADDON EDITOR
+
+- Godot Engine 4.7.2 Standard (MIT License): mesin gim utama yang menjalankan game dan membuat build executable Windows. Situs resmi lisensi: https://godotengine.org/license/
+- Godot Editor MCP 2026.10.20.1 oleh hybridindie (MIT License): addon editor di folder addons/godot_mcp/ untuk integrasi pengembangan berbantuan AI. Addon ini dikecualikan dari preset export sehingga tidak masuk ke dalam executable pemain. Sumber: https://github.com/hybridindie/godot-mcp
+
+2. ASET PIHAK KETIGA (MODEL 3D, UI, FONT, IKON, AUDIO, SHADER)
+
+Model 3D dan Animasi:
+- KayKit Adventurers 2.0 Free oleh Kay Lousberg (CC0 1.0) — folder assets/third_party/kaykit/adventurers (file License.txt disertakan dalam folder).
+- KayKit Character Animations 1.1 oleh Kay Lousberg (CC0 1.0) — folder assets/third_party/kaykit/character_animations (file License.txt disertakan dalam folder).
+- KayKit Forest Nature Pack 1.0 Free oleh Kay Lousberg (CC0 1.0) — folder assets/third_party/kaykit/forest_nature (file License.txt disertakan dalam folder).
+- KayKit Dungeon Pack 1.1 Free oleh Kay Lousberg (CC0 1.0) — folder assets/third_party/kaykit/dungeon (file License.txt disertakan dalam folder).
+- KayKit Medieval Hexagon Pack 1.0 Free oleh Kay Lousberg (CC0 1.0) — subset jembatan serta tile air/pantai/sungai di folder assets/third_party/kaykit/medieval_hexagon (file License.txt disertakan dalam folder).
+- Model Track Starter Kit Racing (track-straight dan track-corner) oleh Kenney (Model CC0 1.0; kode repo MIT tidak disalin) — folder assets/third_party/kenney/starter_kit_racing (file LICENSE disertakan dalam folder).
+- Crystal oleh iPoly3D (CC0 1.0) — file assets/third_party/polypizza/crystal_ipoly3d.glb. Sumber: https://poly.pizza/m/7iHQpCXTb7
+- Flower A oleh Isa Lousberg (CC0 1.0) — file assets/third_party/polypizza/flower_a_isa_lousberg.glb. Sumber: https://poly.pizza/m/DG7oCt9QYv
+- Rock Golem oleh Joseph George (CC0 1.0) — folder assets/third_party/blendswap/rock_golem (file BLENDSWAP_LICENSE.txt disertakan dalam folder). Rig 28 tulang tetap digunakan sebagai kerangka animasi boss pada Stan; model lama dipertahankan untuk scene uji. Sumber: https://blendswap.com/blend/66605
+- Stan - The Golem oleh Shyr (CC0 1.0) — folder assets/third_party/shyr/stan-golem (file LICENSE.txt disertakan dalam folder). Geometri batu diadaptasi dan dipasangkan ke rig boss untuk Penjaga Gerbang dan Penjaga Pasang (serta Penjaga Mercusuar). Sumber: https://shyr.itch.io/stan-the-golem
+- Referensi Adobe Mixamo (Adobe Mixamo Terms, bukan CC0) — hanya catatan teks di assets/third_party/mixamo/README.md. Tidak ada file FBX Mixamo mentah di repository publik maupun di dalam build executable, dan tidak ada ketergantungan runtime pada file Mixamo karena animasi minum ramuan dan golem dibuat langsung melalui kode GDScript.
+
+UI, Ikon, Font, dan Partikel:
+- Kenney UI Pack, Input Prompts, Kenney Fonts, Interface Sounds, RPG Audio, Particle Pack, dan Rune Pack oleh Kenney (CC0 1.0) — folder assets/third_party/kenney/ (file License.txt disertakan di tiap folder). Subset tekstur partikel yang dipakai saat runtime adalah star_04, star_06, light_01, smoke_04, smoke_07, dan dirt_01. Situs: https://kenney.nl
+- Kenney UI Pack - Adventure 1.0 oleh Kenney (CC0 1.0) — folder assets/third_party/kenney/ui_pack_adventure (file License.txt disertakan dalam folder). Sumber: https://kenney.nl/assets/ui-pack-adventure
+- Kenney Fantasy UI Borders oleh Kenney (CC0 1.0) — folder assets/third_party/kenney/fantasy_ui_borders (file License.txt disertakan dalam folder). Sumber: https://kenney.nl/assets/fantasy-ui-borders
+- Font Cinzel (Variable) oleh The Cinzel Project Authors via Google Fonts (SIL Open Font License 1.1) — folder assets/third_party/fonts/cinzel (file OFL.txt disertakan dalam folder). Sumber: https://github.com/google/fonts/tree/main/ofl/cinzel
+- Font Nunito (Variable) oleh The Nunito Project Authors via Google Fonts (SIL Open Font License 1.1) — folder assets/third_party/fonts/nunito (file OFL.txt disertakan dalam folder). Sumber: https://github.com/google/fonts/tree/main/ofl/nunito
+- Ikon SVG game-icons.net (CC BY 3.0 untuk Lorc, Delapouite, Skoll, Sbed; CC0 1.0 untuk Zeromancer) — folder assets/third_party/game_icons (file license.txt disertakan dalam folder). Penamaan file mengikuti pola pembuat_ikon.svg. Modifikasi yang dilakukan: latar hitam SVG dihapus untuk transparansi, lalu ikon diberi pewarnaan (tint) dan skala oleh UI. Atribusi wajib mengikuti Creative Commons Attribution 3.0: https://creativecommons.org/licenses/by/3.0/ dan https://game-icons.net
+
+Audio dan Musik:
+- Fantasy Sound Effects (Tinysized SFX) oleh Vehicle (CC0 1.0) — subset efek suara di folder assets/third_party/audio/tinysized_vehicle (file .txt disertakan dalam folder). Sumber: https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx
+- 80 CC0 RPG SFX oleh rubberduck (CC0 1.0) — folder assets/third_party/audio/rpg_sfx_rubberduck. Sumber: https://opengameart.org/content/80-cc0-rpg-sfx
+- Forest Ambience oleh TinyWorlds (CC0 1.0) — file assets/third_party/audio/ambience/Forest_Ambience.mp3. Sumber: https://opengameart.org/content/forest-ambience
+- Sea and River Wave Sounds oleh RandomMind (CC0 1.0) — file assets/third_party/audio/ambience/VistulaShort.mp3. Sumber: https://opengameart.org/content/sea-and-river-wave-sounds
+- Children's Game Music 2 - Adventure oleh heartade (CC0 1.0) — file assets/third_party/audio/music/children_soundtrack_2.ogg (dikonversi dari WAV ke OGG Vorbis). Sumber: https://opengameart.org/content/childrens-game-music-2-adventure
+- Boss Battle Theme oleh CleytonKauffman (CC0 1.0) — file assets/third_party/audio/music/CleytonRX-Battle-RPG-Theme.mp3 dan CleytonRX-Battle-RPG-Theme-Var.ogg. Sumber: https://opengameart.org/content/boss-battle-theme
+
+Shader Referensi Pihak Ketiga (Disimpan sebagai Arsip, Tidak Dipakai Langsung oleh Shader Game):
+- godot-4-pixelated-water-shader oleh taillight-games (MIT License) — folder assets/third_party/shaders/pixelated_water (file LICENSE disertakan dalam folder). Tidak digunakan oleh shaders/island/island_water.gdshader milik tim.
+- Dynamic Ring VFX Shader oleh priyanshsingh102005 (MIT License) — folder assets/third_party/shaders/ring_aoe (file LICENSE disertakan dalam folder). Tidak digunakan oleh efek ring milik tim.
+- Fiery Slash Shader oleh priyanshsingh102005 (MIT License) — folder assets/third_party/shaders/fiery_slash (file LICENSE disertakan dalam folder). Tidak digunakan oleh efek slash milik tim.
+
+3. KONTEN YANG DIBUAT SENDIRI OLEH TIM AKU SUKA EMBEGEH
+
+Seluruh komponen berikut dirancang dan ditulis langsung untuk proyek The Lost Island (adaptasi rig dan mesh boss mengikuti lisensi CC0 kedua model di atas):
+
+- Ikon sementara proyek (icon.svg), seluruh skrip logika permainan, tata letak dunia, puzzle, sistem pertarungan, UI/HUD, peta pelayaran, sistem save/retry, serta teks narasi pembuka/penutup.
+- Enam belas custom shader (.gdshader) pada folder shaders/, meliputi shader air analitik dan busa pantai (island_water.gdshader), terrain triplanar, langit prosedural, sway vegetasi, kanopi, beam landmark, gerbang energi, batu kuno, rail cutaway, toon/outline karakter, rune glow/halo, telegraph bahaya boss, blur latar belakang UI, dan peta pulau interaktif.
+- Shader material batu, inti energi, dan penempelan aksesori penjaga kuno per instance di scripts/enemies/guard_appearance.gd tanpa memodifikasi resource asli KayKit.
+- Shader billboard health bar boss dan sistem telegraph zone / partikel CPUParticles3D di scripts/boss/ dan scripts/vfx/combat_vfx.gd.
+- Animasi skeletal buatan sendiri untuk boss Golem 28 tulang di scripts/boss/golem_animations.gd (wake, roar, walk, sweep, slam, charge, recovery, death) dan animasi minum ramuan pemain di scripts/player/drink_animation.gd.
+
+Tim Aku Suka Embegeh — Komputer Grafis — Fakultas Ilmu Komputer, Universitas Brawijaya

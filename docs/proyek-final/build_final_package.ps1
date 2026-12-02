@@ -78,7 +78,9 @@ try {
 
     Write-Host "[5/5] Copying README.txt and THIRD_PARTY_NOTICES.txt..."
     $readmeSrc = Join-Path $repoRoot "README.txt"
-    $noticesSrc = Join-Path $repoRoot "THIRD_PARTY_NOTICES.md"
+    $noticesPlainSrc = Join-Path $repoRoot "docs\proyek-final\THIRD_PARTY_NOTICES.txt"
+    $noticesMdSrc = Join-Path $repoRoot "THIRD_PARTY_NOTICES.md"
+    $noticesSrc = if (Test-Path -LiteralPath $noticesPlainSrc) { $noticesPlainSrc } else { $noticesMdSrc }
     if (Test-Path -LiteralPath $readmeSrc) {
         Copy-Item -LiteralPath $readmeSrc -Destination (Join-Path $resolvedOut "README.txt") -Force
     }

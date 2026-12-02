@@ -1,79 +1,47 @@
-================================================================================
 RELEASE MANIFEST — THE LOST ISLAND (PROYEK FINAL)
-================================================================================
 
-Judul Gim         : The Lost Island
-Mata Kuliah       : Komputer Grafis
-Dosen Pengampu    : Agi Putra Kharisma, S.T., M.T.
-Tahun Ajaran      : Semester Ganjil 2026/2027
-Institusi         : Fakultas Ilmu Komputer, Universitas Brawijaya
-Tim Pengembang    : Aku Suka Embegeh
-  - MUHAMMAD GHAZY HUMAIDI       (245150200111071)
-  - ALIF KUSUMA FAUZAN           (245150201111051)
-  - AULIYA RAHMAN ARIANTO        (245150207111093)
-  - ALKHWARIZMI WIDYA BAGASKARA  (245150200111068)
+Judul Gim: The Lost Island
+Mata Kuliah: Komputer Grafis
+Dosen Pengampu: Agi Putra Kharisma, S.T., M.T.
+Tahun Ajaran: Semester Ganjil 2026/2027
+Institusi: Fakultas Ilmu Komputer, Universitas Brawijaya
+Tim Pengembang: Aku Suka Embegeh
 
-Commit Sumber     : f19a7b9 (branch: main)
-Engine            : Godot Engine 4.7.2 Standard (GDScript, gl_compatibility)
-Tanggal Build     : 2 Desember 2026
+Anggota Tim:
+- Muhammad Ghazy Humaidi (245150200111071)
+- Alif Kusuma Fauzan (245150201111051)
+- Auliya Rahman Arianto (245150207111093)
+- Alkhwarizmi Widya Bagaskara (245150200111068)
 
-
-1. DAFTAR ARTEFAK PAKET FINAL & CHECKSUM (SHA-256)
---------------------------------------------------------------------------------
-Paket final Proyek Akhir (diunggah ke Google Drive / GitHub Releases):
-
-- README.txt
-  Ukuran : 11.360 byte
-  Fungsi : Dokumen panduan tim, fitur, cara jalan EXE/source, kontrol, dan kredit.
-
-- The-Lost-Island-Source-Code-and-Assets.zip
-  Ukuran : 112.159.023 byte (~106,96 MB)
-  SHA-256: 0B3C55836C7724949BCD2194A08EFC72BAEA4BB6895FBD52A1C9B0509E3ACCDF
-  Fungsi : Arsip bersih project Godot (4.253 entri via git archive HEAD; bebas
-           cache .godot/, .git/, maupun file mentah Mixamo).
-
-- Executable/the-lost-island.exe
-  Ukuran : 161.968.456 byte (~154,47 MB)
-  SHA-256: 3E1897B4813D5DC941793F4AD79563CEA2CF7116D39EC6899BBD3375621457AF
-  Fungsi : Executable Windows x86_64 mandiri (embed_pck=true).
-
-- Executable/THIRD_PARTY_NOTICES.txt
-  Ukuran : 10.302 byte
-  Fungsi : Salinan lisensi & atribusi aset pihak ketiga (THIRD_PARTY_NOTICES.md).
+Commit Sumber: f19a7b9 (branch main)
+Engine: Godot Engine 4.7.2 Standard (GDScript, renderer gl_compatibility)
+Tanggal Build: 2 Desember 2026
 
 
-2. RINGKASAN VERIFIKASI BUILD & QA OTOMATIS
---------------------------------------------------------------------------------
+1. DAFTAR ARTEFAK PAKET FINAL DAN CHECKSUM SHA-256
+
+Paket final Proyek Akhir (diunggah ke Google Drive dan GitHub Releases):
+
+- README.txt: 11.212 byte. Dokumen panduan tim, fitur kampanye, cara menjalankan executable dan source code, kontrol permainan, serta kredit aset.
+- The-Lost-Island-Source-Code-and-Assets.zip: 112.159.023 byte (sekitar 106,96 MB). SHA-256: 0B3C55836C7724949BCD2194A08EFC72BAEA4BB6895FBD52A1C9B0509E3ACCDF. Arsip bersih project Godot (4.253 entri via git archive HEAD; bebas cache .godot/, .git/, maupun file mentah Mixamo).
+- Executable/the-lost-island.exe: 161.968.456 byte (sekitar 154,47 MB). SHA-256: 3E1897B4813D5DC941793F4AD79563CEA2CF7116D39EC6899BBD3375621457AF. Executable Windows x86_64 mandiri (embed_pck=true).
+- Executable/THIRD_PARTY_NOTICES.txt: 8.347 byte. Daftar lengkap lisensi dan atribusi aset pihak ketiga.
+
+
+2. RINGKASAN VERIFIKASI BUILD DAN QA OTOMATIS
+
 Seluruh verifikasi dijalankan dari salinan bersih arsip commit f19a7b9:
 
-1) Clean Import Godot 4.7.2:
-   godot --headless --editor --path <clean-project> --import
-   Hasil : exit 0
-
-2) Release Export Windows Desktop (x86_64, embed_pck=true):
-   godot --headless --path <clean-project> --export-release "Windows Desktop"
-         "<output>\Executable\the-lost-island.exe"
-   Hasil : exit 0
-
-3) Boot & Shutdown Check EXE:
-   the-lost-island.exe --headless --verbose --quit-after 5 -- --qa-no-save
-   Hasil : exit 0, tanpa script error maupun resource error.
-
-4) Automated QA Playthrough EXE (Seed 42):
-   the-lost-island.exe --headless --fixed-fps 60 -- --qa-playthrough --seed=42
-   Hasil : exit 0, STDERR kosong
-   Log   : RESULT PASS | sim 175.9 s | kills=2 boss_attempts=1 deaths=0 |
-           artifacts=3
+1. Clean Import Godot 4.7.2: godot --headless --editor --path <clean-project> --import (exit 0).
+2. Release Export Windows Desktop (x86_64, embed_pck=true): godot --headless --path <clean-project> --export-release "Windows Desktop" "<output>/Executable/the-lost-island.exe" (exit 0).
+3. Boot dan Shutdown Check EXE: the-lost-island.exe --headless --verbose --quit-after 5 -- --qa-no-save (exit 0, tanpa script error maupun resource error).
+4. Automated QA Playthrough EXE (Seed 42): the-lost-island.exe --headless --fixed-fps 60 -- --qa-playthrough --seed=42 (exit 0, STDERR kosong, status RESULT PASS dalam 175,9 detik simulasi, 2 kill, 1 percobaan boss, 0 kematian, 3 artefak).
 
 
-3. CATATAN DISTRIBUSI & REPRODUKSI PAKET
---------------------------------------------------------------------------------
-File biner berukuran besar (>100 MB), yakni `the-lost-island.exe` (~154,47 MB)
-dan `The-Lost-Island-Source-Code-and-Assets.zip` (~106,96 MB), sengaja tidak
-disimpan langsung di riwayat commit Git (batas ukuran berkas GitHub adalah
-100 MB) dan didistribusikan melalui Google Drive tugas serta GitHub Releases.
+3. CATATAN DISTRIBUSI DAN REPRODUKSI PAKET
 
-Untuk mereproduksi paket Google Drive / Release secara lokal dari repository
-ini (dibutuhkan Godot 4.7.2 Standard + Export Templates 4.7.2.stable):
+File biner berukuran besar di atas 100 MB, yakni the-lost-island.exe (sekitar 154,47 MB) dan The-Lost-Island-Source-Code-and-Assets.zip (sekitar 106,96 MB), sengaja tidak disimpan langsung di riwayat commit Git (batas ukuran berkas GitHub adalah 100 MB) dan didistribusikan melalui Google Drive tugas serta GitHub Releases.
 
-  powershell -ExecutionPolicy Bypass -File docs/proyek-final/build_final_package.ps1 -GodotExe "<path-ke-godot-console.exe>"
+Untuk mereproduksi paket Google Drive atau GitHub Release secara lokal dari repository ini (dibutuhkan Godot 4.7.2 Standard dan Export Templates 4.7.2.stable), jalankan perintah berikut dari root repository:
+
+powershell -ExecutionPolicy Bypass -File docs/proyek-final/build_final_package.ps1 -GodotExe "<path-ke-godot-console.exe>"
