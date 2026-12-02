@@ -117,6 +117,8 @@ var _overlay: CanvasLayer
 var _menu_panel: Control
 var _intro_panel: Control
 var _end_panel: Control
+var _credits_panel: Control
+var _credits_return_to_end := false
 var _menu_start: Button
 var _menu_block: Dictionary = {}
 var _end_stat_values: Array[Label] = []
@@ -605,6 +607,7 @@ func _ensure_built() -> void:
 	_build_menu()
 	_build_intro()
 	_build_completion()
+	_build_credits()
 	_apply_volume()
 
 
@@ -1117,7 +1120,13 @@ func _build_menu() -> void:
 	_menu_start = _button(box, "Mulai Petualangan", _on_start_pressed, &"confirm", true)
 	var vol := _volume_row(box)
 	vol.alignment = BoxContainer.ALIGNMENT_CENTER
-	_button(box, "Keluar", request_quit, &"back")
+	var actions := HBoxContainer.new()
+	actions.add_theme_constant_override("separation", 8)
+	box.add_child(actions)
+	var credits_btn := _button(actions, "Kredit", show_credits.bind(false), &"click")
+	credits_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var quit_btn := _button(actions, "Keluar", request_quit, &"back")
+	quit_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var note := _label("Petualangan baru dimulai di Pantai Latihan. Seed dan mode prosedural berlaku untuk pulau-pulau kampanye.", UiTheme.SIZE_SMALL, UiTheme.MUTED, HORIZONTAL_ALIGNMENT_CENTER)
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(note)
@@ -1180,7 +1189,68 @@ func _build_completion() -> void:
 	box.add_child(_end_status)
 	_voyage_button = _button(box, "Kembali ke Peta Pelayaran", _on_voyage_map_pressed.bind(_end_status), &"confirm", true)
 	_end_menu_button = _button(box, "Menu Utama", func() -> void: _transition(show_menu), &"back")
-	_button(box, "Keluar", request_quit, &"back")
+	var end_actions := HBoxContainer.new()
+	end_actions.add_theme_constant_override("separation", 8)
+	box.add_child(end_actions)
+	var end_credits_btn := _button(end_actions, "Kredit", show_credits.bind(true), &"click")
+	end_credits_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var end_quit_btn := _button(end_actions, "Keluar", request_quit, &"back")
+	end_quit_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+
+func _build_credits() -> void:
+	_credits_panel = _overlay_root(true)
+	_credits_panel.name = "CreditsPanel"
+	var box := _framed_column(_credits_panel, 520.0)
+	box.add_theme_constant_override("separation", 6)
+	box.add_child(_title("KREDIT"))
+	box.add_child(_label("Tim Aku Suka Embegeh — Komputer Grafis (FILKOM UB)", UiTheme.SIZE_SMALL, UiTheme.GOLD, HORIZONTAL_ALIGNMENT_CENTER))
+	box.add_child(UiTheme.divider())
+	var members := [
+		["Muhammad Ghazy Humaidi", "245150200111071"],
+		["Alif Kusuma Fauzan", "245150201111051"],
+		["Auliya Rahman Arianto", "245150207111093"],
+		["Alkhwarizmi Widya Bagaskara", "245150200111068"],
+	]
+	for entry: Array in members:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 16)
+		var member_name := _label(entry[0], UiTheme.SIZE_BODY, UiTheme.TEXT)
+		member_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(member_name)
+		var nim := _label(entry[1], UiTheme.SIZE_BODY, UiTheme.GOLD, HORIZONTAL_ALIGNMENT_RIGHT)
+		row.add_child(nim)
+		box.add_child(row)
+	box.add_child(UiTheme.divider())
+	var course_info := _label("Dosen Pengampu: Agi Putra Kharisma, S.T., M.T. • Semester Ganjil 2026/2027", UiTheme.SIZE_SMALL, UiTheme.MUTED, HORIZONTAL_ALIGNMENT_CENTER)
+	course_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(course_info)
+	var third_party := _label("Aset pihak ketiga: KayKit, Kenney, Shyr (Stan Golem), Joseph George, Poly Pizza, OpenGameArt (CC0), Cinzel & Nunito (OFL), game-icons.net (CC BY 3.0 / CC0). Godot Engine 4.7.2 (MIT).", UiTheme.SIZE_SMALL, UiTheme.MUTED, HORIZONTAL_ALIGNMENT_CENTER)
+	third_party.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(third_party)
+	_button(box, "Kembali", _close_credits, &"back", true)
+
+
+func show_credits(return_to_end := false) -> void:
+	_ensure_built()
+	_close_overlays()
+	_credits_return_to_end = return_to_end
+	_credits_panel.show()
+	_reveal(_credits_panel)
+	_enter_overlay()
+	UiTheme.focus_first_button(_credits_panel)
+	play_event(&"menu_open")
+
+
+func _close_credits() -> void:
+	if _credits_return_to_end and _completed:
+		_close_overlays()
+		_end_panel.show()
+		_reveal(_end_panel)
+		_enter_overlay()
+		UiTheme.focus_first_button(_end_panel)
+		return
+	show_menu()
 
 
 func _volume_row(parent: Node) -> HBoxContainer:
@@ -1312,6 +1382,8 @@ func _close_overlays() -> void:
 	_menu_panel.hide()
 	_intro_panel.hide()
 	_end_panel.hide()
+	if _credits_panel != null:
+		_credits_panel.hide()
 
 
 func _resume() -> void:
@@ -1596,6 +1668,11 @@ func _input(event: InputEvent) -> void:
 	# While a presentation overlay is up, Esc must not toggle the camera pause (it would unpause behind the menu).
 	if _overlay_open and event is InputEventKey:
 		var key := event as InputEventKey
+		if key.pressed and not key.echo and key.keycode == KEY_ESCAPE and _credits_panel != null and _credits_panel.visible:
+			play_event(&"back")
+			_close_credits()
+			get_viewport().set_input_as_handled()
+			return
 		if key.pressed and key.keycode == KEY_ESCAPE:
 			get_viewport().set_input_as_handled()
 
